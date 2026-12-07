@@ -10,10 +10,12 @@
 
 ## アーキテクチャ概要
 
-![Lux v0.4 アーキテクチャ概要](figures/measured/lux_v04_architecture.png)
+![Lux v0.5 バージョン色分けアーキテクチャ・進化マップ](figures/measured/lux_v05_architecture.png)
 
 <details>
-<summary>前バージョン（Lux v0.3）アーキテクチャ図との比較</summary>
+<summary>過去バージョン（Lux v0.4 / v0.3）アーキテクチャ図との比較</summary>
+
+![Lux v0.4 アーキテクチャ概要](figures/measured/lux_v04_architecture.png)
 
 ![Lux v0.3 アーキテクチャ概要](figures/measured/lux_v03_architecture.png)
 

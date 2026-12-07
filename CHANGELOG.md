@@ -1,5 +1,32 @@
 # Changelog
 
+## v0.6.0 (2026-12-07)
+
+DeepSeek-V4.1（256 GB・384 Expert MoE）や Qwen3.8-Flash-Next（512 Expert MoE）等の超巨大モデル運用に向け、`Strata`・`Sync-Strata`・`ExStrata` の中核設計を取り込んだ **Ultra-Giant Model Suite (`src/photon_r/giant/`)**、および GGUF 変換のサイレント再利用を防止する `--force-fresh` ハードニングを統合した版です。ベース重みは引き続き 100% 凍結で、全 45 件の CPU 自動テストおよび RTX 5070 Ti 実機ベンチマークをクリアしています。
+
+### 追加した機能
+- **超巨大モデル向け Strata / Sync-Strata / ExStrata 統合スイート (`src/photon_r/giant/`)**:
+  - **Strata KVA 75% Split Prefill (`giant/kva_prefill.py`)**：`plan_kva_prefill`（DeepSeek-V4.1 `30/40`・Qwen3.8-FN `36/48`・Qwen3.5-4B `24/32`、`exact_suffix=2048`）と可逆コンテキスト `kva_prefill_context`（`_ZeroMLPProxy`）により、Prefix 後半層の MoE/MLP のみを一時スキップしつつ Attention/GDN 状態と厳密 Suffix を完全維持。さらに Lux Phase E/F Clean-State Co-Refresh との併用で KVA 近似誤差を大幅に抑制
+  - **Disjoint Multi-GPU Adaptive Expert Cache & MoE Tail-Skip (`giant/expert_cache.py`)**：EMA ヒート管理付きの `AdaptiveExpertCache`、複数 GPU 間での Expert 重複保持をライブ `peer_holds` 照合で防ぐ `DisjointExpertOwnershipGuard`、および Sync-Strata の `R4/R7/R10`・累積確率カットによる再正規化付き `apply_moe_tail_skip`
+  - **非対称 `k8v4` KV 量子化・Dual-Stream 非同期プリフェッチ・会話境界キャッシュ (`giant/kv_quant_stream.py`)**：Keys INT8 + Values Packed-INT4 の `quantize_k8v4` / `dequantize_k8v4`（BF16 比 `2.46x` 圧縮）、`torch.cuda.Stream` + `ready_event`/`release_event` の二重ストリーム `AsyncKVPrefetcher`、およびターン境界チェックポイントを再利用する有界 LRU `MessageBoundaryCache`
+  - **ExStrata `ε_A` 分布パリティゲート＆自動ハードウェア階層プランナ (`giant/exstrata_gate.py`, `retrofit/config.py`)**：KL（nats）・Top-1・Confident Top-1・4-gram 反復率を一括判定する `evaluate_exstrata_gate` と、DeepSeek-V4.1（実 GGUF ヘッダ検証済み `40L × 384 Experts`・`top-6`）・Qwen3.8-FN（`48L × 512 Experts`）・Inkling-2-Mini 向け VRAM/RAM/NVMe 設計を行う `plan_giant_hardware_budget`
+- **CLI 拡張と GGUF 変換ハードニング (`src/photon_r/cli.py`, `gguf/engine.py`)**:
+  - ハードウェア制約から KV 形式・KVA 分割層・ホット Expert スロット数・MoE Tail-Skip を算出する `lux giant-plan` を追加
+  - `lux gguf-convert` に `--force-fresh` および `ignore_embedded=True` を追加し、既存サイドカーや埋め込み `photon.*` テンソルのサイレント再利用を構造的に排除（`adapter_source` / `overwrote_existing` を JSON 出力）
+- **バージョン色分けアーキテクチャ図・実測図 (`scripts/render_lux_v06_architecture.py`, `scripts/run_qwen35_v06_strata_essences_5070ti.py`)**:
+  - 過去の `lux_v03` / `v0.4` / `v0.5` 図をそのまま保持した上で、4 世代進化マップ [lux_v06_architecture.png](figures/measured/lux_v06_architecture.png) および RTX 5070 Ti 実測図 [lux_v06_strata_essences_5070ti.png](figures/measured/lux_v06_strata_essences_5070ti.png) を追加
+
+### 主な実測結果（RTX 5070 Ti 16 GB / Qwen3.5-4B）
+- **Strata KVA 32K Prefill + Phase E/F Co-Refresh + ExStrata `ε_A` ゲート**：
+  - `Exact`：`10.76s`（`3,022 tok/s`）・再現率 `100.0%`
+  - `Split 28/32`：`8.67s`（`3,751 tok/s`・**`+24.1%`**）・再現率 **`100.0%`**・**`KL = 0.0013 nats`**・**`top1 = 1.00`**
+  - `Split 24/32`（75%）：`8.59s`（`3,786 tok/s`・**`+25.3%`**）・再現率 **`100.0%`**・**`KL = 0.0024 nats`**・**`top1 = 1.00`**
+- **Sync-Strata `k8v4` 非対称 KV 量子化（実 Qwen3.5-4B KV）**：BF16 比 **`2.46x` 圧縮**（`K_cos = 0.99995`、`V_cos = 0.99236`、`k8 = 1.88x`、`k4 = 3.56x`）
+- **Strata Dual-Stream `AsyncKVPrefetcher`（8 層）**：直列 `1.81 ms` → オーバーラップ **`1.08 ms`（`-40.6%`）**
+- **Strata `MessageBoundaryCache`（32K 最終ターン編集再利用）**：`9.00 s` → **`0.080 s`（`113.1x` 高速化 / `-99.1%`）**
+- **実物 GGUF ヘッダ実検証**：`Qwen3.8-27B-UD-Q4_K_M.gguf`（16.5 GB・65 層・16 Global KV 層）および `DeepSeek-V4.1-Flash-1017-Mix-256G`（7 分割・40 層・384 Expert）をミリ秒解析確認
+- **自動テスト**：`photon_r.giant`・実 `Qwen4ExpForCausalLM` 可逆 KVA・`--force-fresh` 検証を含む CPU 自動テスト **45/45 PASS**
+
 ## v0.5.0 (2026-12-07)
 
 `MultiFieldQA` をはじめとする単一・複数文書読解を強化する **Phase F（Post-2Hop Multi-Term Proximity Synergy + Uncovered-Term Rescue）**、実物 Hugging Face モデルクラス（`Inkling2LoopForCausalLM` / `Qwen4ExpForCausalLM`）でのネイティブ実クラス厳密一致対応、および `lux gguf-run` CLI を統合した版です。ベース重みは引き続き 100% 凍結で、全 10 評価グループにおいて v0.4.0 からの回帰ゼロを達成しています。

@@ -175,16 +175,37 @@ def cmd_gguf_view(args: argparse.Namespace) -> int:
 
 
 def cmd_gguf_convert(args: argparse.Namespace) -> int:
-    eng = PhotonGGUFEngine.open_realtime_view(args.gguf)
+    from pathlib import Path
+
+    out_path = Path(args.out)
+    existed = out_path.exists()
+    ignore_emb = bool(getattr(args, "force_fresh", False)) or bool(args.adapter)
+    eng = PhotonGGUFEngine.open_realtime_view(args.gguf, ignore_embedded=ignore_emb)
     if args.adapter:
         eng.adapters.load_safetensors(args.adapter)
+        adapter_source = f"explicit_safetensors:{args.adapter}"
+    elif eng.plan.mode == "embedded_updated":
+        adapter_source = "embedded_gguf"
+    else:
+        adapter_source = "fresh_identity"
     out = PhotonGGUFEngine.convert_and_save(
         args.gguf,
         eng.adapters,
-        args.out,
+        out_path,
         mode=args.mode,
     )
-    print(json.dumps({"mode": args.mode, "output": str(out), "bytes": out.stat().st_size}, indent=2))
+    print(
+        json.dumps(
+            {
+                "mode": args.mode,
+                "output": str(out),
+                "bytes": out.stat().st_size,
+                "adapter_source": adapter_source,
+                "overwrote_existing": existed,
+            },
+            indent=2,
+        )
+    )
     return 0
 
 
@@ -244,6 +265,31 @@ def cmd_gguf_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_giant_plan(args: argparse.Namespace) -> int:
+    """Compute Strata/Sync-Strata/ExStrata hardware tiering & KVA/k8v4 plan for ultra-giant models."""
+    from dataclasses import asdict
+    from photon_r.giant.exstrata_gate import plan_giant_hardware_budget
+    from photon_r.retrofit.config import (
+        deepseek_v41_profile,
+        inkling_2_mini_profile,
+        qwen3_4b_profile,
+        qwen35_4b_profile,
+        qwen38_fn_profile,
+    )
+
+    builders = {
+        "deepseek-v41": deepseek_v41_profile,
+        "qwen38-fn": qwen38_fn_profile,
+        "inkling-2-mini": inkling_2_mini_profile,
+        "qwen35-4b": qwen35_4b_profile,
+        "qwen3-4b": qwen3_4b_profile,
+    }
+    prof = builders[args.model]()
+    plan = plan_giant_hardware_budget(prof, vram_gb=float(args.vram_gb), ram_gb=float(args.ram_gb))
+    print(json.dumps(asdict(plan), indent=2, ensure_ascii=False))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="photon-r", description="PHOTON-R CLI (CPU-safe default)")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -287,6 +333,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_gc.add_argument("--out", type=str, required=True, help="Output .photon-r.gguf or updated .gguf path")
     p_gc.add_argument("--mode", choices=["sidecar", "updated_gguf"], default="sidecar")
     p_gc.add_argument("--adapter", type=str, default=None, help="Optional calibrated .safetensors adapter")
+    p_gc.add_argument(
+        "--force-fresh",
+        action="store_true",
+        help="Ignore any embedded photon.* tensors in the input GGUF and initialize fresh adapters",
+    )
     p_gc.set_defaults(func=cmd_gguf_convert)
 
     p_gr = sub.add_parser("gguf-run", help="One-command direct Lux inference on a single-file GGUF (CPU default)")
@@ -303,6 +354,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_gr.add_argument("--device", type=str, default="cpu", help="Target device (default: cpu)")
     p_gr.add_argument("--confirm-gpu", action="store_true", help="Required flag when --device starts with cuda")
     p_gr.set_defaults(func=cmd_gguf_run)
+
+    p_gp = sub.add_parser(
+        "giant-plan",
+        help="Compute Strata/ExStrata VRAM/RAM/NVMe + KVA + k8v4 + MoE Tail-Skip execution plan",
+    )
+    p_gp.add_argument(
+        "--model",
+        choices=["deepseek-v41", "qwen38-fn", "inkling-2-mini", "qwen35-4b", "qwen3-4b"],
+        default="deepseek-v41",
+    )
+    p_gp.add_argument("--vram-gb", type=float, default=16.0)
+    p_gp.add_argument("--ram-gb", type=float, default=64.0)
+    p_gp.set_defaults(func=cmd_giant_plan)
     return parser
 
 

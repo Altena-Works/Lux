@@ -1,0 +1,109 @@
+{
+  "kva_32k": {
+    "exact": {
+      "prefill_s": 10.758896199986339,
+      "prefill_tok_s": 3022.0572255396687,
+      "recall": 100.0,
+      "answer": "Project Aurora authorization code: LUX-V06-9482.\nProject Omega authorization code: 7731-KVA."
+    },
+    "split_28": {
+      "prefill_s": 8.668182599998545,
+      "prefill_tok_s": 3750.959284130154,
+      "recall": 100.0,
+      "kl_nats": 0.0013033595168963075,
+      "top1": 1.0,
+      "answer": "Project Aurora authorization code: LUX-V06-9482.\nProject Omega authorization code: 7731-KVA."
+    },
+    "split_24": {
+      "prefill_s": 8.588431700016372,
+      "prefill_tok_s": 3785.7901344127845,
+      "recall": 100.0,
+      "kl_nats": 0.0024378206580877304,
+      "top1": 1.0,
+      "answer": "Project Aurora authorization code: LUX-V06-9482\nProject Omega authorization code: 7731-KVA"
+    }
+  },
+  "k8v4_quant": {
+    "k8": {
+      "compression_ratio": 1.8823529411764706,
+      "k_cos": 0.9999495148658752,
+      "v_cos": 0.9999580383300781,
+      "bytes": 1114112,
+      "bf16_bytes": 2097152
+    },
+    "k8v4": {
+      "compression_ratio": 2.4615384615384617,
+      "k_cos": 0.9999495148658752,
+      "v_cos": 0.9923641681671143,
+      "bytes": 851968,
+      "bf16_bytes": 2097152
+    },
+    "k4": {
+      "compression_ratio": 3.5555555555555554,
+      "k_cos": 0.9938724040985107,
+      "v_cos": 0.9923641681671143,
+      "bytes": 589824,
+      "bf16_bytes": 2097152
+    }
+  },
+  "async_kv_prefetch": {
+    "serial_ms": 1.8148800008930266,
+    "overlapped_ms": 1.0779099975479767,
+    "delta_pct": -40.607092644274985
+  },
+  "boundary_cache_32k": {
+    "cold_ms": 9003.435499995248,
+    "reuse_ms": 79.58390002022497,
+    "speedup": 113.13136825045228
+  },
+  "giant_plans_16gb_64gb": {
+    "deepseek_v41": {
+      "model_name": "DeepSeek-V4.1-Flash-1017",
+      "vram_gb": 16.0,
+      "ram_gb": 64.0,
+      "kv_format": "k8v4",
+      "recommended_max_context": 1048576,
+      "lux_semigroup_ratio": 280.0,
+      "kva_split_layer": 30,
+      "kva_exact_suffix": 2048,
+      "moe_tail_skip_k": 4,
+      "vram_hot_expert_slots": 640,
+      "total_routed_experts": 15360,
+      "enable_async_kv_prefetch": true,
+      "enable_boundary_cache": true,
+      "ssd_cold_table_note": "Keep large N-gram/PLE tables (e.g. 28.8 GB) memory-mapped on NVMe SSD; pin routed experts in RAM with concurrent CPU+GPU execution."
+    },
+    "qwen38_fn": {
+      "model_name": "Qwen/Qwen3.8-Flash-Next",
+      "vram_gb": 16.0,
+      "ram_gb": 64.0,
+      "kv_format": "k8v4",
+      "recommended_max_context": 262144,
+      "lux_semigroup_ratio": 108.0,
+      "kva_split_layer": 36,
+      "kva_exact_suffix": 2048,
+      "moe_tail_skip_k": 7,
+      "vram_hot_expert_slots": 4025,
+      "total_routed_experts": 24576,
+      "enable_async_kv_prefetch": true,
+      "enable_boundary_cache": true,
+      "ssd_cold_table_note": "Keep large N-gram/PLE tables (e.g. 28.8 GB) memory-mapped on NVMe SSD; pin routed experts in RAM with concurrent CPU+GPU execution."
+    },
+    "inkling_2_mini": {
+      "model_name": "thinkingmachines/Inkling-2-Mini",
+      "vram_gb": 16.0,
+      "ram_gb": 64.0,
+      "kv_format": "k8v4",
+      "recommended_max_context": 1048576,
+      "lux_semigroup_ratio": 280.0,
+      "kva_split_layer": 18,
+      "kva_exact_suffix": 2048,
+      "moe_tail_skip_k": 8,
+      "vram_hot_expert_slots": 3072,
+      "total_routed_experts": 3072,
+      "enable_async_kv_prefetch": true,
+      "enable_boundary_cache": true,
+      "ssd_cold_table_note": "Keep large N-gram/PLE tables (e.g. 28.8 GB) memory-mapped on NVMe SSD; pin routed experts in RAM with concurrent CPU+GPU execution."
+    }
+  }
+}

@@ -324,21 +324,24 @@ class PhotonGGUFEngine:
         *,
         bottleneck_dim: int = 64,
         lora_rank: int = 8,
+        ignore_embedded: bool = False,
     ) -> PhotonGGUFEngine:
         """Mode 1: Open ANY untouched GGUF immediately as a live PHOTON-R model (0-sec startup!).
 
-        If the GGUF already contains embedded `photon.*` tensors (from Mode 2), automatically
-        loads them; otherwise initializes zero-shot identity-convex adapters + OnlineDCTracker.
+        If the GGUF already contains embedded `photon.*` tensors (from Mode 2) and `ignore_embedded`
+        is False, automatically loads them; otherwise initializes fresh identity-convex adapters +
+        OnlineDCTracker.
         """
         p = Path(gguf_path)
         profile, hdr = profile_from_gguf(p)
         adapters = PhotonAdapterBundle(profile, bottleneck_dim=bottleneck_dim, lora_rank=lora_rank)
 
-        if hdr.has_embedded_photon():
+        if (not ignore_embedded) and hdr.has_embedded_photon():
             _, ptensors = read_photon_sidecar_tensors(p)
-            cls._load_prefixed_tensors(adapters, ptensors)
-            plan = cls._build_plan(p, hdr, profile, mode="embedded_updated")
-            return cls(plan=plan, adapters=adapters)
+            if ptensors:
+                cls._load_prefixed_tensors(adapters, ptensors)
+                plan = cls._build_plan(p, hdr, profile, mode="embedded_updated")
+                return cls(plan=plan, adapters=adapters)
 
         trackers = {
             lid: OnlineDCTracker(profile.num_key_value_heads, profile.head_dim)

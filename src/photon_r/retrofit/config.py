@@ -375,6 +375,13 @@ def deepseek_v41_profile() -> ModelProfile:
         sparse_index_topk=512,
         sparse_block_size=8,
         hc_mult=4,
+        moe=MoEProfile(
+            num_experts=384,
+            num_experts_per_tok=6,
+            num_shared_experts=1,
+            moe_intermediate_size=2304,
+            route_scale=1.5,
+        ),
     )
 
 

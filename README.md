@@ -1,6 +1,23 @@
-# Lux
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="figures/lux_banner_dark.svg">
+    <img src="figures/lux_banner_light.svg" alt="Lux — キューブエンブレムとワードマーク" width="760" height="252">
+  </picture>
+</p>
 
-v0.6.1 · Python 3.10+ / PyTorch · [Noncommercial No-Fee License 1.2](LICENSE) · [変更履歴](CHANGELOG.md)
+<p align="center">
+  <a href="CHANGELOG.md"><img alt="Version v0.6.1 PHOTON-R" src="https://img.shields.io/badge/v0.6.1-PHOTON--R-7A6546?style=for-the-badge&labelColor=1A1714"></a>
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-7A6546?style=for-the-badge&labelColor=1A1714&logo=python&logoColor=F7EED4">
+  <img alt="PyTorch CUDA / CPU" src="https://img.shields.io/badge/PyTorch-CUDA%20%2F%20CPU-7A6546?style=for-the-badge&labelColor=1A1714&logo=pytorch&logoColor=F7EED4">
+  <a href="LICENSE"><img alt="License Noncommercial 1.2" src="https://img.shields.io/badge/License-Noncommercial%201.2-7A6546?style=for-the-badge&labelColor=1A1714"></a>
+  <a href="docs/architecture_and_internals.md"><img alt="Docs Guide" src="https://img.shields.io/badge/Docs-Guide-7A6546?style=for-the-badge&labelColor=1A1714&logo=readthedocs&logoColor=F7EED4"></a>
+  <a href="https://github.com/Altena-Works/Lux/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/Altena-Works/Lux/main?style=for-the-badge&labelColor=1A1714&color=7A6546"></a>
+  <a href="https://github.com/sponsors/4ltena"><img alt="Sponsor 4ltena" src="https://img.shields.io/badge/Sponsor-4ltena-7A6546?style=for-the-badge&labelColor=1A1714&logo=githubsponsors&logoColor=F7EED4"></a>
+</p>
+
+<p align="center">
+  <strong>非破壊・超長文 KV 圧縮エンジン · CPU 既定 / CUDA 対応</strong> · <a href="CHANGELOG.md">変更履歴</a>
+</p>
 
 Lux（内部エンジン名 PHOTON-R）は、既存の学習済み Transformer や GGUF モデルに対し、ベース重みを一切改変せず（100% 凍結）に階層型 KV 圧縮・動的 Raw 復元・高速 CUDAGraph デコードを導入する推論エンジンです。富士通の階層型アーキテクチャ PHOTON（`arXiv:2512.20687`）および `kmizu/photon-plugin` の設計を出発点としています。
 

@@ -169,6 +169,16 @@ class PhotonAttentionProxy(nn.Module):
     def reset_loop_cursor(self) -> None:
         self._loop_cursor = 0
 
+    def _is_inkling_attention(self) -> bool:
+        """Detect native Hugging Face `Inkling2LoopFullAttention` / `Inkling2LoopSlidingAttention`."""
+        return (
+            hasattr(self.orig_attn, "sink_proj")
+            and hasattr(self.orig_attn, "o_proj")
+            and hasattr(self.orig_attn.o_proj, "gate_proj")
+            and hasattr(self.orig_attn, "q_proj")
+            and hasattr(self.orig_attn.q_proj, "linear")
+        )
+
     def _resolve_active_layer_id(self, kwargs: dict[str, Any], *, advance: bool = True) -> int:
         """Resolve active logical layer ID for looped models (or scalar layer_id for standard models)."""
         if len(self.logical_layer_ids) == 1:
@@ -176,12 +186,25 @@ class PhotonAttentionProxy(nn.Module):
         explicit = kwargs.get("layer_idx", kwargs.get("logical_layer_idx", None))
         if explicit is not None and int(explicit) in self.logical_layer_ids:
             return int(explicit)
+        # Native Inkling2Loop passes `cache_offset` (`0` for pass 0, `N + (p-1)*L_core - core_start` for pass p>=1)
+        if "cache_offset" in kwargs and self.profile.loop_schedule is not None:
+            offset = int(kwargs.get("cache_offset") or 0)
+            sched = self.profile.loop_schedule
+            if offset == 0:
+                return self.logical_layer_ids[0]
+            base_off = sched.physical_layers - sched.core_start
+            core_len = max(1, sched.core_end - sched.core_start)
+            pass_idx = 1 + max(0, (offset - base_off) // core_len)
+            if 0 <= pass_idx < len(self.logical_layer_ids):
+                return self.logical_layer_ids[pass_idx]
         idx = self._loop_cursor % len(self.logical_layer_ids)
         if advance:
             self._loop_cursor = (idx + 1) % len(self.logical_layer_ids)
         return self.logical_layer_ids[idx]
 
     def _has_qkv_projections(self) -> bool:
+        if self._is_inkling_attention():
+            return True
         has_o = hasattr(self.orig_attn, "o_proj") or hasattr(self.orig_attn, "out_proj")
         if not has_o:
             return False
@@ -189,9 +212,70 @@ class PhotonAttentionProxy(nn.Module):
         has_fused = hasattr(self.orig_attn, "qkv_proj") or hasattr(self.orig_attn, "c_attn")
         return has_sep or has_fused
 
-    def _run_o_proj(self, merged: torch.Tensor) -> torch.Tensor:
+    def _run_o_proj(self, merged: torch.Tensor, hidden_states: torch.Tensor | None = None) -> torch.Tensor:
         proj = getattr(self.orig_attn, "o_proj", None) or getattr(self.orig_attn, "out_proj")
+        if self._is_inkling_attention() and hidden_states is not None:
+            return proj(merged, hidden_states)
         return proj(merged)
+
+    def _extract_inkling_qkv(
+        self,
+        hidden_states: torch.Tensor,
+        kwargs: dict[str, Any],
+        *,
+        mutate_conv_cache: bool = True,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor | None]:
+        """Run native `Inkling2LoopFullAttention` Q/K/V projections (LogScaledL2Clip + Dynamic sconv + V-RMSNorm)."""
+        bsz, seq_len, _ = hidden_states.shape
+        pos_ids = kwargs.get("position_ids")
+        if pos_ids is None:
+            pos_ids = torch.arange(seq_len, device=hidden_states.device, dtype=torch.long).unsqueeze(0).expand(bsz, -1)
+        elif pos_ids.ndim == 1:
+            pos_ids = pos_ids.unsqueeze(0).expand(bsz, -1)
+        key_hs = kwargs.get("key_hidden_states", hidden_states)
+        val_hs = kwargs.get("value_hidden_states", hidden_states)
+        if key_hs is None:
+            key_hs = hidden_states
+        if val_hs is None:
+            val_hs = hidden_states
+        cache = kwargs.get("cache", kwargs.get("past_key_values", None)) if mutate_conv_cache else None
+        conv_mask = kwargs.get("conv_mask", None)
+        cache_offset = int(kwargs.get("cache_offset", 0) or 0)
+        q_states = self.orig_attn.q_proj(hidden_states, pos_ids)
+        k_states = self.orig_attn.k_proj(
+            key_hs, cache=cache, conv_mask=conv_mask, cache_offset=cache_offset
+        )
+        v_states = self.orig_attn.v_proj(
+            val_hs, cache=cache, conv_mask=conv_mask, cache_offset=cache_offset
+        )
+        return q_states, k_states, v_states, None
+
+    def _build_inkling_attn_extras(
+        self,
+        hidden_states: torch.Tensor,
+        q_positions: torch.Tensor,
+        kwargs: dict[str, Any],
+    ) -> tuple[torch.Tensor | None, Any]:
+        """Compute Inkling-2-Mini dynamic per-token sink logits and Relative Position Bias callable."""
+        if not self._is_inkling_attention():
+            attn_sink = getattr(self.orig_attn, "attn_sink", None)
+            return (attn_sink if isinstance(attn_sink, torch.Tensor) else None), None
+        sinks = self.orig_attn.sink_proj(hidden_states).transpose(1, 2).unsqueeze(-1)  # (B, H_q, Q, 1)
+        rel_mod = getattr(self.orig_attn, "relative_position_bias", None)
+        if rel_mod is None:
+            return sinks, None
+        bsz = hidden_states.shape[0]
+        pos_ids = kwargs.get("position_ids")
+        if pos_ids is None:
+            pos_ids = q_positions.unsqueeze(0).expand(bsz, -1)
+        elif pos_ids.ndim == 1:
+            pos_ids = pos_ids.unsqueeze(0).expand(bsz, -1)
+
+        def _rel_bias_fn(qp: torch.Tensor, kp: torch.Tensor) -> torch.Tensor:
+            rel_dist = (qp.view(-1, 1) - kp.view(1, -1)).to(dtype=torch.long)
+            return rel_mod(hidden_states, rel_dist, pos_ids)
+
+        return sinks, _rel_bias_fn
 
     def _infer_seq_len(self, args: tuple[Any, ...], kwargs: dict[str, Any], active_lid: int) -> int:
         past_len = 0
@@ -337,7 +421,10 @@ class PhotonAttentionProxy(nn.Module):
         )
         if cap_buf is not None and isinstance(hs, torch.Tensor) and self._has_qkv_projections():
             with torch.no_grad():
-                qp, kp, vp, _ = self._extract_pre_rope_qkv(hs)
+                if self._is_inkling_attention():
+                    qp, kp, vp, _ = self._extract_inkling_qkv(hs, kwargs, mutate_conv_cache=False)
+                else:
+                    qp, kp, vp, _ = self._extract_pre_rope_qkv(hs)
                 cap_buf.append((qp.detach().cpu(), kp.detach().cpu(), vp.detach().cpu()))
 
         # Short-prompt zero-overhead bypass (or if no TorchRaggedKVCache is bound)
@@ -356,7 +443,13 @@ class PhotonAttentionProxy(nn.Module):
         # Full PHOTON-R Ragged KV path (100% frozen base projections, isolated per logical layer!)
         self.photon_count += 1
         bsz, seq_len, _ = hs.shape
-        q_pre, k_pre, v_states, gate = self._extract_pre_rope_qkv(hs)
+        is_inkling = self._is_inkling_attention()
+        if is_inkling:
+            q_pre, k_pre, v_states, gate = self._extract_inkling_qkv(
+                hs, kwargs, mutate_conv_cache=(not self.probe_only)
+            )
+        else:
+            q_pre, k_pre, v_states, gate = self._extract_pre_rope_qkv(hs)
 
         layer_state = self.active_cache.layer_states[active_lid]
         start_pos = layer_state.total_tokens
@@ -365,18 +458,24 @@ class PhotonAttentionProxy(nn.Module):
         if isinstance(cache_pos, torch.Tensor) and cache_pos.numel() >= seq_len:
             q_positions = cache_pos.reshape(-1)[:seq_len].to(device=hs.device, dtype=torch.long)
         elif isinstance(pos_ids, torch.Tensor) and pos_ids.numel() >= seq_len:
-            q_positions = pos_ids.reshape(-1)[:seq_len].to(device=hs.device, dtype=torch.long)
+            if pos_ids.ndim == 3:
+                # 3D M-RoPE position_ids (3, B, S) from Qwen3.5 / Qwen3.8-FN
+                q_positions = pos_ids[0, 0, :seq_len].to(device=hs.device, dtype=torch.long)
+            else:
+                q_positions = pos_ids.reshape(-1)[:seq_len].to(device=hs.device, dtype=torch.long)
         else:
             q_positions = torch.arange(start_pos, start_pos + seq_len, device=hs.device, dtype=torch.long)
 
+        attn_sink, rel_bias_fn = self._build_inkling_attn_extras(hs, q_positions, kwargs)
+
         if self.probe_only:
-            attn_sink = getattr(self.orig_attn, "attn_sink", None)
             attn_out, diag = ragged_attention_forward(
                 q_pre,
                 q_positions,
                 layer_state,
                 causal=False,
-                attn_sink_logits=attn_sink if isinstance(attn_sink, torch.Tensor) else None,
+                attn_sink_logits=attn_sink,
+                rel_pos_bias_fn=rel_bias_fn,
             )
             self.last_diagnostics = diag
             self.last_diagnostics_by_layer[active_lid] = diag
@@ -387,7 +486,7 @@ class PhotonAttentionProxy(nn.Module):
             merged = attn_out.transpose(1, 2).contiguous().reshape(bsz, seq_len, -1)
             if gate is not None:
                 merged = merged * torch.sigmoid(gate)
-            return self._run_o_proj(merged), None
+            return self._run_o_proj(merged, hs), None
 
         # Per-logical-layer OnlineDCTracker update (critical for Looped models where each pass has its own centroid!)
         tracker = self.online_dc_trackers.get(active_lid, self.online_dc_tracker)
@@ -400,13 +499,13 @@ class PhotonAttentionProxy(nn.Module):
         defer = self.active_cache.defer_demote
         layer_state.append_kv(k_pre, v_states, q_positions, defer_demote=True)
 
-        attn_sink = getattr(self.orig_attn, "attn_sink", None)
         attn_out, diag = ragged_attention_forward(
             q_pre,
             q_positions,
             layer_state,
             causal=True,
-            attn_sink_logits=attn_sink if isinstance(attn_sink, torch.Tensor) else None,
+            attn_sink_logits=attn_sink,
+            rel_pos_bias_fn=rel_bias_fn,
         )
         self.last_diagnostics = diag
         self.last_diagnostics_by_layer[active_lid] = diag
@@ -423,7 +522,7 @@ class PhotonAttentionProxy(nn.Module):
         merged = attn_out.transpose(1, 2).contiguous().reshape(bsz, seq_len, -1)
         if gate is not None:
             merged = merged * torch.sigmoid(gate)
-        proj_out = self._run_o_proj(merged)
+        proj_out = self._run_o_proj(merged, hs)
         return proj_out, None
 
 

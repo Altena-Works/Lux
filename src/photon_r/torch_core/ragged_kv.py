@@ -1518,6 +1518,7 @@ def ragged_attention_forward(
     *,
     causal: bool = True,
     attn_sink_logits: torch.Tensor | None = None,
+    rel_pos_bias_fn: Any = None,
 ) -> tuple[torch.Tensor, AttentionDiagnostics]:
     """Exact FP32 Online-Softmax Ragged Attention over Sink + Mixed-Tier Page Table + Staging Tail.
 
@@ -1526,7 +1527,10 @@ def ragged_attention_forward(
         q_positions: (Q_len,) integer query positions.
         layer_state: Current layer's Ragged Page Table state.
         causal: If True, masks out keys with position > query position (exact for chunked prefill!).
-        attn_sink_logits: Optional (H_q,) learned sink scalars (DeepSeek-V4.1).
+        attn_sink_logits: Optional (H_q,) static sink scalars (DeepSeek-V4.1) OR (B, H_q, Q_len, 1)
+            dynamic per-token sinks (Inkling-2-Mini `sink_proj`).
+        rel_pos_bias_fn: Optional callable `(q_pos, k_pos) -> (B, H_q, Q_len, S)` additive bias
+            (Inkling-2-Mini `Inkling2LoopRelativePositionBias`).
 
     Returns:
         (attn_out of shape (B, H_q, Q_len, D), AttentionDiagnostics).
@@ -1546,7 +1550,12 @@ def ragged_attention_forward(
     q_rot = apply_rope_partial_torch(q32, q_pos.to(torch.float32), spec, omega=omega)  # (B, H_q, Q, D)
 
     # Fast fused SDPA inference path: ZERO-COPY Contiguous GPU Arena (single KV copy + 0 decode memcpy!)
-    if (not torch.is_grad_enabled()) and attn_sink_logits is None and q_pre.device.type == "cuda":
+    if (
+        (not torch.is_grad_enabled())
+        and attn_sink_logits is None
+        and rel_pos_bias_fn is None
+        and q_pre.device.type == "cuda"
+    ):
         q_bf16 = q_rot.to(torch.bfloat16)
         arena = layer_state.get_synced_arena(device, batch_size=b_sz, num_q_heads=h_q)
         if arena is not None and arena.active_end > 0:
@@ -1704,6 +1713,8 @@ def ragged_attention_forward(
         k_exp = _expand_kv(k_rot)
         v_exp = _expand_kv(v.to(torch.float32))
         logits = torch.matmul(q_rot, k_exp.transpose(-1, -2)) * inv_sqrt_d  # (B, H_q, Q, S)
+        if rel_pos_bias_fn is not None:
+            logits = logits + rel_pos_bias_fn(q_pos, pos.to(device=device, dtype=torch.long)).to(torch.float32)
         if causal:
             mask = pos.view(1, 1, 1, -1) > q_pos.view(1, 1, -1, 1)
             logits = logits.masked_fill(mask, float("-inf"))
@@ -1754,6 +1765,8 @@ def ragged_attention_forward(
             log_m = torch.log(torch.clamp(_expand_kv(comp_m.unsqueeze(-1)).squeeze(-1), min=1e-9))  # (B, H_q, N_comp)
             bias_slots = tier_bias[:, comp_tier].unsqueeze(0).unsqueeze(2)  # (1, H_q, 1, N_comp)
             logits = dots * inv_sqrt_d + log_m.unsqueeze(2) + bias_slots
+        if rel_pos_bias_fn is not None:
+            logits = logits + rel_pos_bias_fn(q_pos, comp_pbar.round().to(device=device, dtype=torch.long)).to(torch.float32)
 
         if causal:
             mask = comp_end.view(1, 1, 1, -1) > q_pos.view(1, 1, -1, 1)
@@ -1773,9 +1786,13 @@ def ragged_attention_forward(
     all_logits = torch.cat(logit_chunks, dim=-1)  # (B, H_q, Q, S_tot)
     all_values = torch.cat(value_chunks, dim=-2)  # (B, H_q, S_tot, D)
 
-    # FP32 Online-Softmax max reduction (with optional DeepSeek-V4.1 attn_sink initialization)
+    # FP32 Online-Softmax max reduction (static 1D DeepSeek sink OR dynamic 4D Inkling-2-Mini sink)
     if attn_sink_logits is not None:
-        sink_l = attn_sink_logits.to(device=device, dtype=torch.float32).view(1, h_q, 1, 1)
+        sink_l = attn_sink_logits.to(device=device, dtype=torch.float32)
+        if sink_l.ndim == 1:
+            sink_l = sink_l.view(1, h_q, 1, 1)
+        elif sink_l.ndim == 3:
+            sink_l = sink_l.unsqueeze(-1)
         m_val = torch.maximum(torch.max(all_logits, dim=-1, keepdim=True).values, sink_l)
         exp_w = torch.exp(all_logits - m_val)
         denom = torch.sum(exp_w, dim=-1, keepdim=True) + torch.exp(sink_l - m_val)
@@ -1918,6 +1935,7 @@ class TorchRaggedKVCache:
         delta_sep: int = 4,
         w_freq_fallback: float = 1.5,
         enable_2hop_bridge: bool = True,
+        enable_submodular_coverage: bool = True,
     ) -> dict[int, list[int]]:
         """Run Dual-Path Router (Semantic MaxSim + Byte-Engram) + Water-Filling / Dispersed Quota.
 
@@ -1958,11 +1976,30 @@ class TorchRaggedKVCache:
                 top16_vals = sorted(combined_hits.values(), reverse=True)[:16]
                 if top16_vals[0] <= 1.25 * max(1e-9, top16_vals[-1]):
                     is_flat_query = True
-            # Phase D Iterative 2-Hop Bridge Entity Expansion on sharp entity queries
+            # Phase D Iterative 2-Hop Bridge Entity Expansion on sharp entity queries (untouched v0.4 cores!)
             if use_dispersed_quota and enable_2hop_bridge and (not is_flat_query) and engram_hits > 0:
                 combined_hits = self.byte_engram.expand_2hop_scores(
                     combined_hits, top_seed_blocks=6, max_bridge_df_frac=0.06, discount=0.35
                 )
+            # Phase F Zero-Regression Post-2Hop Multi-Term Proximity Synergy + Uncovered-Term Rescue (Lux v0.5):
+            # 1) Additive synergy rewards blocks where >= 2 distinct query terms co-occur within +-4 blocks
+            #    (including domain-frequent nouns up to df <= 45% without altering 2-Hop seeds!).
+            # 2) Uncovered-term rescue surfaces any remaining rare query predicate with ZERO coverage in top-8.
+            if use_dispersed_quota and enable_submodular_coverage and (not is_flat_query) and engram_hits > 0:
+                q_for_cov = self._pinned_query_text if self._pinned_query_text is not None else query_text
+                if q_for_cov is not None:
+                    syn_hits = self.byte_engram.query_proximity_synergy_boost(
+                        q_for_cov, combined_hits, max_term_df_frac=0.45, prox_radius=3, prox_sigma=2.0, synergy_weight=0.24
+                    )
+                    for bid, sc in syn_hits.items():
+                        if 0 <= bid < n_blocks:
+                            combined_hits[bid] = combined_hits.get(bid, 0.0) + sc
+                    rescue_hits = self.byte_engram.query_uncovered_term_rescue(
+                        q_for_cov, combined_hits, top_covered_k=8, max_rescue_blocks=3
+                    )
+                    for bid, sc in rescue_hits.items():
+                        if 0 <= bid < n_blocks:
+                            combined_hits[bid] = max(combined_hits.get(bid, 0.0), sc)
             for bid, sc in combined_hits.items():
                 if 0 <= bid < n_blocks:
                     engram_scores[bid] = sc

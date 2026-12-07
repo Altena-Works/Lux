@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Lux Banner">
+  <title>Lux</title>
+  <defs>
+    <radialGradient id="lux-glow" cx="0.307" cy="0.50" r="0.34">
+      <stop offset="0%" stop-color="#F7EED4" stop-opacity="0.09"/>
+      <stop offset="55%" stop-color="#DFD4B9" stop-opacity="0.025"/>
+      <stop offset="100%" stop-color="#090A0C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="360" rx="16" fill="#090A0C"/>
+  <rect width="1200" height="360" rx="16" fill="url(#lux-glow)"/>
+  <rect x="0.75" y="0.75" width="1198.50" height="358.50" rx="15.25" fill="none" stroke="#DFD4B9" stroke-opacity="0.14" stroke-width="1.5"/>
+  <g id="lux-emblem" transform="translate(209.53 21.28) scale(0.6200)">
+    <path d="M313.64 89.6L140.71 189.44M198.36 89.6L371.29 189.44M371.29 389.12L371.29 189.44M428.93 289.28L256 389.12M140.71 389.12L140.71 189.44M83.07 289.28L256 389.12M371.29 122.88L198.36 222.72M140.71 122.88L313.64 222.72M313.64 422.4L313.64 222.72M428.93 222.72L256 322.56M198.36 422.4L198.36 222.72M83.07 222.72L256 322.56" fill="none" stroke="#DFD4B9" stroke-opacity="0.38" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M256 56.32L428.93 156.16L428.93 355.84L256 455.68L83.07 355.84L83.07 156.16ZM256 256L83.07 156.16M256 256L428.93 156.16M256 256L256 455.68" fill="none" stroke="#DFD4B9" stroke-opacity="0.92" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <polyline points="428.93,289.28 256,256 256,122.88" fill="none" stroke="#F7EED4" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="lux-wordmark" fill="#F7EED4">
+    <path d="M553.47 240.60L553.47 116.73L560.06 116.73L560.06 234.01L646.39 234.01L646.39 240.60L553.47 240.60Z"/>
+    <path d="M689.45 116.73L696.02 116.73L696.02 193.27Q696.02 205.00 701.88 214.99Q707.78 224.94 717.74 230.81Q727.72 236.68 739.46 236.68Q751.20 236.68 761.15 230.81Q771.14 224.94 777.01 214.99Q782.90 205.00 782.90 193.27L782.90 116.73L789.47 116.73L789.47 193.27Q789.47 206.78 782.71 218.27Q775.95 229.76 764.46 236.51Q752.98 243.27 739.46 243.27Q725.94 243.27 714.45 236.51Q702.97 229.76 696.21 218.27Q689.45 206.78 689.45 193.27L689.45 116.73Z"/>
+    <path d="M882.90 178.66L835.39 116.73L843.93 116.73L887.18 173.13L930.62 116.73L938.97 116.73L891.46 178.66L938.97 240.60L930.62 240.60L887.18 184.17L843.93 240.60L835.39 240.60L882.90 178.66Z"/>
+  </g>
+</svg>

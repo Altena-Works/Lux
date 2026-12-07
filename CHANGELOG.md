@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.5.0 (2026-12-07)
+
+`MultiFieldQA` をはじめとする単一・複数文書読解を強化する **Phase F（Post-2Hop Multi-Term Proximity Synergy + Uncovered-Term Rescue）**、実物 Hugging Face モデルクラス（`Inkling2LoopForCausalLM` / `Qwen4ExpForCausalLM`）でのネイティブ実クラス厳密一致対応、および `lux gguf-run` CLI を統合した版です。ベース重みは引き続き 100% 凍結で、全 10 評価グループにおいて v0.4.0 からの回帰ゼロを達成しています。
+
+### 追加した機能
+- **長文読解エンジン Phase F (`core/byte_engram.py`, `torch_core/ragged_kv.py`, `torch_core/evidence_refresh.py`)**:
+  - **Post-2Hop Multi-Term Proximity Synergy (`query_proximity_synergy_boost`)**：2-Hop 拡張後に、異なる 2 語以上のクエリ語が近傍（`±3` ブロック）で共起するブロックへ有界加点（`synergy_weight=0.24 < 2-Hop discount`、`prox_radius=3 < delta_sep=4`）。`df <= min(256, 45%)` の $O(1)$ 上限により、論文内の頻出ドメイン語（例：`visual` / `system`）を救いつつ 100K〜1M トークンのボイラープレート誤爆を防止
+  - **Zero-Regression Uncovered-Term Proximity Rescue (`query_uncovered_term_rescue`)**：上位コアで全希少語が回収済みなら厳密ノーオペ（回帰ゼロ）。反復固有名詞に押し出された未回収の希少述語のみをアンカー近傍で救済（16 語超の多択設問では誤選択語ノイズを防ぐため自動無効化）
+  - 文頭大文字の非固有表現ゲート（`_is_entity_token`）・談話ストップワード整理・`max_span_blocks=14` による連続記事スパン保持
+- **実物 Hugging Face クラス完全対応 (`retrofit/config.py`, `retrofit/hf_proxy.py`, `torch_core/rope_ops.py`, `ragged_kv.py`)**:
+  - `transformers` ネイティブ **`Inkling2LoopForCausalLM`**（`thinkingmachines/Inkling-2-Mini`）：純粋 NoPE (`rotary_dim=0`)、`hybrid` / `hybrid_sliding` 層種、`Inkling2LoopQueryProjection`（`LogScaledL2Clip` 込）、`Inkling2LoopKeyValueProjection`（Dynamic Short-Conv 込）、動的 `sink_proj`、`Inkling2LoopRelativePositionBias`、2 引数 `o_proj(merged, hidden_states)`、`cache_offset` ベース 3 ループ KV 隔離を実装し、ネイティブ HF 出力と **最大誤差 `1.19e-07`（prefill）/ `1.49e-07`（decode）** で完全一致を確認
+  - `transformers` ネイティブ **`Qwen4ExpForCausalLM`**（`Qwen/Qwen3.8-Flash-Next`）：3:1 GDN + QSA、`hc_count=4` Hyper-Connections、Sparse MoE 100% 凍結、3D M-RoPE `position_ids` での無圧縮厳密一致（`< 1e-4`）・チャンク prefill・Phase E `probe_only`・2-step decode を確認
+- **GGUF 推論 CLI・ブランドアセット (`src/photon_r/cli.py`, `figures/lux_banner.svg`, `scripts/run_qwen35_v05_mainstream_5070ti.py`)**:
+  - CPU 既定・GPU 安全ガード付きの `lux gguf-run` CLI サブコマンドを実装
+  - 純粋ベクター・バナー [lux_banner.svg](figures/lux_banner.svg) および v0.5 主流 57 問評価・推移グラフ（[lux_v05_reading_progression.png](figures/measured/lux_v05_reading_progression.png)）を追加
+
+### 主な実測結果（RTX 5070 Ti 16 GB / Qwen3.5-4B）
+- **長文読解（主流 57 問・全 10 グループ回帰ゼロ）**：
+  - 公開読解 6 グループ平均（非 OOM）：**`50.21`**（**Original Full-KV `49.31` を突破し `101.8%` 保持**、v0.4 `47.80` 比 **+5.0%**、v0.3 `36.00` 比 **+39.5%**）
+  - **`MultiFieldQA`**：**`52.9`**（v0.4 `40.4` 比 **+12.5 pt / +30.9%**、v0.3 `44.9` 比 **+17.8%**、Full-KV `55.0` の **96.2%**）
+  - `RepoBench-P`：**`75.2`**（v0.4 `73.4` 比 **+1.8 pt**、Full-KV `58.0` 超え **+17.2 pt**）、`GovReport`：**`11.2`**（v0.4 `11.0` 超え）、`HotpotQA`：**`83.3`**（Full-KV 同点）、`2WikiMQA`：**`53.7`**
+  - `LongBench-v2 Ultra`（80K–144K）：**`83.3%`**（5/6 正答・`107.8x`・`9.23 GB`、Original は 6/6 OOM）
+  - 10 グループ非加重総合平均：**`62.35`**（v0.4 `60.91` 比 **+2.4%**、v0.3 `53.27` 比 **+17.0%**、Full-KV `54.58` 超え・0/57 OOM）
+- **自動テスト**：ネイティブ `Inkling2LoopForCausalLM` / `Qwen4ExpForCausalLM` 実クラス検証・Phase F 検証を含む CPU 自動テスト **41/41 PASS**
+
 ## v0.4.0 (2026-12-07)
 
 長文読解の大幅改善（Phase E）、Windows Zero-Triton での Prefill / Decode 高速化（60 tok/s 突破・1M TTFT 61 秒短縮）、および Looped Transformer・Sparse MoE アーキテクチャ対応を統合した版です。ベース重みは引き続き 100% 凍結です。

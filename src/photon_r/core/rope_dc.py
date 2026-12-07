@@ -49,6 +49,8 @@ class RoPESpec:
 
 def yarn_frequencies(spec: RoPESpec) -> np.ndarray:
     """Return angular frequencies omega_m of shape (rotary_dim // 2,) in float64."""
+    if spec.rotary_dim == 0:
+        return np.empty((0,), dtype=np.float64)
     m = np.arange(spec.num_pairs, dtype=np.float64)
     base_omega = spec.rope_theta ** (-2.0 * m / float(spec.rotary_dim))
     if spec.yarn_factor is None or spec.yarn_factor <= 1.0 or spec.yarn_original_max_pos is None:

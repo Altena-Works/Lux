@@ -284,12 +284,12 @@ def inkling_2_mini_profile(rope_theta: float = 1_000_000.0) -> ModelProfile:
         num_attention_heads=24,
         num_key_value_heads=8,
         head_dim=128,
-        rotary_dim=128,
+        rotary_dim=0,
         rope_theta=rope_theta,
         max_position_embeddings=1_048_576,
         layer_types=logical_types,
         kv_source_layers=kv_sources,
-        has_attn_sink=False,
+        has_attn_sink=True,
         sliding_window=1024,
         loop_schedule=sched,
         moe=MoEProfile(
@@ -387,12 +387,18 @@ def profile_from_hf_config(hf_config: Any) -> ModelProfile:
     n_kv = int(getattr(cfg, "num_key_value_heads", n_q))
     head_dim = int(getattr(cfg, "head_dim", hidden // n_q))
 
+    model_type_str = str(getattr(cfg, "model_type", "") or "").lower()
+    is_inkling_nope = ("inkling" in model_type_str) or (
+        getattr(cfg, "d_rel", None) is not None
+        and getattr(cfg, "rope_parameters", None) is None
+        and getattr(cfg, "rope_theta", None) is None
+    )
     rope_params = getattr(cfg, "rope_parameters", None) or getattr(cfg, "rope_scaling", None) or {}
     partial = float(
         (rope_params.get("partial_rotary_factor") if isinstance(rope_params, dict) else None)
-        or getattr(cfg, "partial_rotary_factor", 1.0)
+        or getattr(cfg, "partial_rotary_factor", 0.0 if is_inkling_nope else 1.0)
     )
-    rotary_dim = int(round(head_dim * partial))
+    rotary_dim = 0 if is_inkling_nope else int(round(head_dim * partial))
     rope_theta = float(
         getattr(cfg, "rope_theta", None)
         or (rope_params.get("rope_theta") if isinstance(rope_params, dict) else None)
@@ -409,16 +415,20 @@ def profile_from_hf_config(hf_config: Any) -> ModelProfile:
     idx_blk = int(getattr(cfg, "indexer_compress_ratio", None) or getattr(cfg, "sparse_block_size", 8) or 8)
     global_kind: LayerKind = "qsa_sparse" if (idx_budget is not None and int(idx_budget) > 0) else "full_attention"
 
-    # 2. Detect physical layer types (supports explicit `layer_types`, Inkling `local_layer_ids`, `full_attention_interval`)
+    # 2. Detect physical layer types (supports explicit `layer_types` incl. `hybrid_sliding`, `local_layer_ids`, `full_attention_interval`)
     raw_types: Sequence[str] | None = getattr(cfg, "layer_types", None)
     local_layer_ids = getattr(cfg, "local_layer_ids", None)
     if raw_types is not None and len(raw_types) == n_layers:
-        phys_types = tuple(
-            (global_kind if t == "full_attention" else t)
-            if t in ("full_attention", "linear_attention", "sliding_attention", "mla_sparse", "qsa_sparse")
-            else global_kind
-            for t in raw_types
-        )
+        def _norm_layer_type(t: str) -> LayerKind:
+            if t == "full_attention":
+                return global_kind
+            if t in ("sliding_attention", "hybrid_sliding"):
+                return "sliding_attention"
+            if t in ("linear_attention", "mla_sparse", "qsa_sparse"):
+                return t  # type: ignore[return-value]
+            return global_kind
+
+        phys_types = tuple(_norm_layer_type(str(t)) for t in raw_types)
     elif isinstance(local_layer_ids, (list, tuple, set)):
         loc_set = {int(x) for x in local_layer_ids}
         phys_types = tuple("sliding_attention" if i in loc_set else global_kind for i in range(n_layers))
@@ -430,7 +440,7 @@ def profile_from_hf_config(hf_config: Any) -> ModelProfile:
         else:
             phys_types = tuple(global_kind for _ in range(n_layers))
 
-    # 3. Detect Looped Transformer schedule (`loop_config` in Inkling-2-Mini or flat `num_loops`/`recurrent_depth`)
+    # 3. Detect Looped Transformer schedule (`loop_config` JSON OR native HF `loop_num_passes`/`loop_layer_index_*`)
     loop_schedule: LoopedLayerSchedule | None = None
     loop_cfg = getattr(cfg, "loop_config", None)
     if isinstance(loop_cfg, dict) and int(loop_cfg.get("num_passes", 1)) > 1:
@@ -443,13 +453,27 @@ def profile_from_hf_config(hf_config: Any) -> ModelProfile:
             is_varloop=bool(loop_cfg.get("is_varloop", False)),
         )
     else:
-        num_loops = getattr(cfg, "num_loops", None) or getattr(cfg, "recurrent_depth", None)
+        num_loops = (
+            getattr(cfg, "loop_num_passes", None)
+            or getattr(cfg, "num_loops", None)
+            or getattr(cfg, "recurrent_depth", None)
+        )
         if num_loops is not None and int(num_loops) > 1:
             loop_schedule = LoopedLayerSchedule(
                 physical_layers=n_layers,
-                core_start=int(getattr(cfg, "loop_start_layer", getattr(cfg, "prelude_layers", 0)) or 0),
-                core_end=int(getattr(cfg, "loop_end_layer", n_layers) or n_layers),
+                core_start=int(
+                    getattr(
+                        cfg,
+                        "loop_layer_index_start",
+                        getattr(cfg, "loop_start_layer", getattr(cfg, "prelude_layers", 0)),
+                    )
+                    or 0
+                ),
+                core_end=int(
+                    getattr(cfg, "loop_layer_index_end", getattr(cfg, "loop_end_layer", n_layers)) or n_layers
+                ),
                 num_passes=int(num_loops),
+                gate_rank=int(getattr(cfg, "loop_gate_rank", 0) or 0),
             )
 
     layer_types: tuple[LayerKind, ...] = (
@@ -492,6 +516,7 @@ def profile_from_hf_config(hf_config: Any) -> ModelProfile:
         max_position_embeddings=max_pos,
         layer_types=layer_types,
         kv_source_layers=kv_sources,
+        has_attn_sink=is_inkling_nope,
         sliding_window=sliding_win,
         sparse_index_topk=int(idx_budget) if idx_budget is not None else None,
         sparse_block_size=idx_blk,

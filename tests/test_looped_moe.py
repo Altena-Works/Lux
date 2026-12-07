@@ -452,3 +452,184 @@ def test_qwen38_fn_hybrid_moe_gated_attn_and_gguf(tmp_path: Path) -> None:
     assert (not p_gg.is_looped) and p_gg.is_moe
     assert p_gg.kv_source_layers == (3, 7, 11, 15, 19, 23, 27, 31, 35, 39, 43, 47)
     assert p_gg.moe is not None and p_gg.moe.num_experts == 512 and p_gg.moe.num_experts_per_tok == 10
+
+
+def test_native_hf_inkling2_loop_exact_equivalence_and_compression() -> None:
+    """E2E test on the REAL HuggingFace `Inkling2LoopForCausalLM` class (exact NoPE+RelBias+LogScale+Sink+Loop)."""
+    import pytest
+
+    mod = pytest.importorskip("transformers.models.inkling2_loop")
+    Inkling2LoopTextConfig = mod.Inkling2LoopTextConfig
+    Inkling2LoopForCausalLM = mod.Inkling2LoopForCausalLM
+
+    torch.manual_seed(42)
+    cfg = Inkling2LoopTextConfig(
+        vocab_size=256,
+        unpadded_vocab_size=256,
+        eos_token_id=0,
+        hidden_size=64,
+        num_hidden_layers=6,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        head_dim=16,
+        swa_num_attention_heads=4,
+        swa_num_key_value_heads=2,
+        swa_head_dim=16,
+        sliding_window_size=16,
+        d_rel=8,
+        rel_extent=32,
+        log_scaling_n_floor=16,
+        log_scaling_alpha=0.1,
+        n_layers_per_attn_res_block=2,
+        layer_types=["hybrid_sliding", "hybrid", "hybrid_sliding", "hybrid", "hybrid_sliding", "hybrid"],
+        n_routed_experts=4,
+        num_experts_per_tok=2,
+        moe_intermediate_size=32,
+        loop_layer_index_start=2,
+        loop_layer_index_end=4,
+        loop_num_passes=3,
+        loop_gate_rank=8,
+        use_cache=True,
+    )
+    model = Inkling2LoopForCausalLM(cfg).eval()
+    prof = profile_from_hf_config(model.config)
+    assert prof.is_looped and prof.is_moe and prof.rotary_dim == 0 and prof.has_attn_sink
+    assert prof.physical_kv_source_layers == (1, 3, 5)
+    assert prof.kv_source_layers == (1, 3, 5, 7, 9)
+
+    ids = torch.randint(0, 256, (1, 48))
+    with torch.no_grad():
+        base1 = model(input_ids=ids[:, :40], use_cache=True)
+        base2 = model(input_ids=ids[:, 40:41], cache=base1.cache, use_cache=True)
+
+    adapters = PhotonAdapterBundle(prof, bottleneck_dim=16, lora_rank=4)
+    rcfg_exact = RetrofitConfig(
+        bypass_below_tokens=0, tier2_block_size=16, sink_tokens=4, recent_window_tokens=128, enable_t2mlr_bridge=False
+    )
+    handle = attach_photon_r(model, profile=prof, adapters=adapters, retrofit_config=rcfg_exact, freeze_base=True)
+    cache_exact = TorchRaggedKVCache(prof, adapters, rcfg_exact, use_sched_a=False)
+    handle.bind_cache(cache_exact)
+    for p in handle.proxies.values():
+        p.force_photon = True
+    try:
+        with torch.no_grad():
+            lux1 = model(input_ids=ids[:, :40], use_cache=True)
+            lux2 = model(input_ids=ids[:, 40:41], cache=lux1.cache, use_cache=True)
+        # Machine-precision match against unmodified native Inkling2LoopForCausalLM!
+        assert (lux1.logits[:, -1, :] - base1.logits[:, -1, :]).abs().max().item() < 1e-4
+        assert (lux2.logits[:, -1, :] - base2.logits[:, -1, :]).abs().max().item() < 1e-4
+        # Per-loop-pass KV isolation across logical passes (3, 5, 7) of physical layer 3
+        assert not torch.allclose(cache_exact.layer_states[3].sink_k, cache_exact.layer_states[5].sink_k)
+        assert not torch.allclose(cache_exact.layer_states[5].sink_k, cache_exact.layer_states[7].sink_k)
+
+        # Compressed Tier-2 + Phase E probe_only + autoregressive decode
+        rcfg_comp = RetrofitConfig(
+            bypass_below_tokens=0, tier2_block_size=8, sink_tokens=4, recent_window_tokens=8, enable_t2mlr_bridge=False
+        )
+        cache_comp = TorchRaggedKVCache(prof, adapters, rcfg_comp, use_sched_a=False)
+        handle.bind_cache(cache_comp)
+        with torch.no_grad():
+            c1 = model(input_ids=ids[:, :40], use_cache=True)
+            handle.set_probe_only(True)
+            model(input_ids=ids[:, 40:44], cache=c1.cache, use_cache=True)
+            handle.set_probe_only(False)
+            assert set(handle.collect_last_queries().keys()) == set(prof.kv_source_layers)
+            c2 = model(input_ids=ids[:, 40:41], cache=c1.cache, use_cache=True)
+        assert torch.isfinite(c2.logits).all()
+        assert cache_comp.layer_states[3].resident_slot_count() < 41
+    finally:
+        handle.bind_cache(None)
+        detach_photon_r(handle)
+
+
+def test_native_hf_qwen4_exp_exact_equivalence_and_compression() -> None:
+    """E2E test on the REAL HuggingFace `Qwen4ExpForCausalLM` (Qwen3.8-Flash-Next) class."""
+    import pytest
+
+    mod = pytest.importorskip("transformers.models.qwen4_exp")
+    Qwen4ExpTextConfig = mod.Qwen4ExpTextConfig
+    Qwen4ExpForCausalLM = mod.Qwen4ExpForCausalLM
+
+    torch.manual_seed(42)
+    cfg = Qwen4ExpTextConfig(
+        vocab_size=256,
+        hidden_size=64,
+        num_hidden_layers=8,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        head_dim=32,
+        linear_conv_kernel_dim=4,
+        linear_key_head_dim=16,
+        linear_value_head_dim=16,
+        linear_num_key_heads=2,
+        linear_num_value_heads=4,
+        layer_types=["linear_attention", "linear_attention", "linear_attention", "full_attention"] * 2,
+        full_attention_interval=4,
+        rope_parameters={
+            "partial_rotary_factor": 0.25,
+            "rope_theta": 10_000_000.0,
+            "rope_type": "default",
+            "mrope_interleaved": True,
+            "mrope_section": [2, 1, 1],
+        },
+        hc_count=4,
+        hc_lowrank=16,
+        ple_layer_ids=[],
+        num_experts=4,
+        num_experts_per_tok=2,
+        moe_intermediate_size=32,
+        shared_expert_intermediate_size=32,
+        indexer_n_heads=2,
+        indexer_kv_heads=1,
+        indexer_head_dim=16,
+        indexer_budget=64,
+        indexer_compress_ratio=4,
+        use_cache=True,
+    )
+    model = Qwen4ExpForCausalLM(cfg).eval()
+    prof = profile_from_hf_config(model.config)
+    assert (not prof.is_looped) and prof.is_moe and prof.hc_mult == 4
+    assert prof.rotary_dim == 8 and prof.kv_source_layers == (3, 7)
+
+    ids = torch.randint(0, 256, (1, 48))
+    with torch.no_grad():
+        base1 = model(input_ids=ids[:, :40], use_cache=True)
+        base2 = model(input_ids=ids[:, 40:41], cache=base1.cache, use_cache=True)
+
+    adapters = PhotonAdapterBundle(prof, bottleneck_dim=16, lora_rank=4)
+    rcfg_exact = RetrofitConfig(
+        bypass_below_tokens=0, tier2_block_size=16, sink_tokens=4, recent_window_tokens=128, enable_t2mlr_bridge=False
+    )
+    handle = attach_photon_r(model, profile=prof, adapters=adapters, retrofit_config=rcfg_exact, freeze_base=True)
+    cache_exact = TorchRaggedKVCache(prof, adapters, rcfg_exact, use_sched_a=False)
+    handle.bind_cache(cache_exact)
+    for p in handle.proxies.values():
+        p.force_photon = True
+    try:
+        with torch.no_grad():
+            lux1 = model(input_ids=ids[:, :40], use_cache=True)
+            lux2 = model(input_ids=ids[:, 40:41], cache=lux1.cache, use_cache=True)
+        # Machine-precision match against unmodified native Qwen4ExpForCausalLM!
+        assert (lux1.logits[:, -1, :] - base1.logits[:, -1, :]).abs().max().item() < 1e-4
+        assert (lux2.logits[:, -1, :] - base2.logits[:, -1, :]).abs().max().item() < 1e-4
+
+        # Compressed chunked prefill + Phase E probe_only + 2-step autoregressive decode
+        rcfg_comp = RetrofitConfig(
+            bypass_below_tokens=0, tier2_block_size=8, sink_tokens=4, recent_window_tokens=8, enable_t2mlr_bridge=False
+        )
+        cache_comp = TorchRaggedKVCache(prof, adapters, rcfg_comp, use_sched_a=False)
+        handle.bind_cache(cache_comp)
+        with torch.no_grad():
+            o1 = model(input_ids=ids[:, :20], use_cache=True)
+            o2 = model(input_ids=ids[:, 20:40], cache=o1.cache, use_cache=True)
+            handle.set_probe_only(True)
+            model(input_ids=ids[:, 40:44], cache=o2.cache, use_cache=True)
+            handle.set_probe_only(False)
+            assert set(handle.collect_last_queries().keys()) == {3, 7}
+            o3 = model(input_ids=ids[:, 40:41], cache=o2.cache, use_cache=True)
+            o4 = model(input_ids=ids[:, 41:42], cache=o3.cache, use_cache=True)
+        assert torch.isfinite(o4.logits).all()
+        assert cache_comp.get_seq_length(3) == 42 and cache_comp.layer_states[3].resident_slot_count() < 42
+    finally:
+        handle.bind_cache(None)
+        detach_photon_r(handle)

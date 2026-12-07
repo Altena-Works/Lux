@@ -100,7 +100,7 @@ def build_evidence_refresh_token_ids(
     max_refresh_tokens: int = 768,
     block_scores: Sequence[float] | None = None,
     bridge_gap_blocks: int = 5,
-    max_span_blocks: int = 12,
+    max_span_blocks: int = 14,
     tokenizer: Any = None,
     boundary_halo: int = 36,
 ) -> list[int]:

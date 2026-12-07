@@ -14,6 +14,8 @@ def yarn_frequencies_torch(
     dtype: torch.dtype = torch.float32,
 ) -> torch.Tensor:
     """Compute RoPE/YaRN angular frequencies omega_m of shape (rotary_dim // 2,)."""
+    if spec.rotary_dim == 0:
+        return torch.empty((0,), device=device, dtype=dtype)
     m = torch.arange(spec.num_pairs, device=device, dtype=torch.float64)
     base_omega = spec.rope_theta ** (-2.0 * m / float(spec.rotary_dim))
     if spec.yarn_factor is None or spec.yarn_factor <= 1.0 or spec.yarn_original_max_pos is None:
@@ -71,6 +73,8 @@ def apply_rope_partial_torch(
     omega: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Apply RoPE to x[..., :rotary_dim] and preserve x[..., rotary_dim:] (NoPE) verbatim."""
+    if spec.rotary_dim == 0:
+        return x
     w = (
         yarn_frequencies_torch(spec, device=x.device, dtype=torch.float32)
         if omega is None
@@ -170,6 +174,8 @@ def apply_dc_filter_torch(
 ) -> torch.Tensor:
     """Apply (psi_cos, psi_sin) to RoPE dims of mu_k and identity to NoPE dims."""
     mu = mu_k.to(device=psi_cos.device, dtype=torch.float32)
+    if spec.rotary_dim == 0:
+        return mu.expand(*psi_cos.shape[:-1], spec.nope_dim)
     m = spec.num_pairs
     mu1 = mu[..., :m]
     mu2 = mu[..., m : spec.rotary_dim]

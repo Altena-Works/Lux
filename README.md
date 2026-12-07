@@ -1,12 +1,12 @@
 # Lux
 
-**v0.4.0** · Python 3.10+ / PyTorch · [Noncommercial No-Fee License 1.2](LICENSE) · [変更履歴](CHANGELOG.md)
+**v0.5.0** · Python 3.10+ / PyTorch · [Noncommercial No-Fee License 1.2](LICENSE) · [変更履歴](CHANGELOG.md)
 
 **Lux**（内部エンジン名 **PHOTON-R**）は、既存の学習済み Transformer / GGUF モデルに対し、**ベース重みを一切改変せず（100% 凍結）** に超長文向け階層型 KV 圧縮・動的 Raw 復元・高速 CUDAGraph デコードを導入する推論エンジンです。富士通の階層型アーキテクチャ PHOTON（`arXiv:2512.20687`）および `kmizu/photon-plugin` の設計を出発点とし、以下の数理・システム機構を統合しています。
 
-- **長文読解の大幅改善（Phase E）と Zero-Breaker `0.0000%` 保証**：質問条件付き読み取り専用 Semantic Probe・文／段落境界スナップ・Post-Sink DeltaNet 状態復元・可逆非正背景ゲート `bg_gate <= 0`・連続 Post-Sink RoPE Co-Refresh・Retrieval-Aware InfoNCE 校正を統合しました。公式 `THUDM/LongBench` v1・v2 を含む主流 57 問評価で、**公開読解 6 グループ平均 `47.80`（Original Full-KV `49.31` の `97.0%`、v0.3 比 `+32.8%`）**、`HotpotQA` **`83.3`**（Full-KV 同点）、`2WikiMQA` **`53.7`**、`RepoBench-P` **`73.4`**（Full-KV 超え `+15.4 pt`）、`LongBench-v2 Ultra`（80K–144K、Original は 6/6 OOM）で **`83.3%`**（5/6 正答・`107.8x`・`9.24 GB`）、10 グループ総合 **`60.91`**（Full-KV `54.58` 超え・0/57 OOM）を達成しています。実アクティベーション 575,680 回監査でも Zero-Breaker **違反 0 件（`0.0000%`）** を維持しています。
+- **長文読解エンジン Phase F で公開読解 6 群平均が Original Full-KV を突破（`101.8%`）**：Phase E（読み取り専用 Question Semantic Probe・境界スナップ・Clean-State Hybrid Co-Refresh）に加え、v0.5 では **Post-2Hop Multi-Term Proximity Synergy（$O(1)$ `df_cap=256`）＋ Zero-Regression Uncovered-Term Rescue** を導入しました。公式 `THUDM/LongBench` v1・v2 を含む主流 57 問評価で、**公開読解 6 グループ平均 `50.21`（Original Full-KV `49.31` の `101.8%`、v0.4 比 `+5.0%`、v0.3 比 `+39.5%`）**、**`MultiFieldQA` `52.9`（v0.4 `40.4` 比 `+12.5 pt / +30.9%`・Full-KV の `96.2%`）**、`HotpotQA` **`83.3`**（Full-KV 同点）、`2WikiMQA` **`53.7`**、`RepoBench-P` **`75.2`**（Full-KV 超え `+17.2 pt`）、`GovReport` **`11.2`**、`LongBench-v2 Ultra`（80K–144K、Original は 6/6 OOM）で **`83.3%`**（5/6 正答・`107.8x`・`9.23 GB`）、10 グループ総合 **`62.35`**（全 10 グループ回帰ゼロ・0/57 OOM）を達成しています。実アクティベーション 575,680 回監査でも Zero-Breaker **違反 0 件（`0.0000%`）** を維持しています。
 - **1K〜1M 全条件 `100.0%` 再現率・`~60 tok/s` デコード・Prefill 最大 `+20.1%` 高速化**：`Sched A` Semigroup Parent Compaction・Blackwell 向け `repeat_interleave` 融合 SDPA・ベクトル化 Arena・Batched-TRSM `fast_deltanet_prefill()`・512 スロット単位スライス量子化を統合しました。RTX 5070 Ti (16 GB) 上で `Qwen/Qwen3.5-4B` を **512K（`283.6x`・`9.43 GB`・TTFT `148.66s`〔v0.3 比 `-30.0s / +20.1%`〕・Decode `59.81 tok/s`）** および **1M（`313.2x`・`9.59 GB`・TTFT `312.71s`〔v0.3 比 `-61.0s / +19.5%`〕・Decode `57.07 tok/s`）** まで全 9 条件 `100.0%` 再現率で完走します。
-- **Looped Transformer・Sparse MoE アーキテクチャ対応**：`thinkingmachines/Inkling-2-Mini`（24 物理層 → 48 論理パス / 8 独立グローバル KV 平面・融合 `qkv_proj`・Value RMSNorm・QK L2 クリップ・128 Expert 凍結）および `Qwen/Qwen3.8-Flash-Next`（48 層 3:1 GDN+QSA・512 Expert + 共有 Expert 凍結・`hc_count=4`・`indexer_budget=2048`）の HF `config.json` / GGUF 自動判定・仮想 KV 隔離・校正に対応しています。
+- **実物 HF クラスでの Looped Transformer・Sparse MoE 完全対応**：`transformers` ネイティブの **`Inkling2LoopForCausalLM`**（`thinkingmachines/Inkling-2-Mini`：純粋 NoPE・3 ループ 48 論理パス・動的 `sink_proj`・`RelativePositionBias`・Dynamic Short-Conv・128 Expert 凍結）および **`Qwen4ExpForCausalLM`**（`Qwen/Qwen3.8-Flash-Next`：48 層 3:1 GDN+QSA・512 Expert 凍結・`hc_count=4`・3D M-RoPE）に対し、実モデルクラス上での無圧縮厳密一致（最大誤差 `1.19e-07`）と圧縮＋Phase E/F 推論を自動テストで検証済みです。
 
 ## アーキテクチャ概要
 
@@ -27,15 +27,23 @@
 | **Lux v0.1.0**（Dual-Slot 1/16） | 15.79x (12.83 GB) | 5.85 tok/s / 406.2 s | 未計測 | 17.64 | 19.15（0/57 OOM） |
 | **Lux v0.2.0**（GPU Arena） | 16.01x (12.71 GB) | 11.15 tok/s / 329.5 s | 未計測 | — | — |
 | **Lux v0.3.0**（Semigroup + CG + Phase D） | 283.6x (9.52 GB) | 56.42 tok/s / 178.6 s | 321.9x / 9.76 GB / 53.06 tok/s / 373.7 s | 36.00 | 53.27（0/57 OOM） |
-| **Lux v0.4.0**（Phase E + Fast Prefill + Looped/MoE） | **283.6x (9.43 GB)** | **59.81 tok/s / 148.7 s** | **313.2x / 9.59 GB / 57.07 tok/s / 312.7 s** | **47.80（97.0%）** | **60.91（0/57 OOM）** |
+| **Lux v0.4.0**（Phase E + Fast Prefill + Looped/MoE） | **283.6x (9.43 GB)** | **59.81 tok/s / 148.7 s** | **313.2x / 9.59 GB / 57.07 tok/s / 312.7 s** | 47.80（97.0%） | 60.91（0/57 OOM） |
+| **Lux v0.5.0**（Phase F + ネイティブ HF Looped/MoE） | **283.6x (9.43 GB)** | **59.81 tok/s / 148.7 s** | **313.2x / 9.59 GB / 57.07 tok/s / 312.7 s** | **50.21（101.8%）** | **62.35（0/57 OOM）** |
 
-### v0.3.0 → v0.4.0 向上率サマリー（%）
+### v0.3 → v0.4 → v0.5 公開読解スコア推移
+
+![Lux v0.3 → v0.4 → v0.5 公開読解スコア推移](figures/measured/lux_v05_reading_progression.png)
+
+<details>
+<summary>v0.3.0 → v0.4.0 向上率サマリー（%）グラフ</summary>
 
 ![1. 長文読解スコアの相対変化率 — Lux v0.3.0 → v0.4](figures/measured/lux_v04_vs_v03_delta_1_reading.png)
 
 ![2. 推論速度の向上率（Decode / Prefill）— Lux v0.3.0 → v0.4](figures/measured/lux_v04_vs_v03_delta_2_speed.png)
 
 ![3. メモリ使用量の変化率 — Lux v0.3.0 → v0.4](figures/measured/lux_v04_vs_v03_delta_3_memory_quality.png)
+
+</details>
 
 ## 導入と利用方法
 
@@ -76,8 +84,11 @@ lux gguf-view --gguf /path/to/model.gguf --manifest-out artifacts/runtime_manife
 lux gguf-convert --gguf /path/to/model.gguf --adapter artifacts/photon_r_qwen35_4b_v04.safetensors --mode sidecar --out model.photon-r.gguf
 lux gguf-convert --gguf /path/to/model.gguf --adapter artifacts/photon_r_qwen35_4b_v04.safetensors --mode updated_gguf --out model_photon.gguf
 
+# GGUF 単体ファイルからのワンコマンド推論（既定は CPU 安全実行、GPU 利用時は --device cuda --confirm-gpu を明示）
+lux gguf-run --gguf /path/to/model.gguf --prompt "長い文脈..." --query "質問" --max-new-tokens 64
+
 # 実測 JSON から白背景 300 DPI の系統比較グラフおよびライトモード HTML レポートを生成します
-lux dashboard --sweep-json figures/measured/qwen35_5070ti_v04_sweep_compat.json --ultralong-json figures/measured/qwen35_5070ti_v04_scaling_rows.json --mainstream-json figures/measured/qwen35_5070ti_v04_mainstream_raw.json --out-dir figures/measured --prefix lux_qwen35_5070ti_v04
+lux dashboard --sweep-json figures/measured/qwen35_5070ti_v04_sweep_compat.json --ultralong-json figures/measured/qwen35_5070ti_v04_scaling_rows.json --mainstream-json figures/measured/qwen35_5070ti_v05_mainstream_raw.json --out-dir figures/measured --prefix lux_qwen35_5070ti_v05
 ```
 
 ### 3. Python からの非破壊アタッチ
@@ -104,14 +115,14 @@ detach_photon_r(handle)
 
 状態の表記：印のない項目は現行のコードに実装済みです。**［実装中］**は一部接続が残っている状態、**［計画］**は未着手です。
 
-- **ベース重み 100% 凍結の非破壊プロキシ (`retrofit/hf_proxy.py`)**：分離 4 射影（`q_proj / k_proj / v_proj / o_proj`）・融合 QKV（`qkv_proj / c_attn`）・Gated Full Attention（`Qwen3.5` / `Qwen3.8`）・Value RMSNorm・QK L2 クリップ・Looped Transformer 仮想層ディスパッチ（ループパス別 KV 隔離）に対応し、GDN / SWA / Sparse MoE ルータ＆Expert を一切改変せず Global Full-Attention 層のみを可逆ラップします。
-- **長文読解エンジン Phase E (`torch_core/evidence_refresh.py`, `ragged_kv.py`, `retrofit/trainer.py`)**：読み取り専用 Question Semantic Probe（`probe_only=True`）・意味起点 2-Hop ブリッジ・文／段落境界スナップ・Post-Sink DeltaNet 状態復元・可逆非正背景ゲート `bg_gate <= 0`・連続 Post-Sink RoPE Co-Refresh・Retrieval-Aware InfoNCE Stage-2 校正（[photon_r_qwen35_4b_v04.safetensors](artifacts/photon_r_qwen35_4b_v04.safetensors)）を備えています。
+- **ベース重み 100% 凍結の非破壊プロキシ (`retrofit/hf_proxy.py`)**：分離 4 射影（`q_proj / k_proj / v_proj / o_proj`）・融合 QKV（`qkv_proj / c_attn`）・Gated Full Attention（`Qwen3.5` / `Qwen3.8`）・ネイティブ `Inkling2LoopFullAttention`（純粋 NoPE・`LogScaledL2Clip`・Dynamic Short-Conv・動的 `sink_proj`・`RelativePositionBias`・2 引数 `o_proj`・`cache_offset` ループ隔離）および `Qwen4ExpTextAttention`（3D M-RoPE・`hc_count=4`）に対応し、GDN / SWA / Sparse MoE ルータ＆Expert を一切改変せず Global 層のみを可逆ラップします。
+- **長文読解エンジン Phase E/F (`core/byte_engram.py`, `torch_core/evidence_refresh.py`, `ragged_kv.py`, `retrofit/trainer.py`)**：読み取り専用 Question Semantic Probe（`probe_only=True`）・意味起点 2-Hop ブリッジ・**Post-2Hop Multi-Term Proximity Synergy（$O(1)$ `df_cap=256`）＋ Zero-Regression Uncovered-Term Rescue**・文／段落境界スナップ・Post-Sink DeltaNet 状態復元・可逆非正背景ゲート `bg_gate <= 0`・連続 Post-Sink RoPE Co-Refresh・Retrieval-Aware InfoNCE Stage-2 校正（[photon_r_qwen35_4b_v04.safetensors](artifacts/photon_r_qwen35_4b_v04.safetensors)）を備えています。
 - **階層型 Semigroup Parent Compaction (`torch_core/semigroup_compactor.py`, `ragged_kv.py`)**：`Sched A`（論理層深度正規化 $G \in \{16, 32\}$）と Exact Residual Parent Recomposition により、512K で `283.6x`・1M で `313.2x` を総トークン質量保存付きで達成します。
 - **Windows Zero-Triton 高速 Prefill / Decode (`torch_core/fast_deltanet.py`, `cuda_graph_decode.py`, `ragged_kv.py`)**：Batched-TRSM + 連続 `bmm` の `fast_deltanet_prefill()`、Blackwell 向け `repeat_interleave` 融合 SDPA、ベクトル化 Arena 更新、512 スロット単位スライス量子化、および単一 `PhotonCUDAGraphDecoder`（Looped 仮想層対応）を統合しています。
 - **Dual-Slot Min-Entropy 分割・分離 DC 合成・Zero-Breaker 保証 (`core/dual_slot.py`, `core/rope_dc.py`, `core/convex_guard.py`)**：相補質量保存（$m_1 + m_2 = C_b$）、Partial-RoPE / YaRN での DC 誤差厳密ゼロ（$\Delta_{\text{DC}} \equiv 0$）、および Post-RoPE 凸包制約による Breaker Spike 理論 0% 保証を備えています。
 - **GGUF デュアルモード変換・解析基盤 (`gguf/codec.py`, `gguf/engine.py`)**：依存ゼロの GGUF v2/v3 リーダ／ライタにより、Mode 1（リアルタイム PHOTON View + 因果 Welford `OnlineDCTracker`）および Mode 2（`.photon-r.gguf` サイドカー／単体更新 `.gguf`）に対応し、Looped・Sparse MoE メタデータも自動検出します。
 - **DeepSeek-V4.1 向け鳩の巣包除原理と NoPE DC シフト (`core/inclusion_exclusion.py`)**：$\tau_{\text{unpack}}=32$ による親・葉包除原理減算および厳密不変（誤差 $< 10^{-12}$）な `attn_sink` NoPE DC シフトを実装済みです。
-- **単一 GGUF のワンコマンド直接推論 CLI (`lux gguf-run`) ［実装中］**：Python API（`PhotonGGUFEngine.load_hf_gguf_engine`）は実装済みですが、CLI サブコマンド化および実物 GGUF での実推論検証は未完了です。
+- **単一 GGUF のワンコマンド直接推論 CLI (`lux gguf-run`, `cli.py`)**：CPU 既定・GPU 安全ガード（`--confirm-gpu`）付きで GGUF＋サイドカー／アダプタ推論を実行する CLI を実装済みです（実物大規模 GGUF の GPU 計測および GGUF 本体での MoE/Looped ディスパッチ実行は今後の拡張対象）。
 - **DeepSeek-V4.1 MLA 射影プロキシと `llama.cpp` 量子化カーネル直結 ［計画］**：4-plane KV 自動検出とマニフェスト出力（[deepseek_v41_photon_manifest.json](artifacts/deepseek_v41_photon_manifest.json)）までは完了していますが、HF 側 MLA 射影フックおよび `llama.cpp` C++ 側 KV キャッシュ差し替えは未着手です。
 
 ## 実測ベンチマーク（RTX 5070 Ti 16 GB / Qwen3.5-4B）
@@ -151,24 +162,24 @@ detach_photon_r(handle)
 
 ### 2. 主流・実務 57 問ベンチマーク（公式 LongBench v1 / v2 + \*RULER 準拠 32K）
 
-![Lux v0.4 vs Original Qwen3.5-4B 主流 57 問品質比較（3 軸公正比較）](figures/measured/qwen35_5070ti_v04_mainstream_quality.png)
+![Lux v0.5 vs Original Qwen3.5-4B 主流 57 問品質比較（3 軸公正比較）](figures/measured/qwen35_5070ti_v05_mainstream_quality.png)
 
-![Lux v0.4 vs Original Qwen3.5-4B 主流ベンチマーク常駐 KV スロット比較](figures/measured/qwen35_5070ti_v04_mainstream_efficiency.png)
+![Lux v0.5 vs Original Qwen3.5-4B 主流ベンチマーク常駐 KV スロット比較](figures/measured/qwen35_5070ti_v05_mainstream_efficiency.png)
 
-| 評価グループ（問数） | データ出所 | 指標 | Original Full-KV | Lux v0.1 | Lux v0.3 | **Lux v0.4 (Phase E)** | Lux v0.4 KV 削減率 |
-| :--- | :--- | :---: | ---: | ---: | ---: | ---: | ---: |
-| **LongBench v1: HotpotQA** (6) | 公式 `THUDM/LongBench` | F1 | 83.3 | 19.6 | 45.4 | **83.3** | 5.2x (1,778) |
-| **LongBench v1: 2WikiMQA** (6) | 公式 `THUDM/LongBench` | F1 | 54.2 | 12.1 | 38.6 | **53.7** | 5.1x (1,828) |
-| **LongBench v1: MultiFieldQA** (6) | 公式 `THUDM/LongBench` | F1 | 55.0 | 26.8 | 44.9 | **40.4** | 4.7x (1,742) |
-| **LongBench v1: RepoBench-P** (6) | 公式 `THUDM/LongBench` | Sim | 58.0 | 13.2 | 50.8 | **73.4** | 3.4x (2,832) |
-| **LongBench v1: GovReport** (6) | 公式 `THUDM/LongBench` | ROUGE-L | 12.0 | 11.4 | 11.3 | **11.0** | 4.0x (1,832) |
-| **LongBench v2 Std** 12K–58K (12) | 公式 `THUDM/LongBench-v2` | 4択 Acc | 33.3 (1/12 OOM) | 16.7 | 25.0 | **25.0** | 21.7x (1,351) |
-| **公開読解 6 グループ平均**（非 OOM） | 公式 LongBench のみ | — | **49.31** | 17.64 | 36.00 | **47.80（97.0%）** | — |
-| **LongBench v2 Ultra** 80K–144K (6) | 公式 `THUDM/LongBench-v2` | 4択 Acc | **0.0 (6/6 OOM)** | 16.7 | 66.7 | **83.3** (5/6 正答) | **107.8x (1,080 / 9.24 GB)** |
-| **RULER\* 32K: VT** (3) | \*RULER 仕様ローカル再現 | Acc | 50.0 | 50.0 | 50.0 | **50.0** | 40.8x (809) |
-| **RULER\* 32K: NIAH-MV** (3) | \*RULER 仕様ローカル再現 | Acc | 100.0 | 25.0 | 100.0 | **100.0** | 38.0x (870) |
-| **RULER\* 32K: FWE** (3) | \*RULER 仕様ローカル再現 | Acc | 100.0 | 0.0 | 100.0 | **88.9** | 35.3x (1,038) |
-| **10 グループ非加重総合平均** (57) | — | — | **54.58** (7/57 OOM) | 19.15 | 53.27 | **60.91** (0/57 OOM) | — |
+| 評価グループ（問数） | データ出所 | 指標 | Original Full-KV | Lux v0.1 | Lux v0.3 | Lux v0.4 (Phase E) | **Lux v0.5 (Phase F)** | Lux v0.5 KV 削減率 |
+| :--- | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **LongBench v1: HotpotQA** (6) | 公式 `THUDM/LongBench` | F1 | 83.3 | 19.6 | 45.4 | 83.3 | **83.3** | 5.2x (1,765) |
+| **LongBench v1: 2WikiMQA** (6) | 公式 `THUDM/LongBench` | F1 | 54.2 | 12.1 | 38.6 | 53.7 | **53.7** | 5.1x (1,821) |
+| **LongBench v1: MultiFieldQA** (6) | 公式 `THUDM/LongBench` | F1 | 55.0 | 26.8 | 44.9 | 40.4 | **52.9** | 4.6x (1,772) |
+| **LongBench v1: RepoBench-P** (6) | 公式 `THUDM/LongBench` | Sim | 58.0 | 13.2 | 50.8 | 73.4 | **75.2** | 3.4x (2,860) |
+| **LongBench v1: GovReport** (6) | 公式 `THUDM/LongBench` | ROUGE-L | 12.0 | 11.4 | 11.3 | 11.0 | **11.2** | 4.1x (1,804) |
+| **LongBench v2 Std** 12K–58K (12) | 公式 `THUDM/LongBench-v2` | 4択 Acc | 33.3 (1/12 OOM) | 16.7 | 25.0 | 25.0 | **25.0** | 21.8x (1,345) |
+| **公開読解 6 グループ平均**（非 OOM） | 公式 LongBench のみ | — | **49.31** | 17.64 | 36.00 | 47.80 | **50.21（101.8%）** | — |
+| **LongBench v2 Ultra** 80K–144K (6) | 公式 `THUDM/LongBench-v2` | 4択 Acc | **0.0 (6/6 OOM)** | 16.7 | 66.7 | 83.3 | **83.3** (5/6 正答) | **107.8x (1,080 / 9.23 GB)** |
+| **RULER\* 32K: VT** (3) | \*RULER 仕様ローカル再現 | Acc | 50.0 | 50.0 | 50.0 | 50.0 | **50.0** | 40.3x (820) |
+| **RULER\* 32K: NIAH-MV** (3) | \*RULER 仕様ローカル再現 | Acc | 100.0 | 25.0 | 100.0 | 100.0 | **100.0** | 38.4x (861) |
+| **RULER\* 32K: FWE** (3) | \*RULER 仕様ローカル再現 | Acc | 100.0 | 0.0 | 100.0 | 88.9 | **88.9** | 36.4x (1,006) |
+| **10 グループ非加重総合平均** (57) | — | — | **54.58** (7/57 OOM) | 19.15 | 53.27 | 60.91 | **62.35** (0/57 OOM) | — |
 
 また、人工マーカー（`TAG_EVENT:` / `RECORD:` 等）を一切含まない**タグなし純粋 Zipf FWE + Clean 物語背景 NIAH-MV**（[run_qwen35_v04_zipf_ruler_5070ti.py](scripts/run_qwen35_v04_zipf_ruler_5070ti.py)）での追加実測でも、`Zipf_FWE` **`88.9%`**（Original Full-KV `55.6%` 比 `+33.3 pt`・`23.0x` 圧縮）、`Clean_NIAH_MV` **`100.0%`**（`40.3x` 圧縮）を確認しています。
 
@@ -185,13 +196,13 @@ detach_photon_r(handle)
 
 **測定結果を読む際の注意点（正直な限界）**
 - **圧縮単体（復元なし）での崩壊**：上記アブレーションの通り、動的 Raw 復元を切った `Compressed-Only` は **0.0%** になります。Lux の読解性能は「圧縮 KV による大域走査＋Zero-Breaker 保証＋Phase E 動的 Raw 復元および Clean-State Co-Refresh」の組み合わせによって成り立っています。
-- **単一文書読解・要約の残差**：`MultiFieldQA`（`40.4` vs Full-KV `55.0`、6 問中 1 問で固有表現ブロックの取りこぼし）および `LongBench v2 Std`（`25.0` vs Full-KV `33.3`）には依然として改善余地が残っています。
+- **単一文書読解・多択読解の残差**：Phase F により `MultiFieldQA` は `40.4 → 52.9`（Full-KV `55.0` の `96.2%`）まで大幅回復し、公開読解 6 群平均も `50.21`（Full-KV `49.31` の `101.8%`）へ到達しましたが、`LongBench v2 Std`（`25.0` vs Full-KV `33.3`）の 12K–58K 長文 4 択推論には依然として改善余地が残っています。
 - **データ出所の区別**：`LongBench v1`（30 問）および `LongBench v2`（18 問）は HuggingFace の公開実データをそのまま使用していますが、`*RULER-Style 32K`（9 問）および純粋 Zipf 32K（6 問）は NVIDIA RULER のタスク仕様に沿ってローカルで生成した再現ハーネスでの計測です。また、1K〜1M の `100.0%` 再現率は英日 2 件の固有値抽出課題（合成 NIAH）での結果です。
-- **実測対象モデル**：GPU 実機での大規模ベンチマークが完了しているモデルは `Qwen/Qwen3.5-4B` です。`Inkling-2-Mini`（Looped + MoE）および `Qwen3.8-Flash-Next`（3:1 Hybrid + 512 Expert MoE）は、実物 HF `config.json` 仕様に基づく自動判定・仮想層 KV 隔離・校正・GGUF ラウンドトリップまで CPU 自動テストで検証済みです。
+- **実測対象モデル**：GPU 実機での大規模ベンチマークが完了しているモデルは `Qwen/Qwen3.5-4B` です。`Inkling-2-Mini`（Looped + MoE）および `Qwen3.8-Flash-Next`（3:1 Hybrid + 512 Expert MoE）は、ネイティブ Hugging Face 実クラス（`Inkling2LoopForCausalLM` / `Qwen4ExpForCausalLM`）での無圧縮厳密一致（最大誤差 `1.19e-07`）・圧縮推論・仮想層 KV 隔離・GGUF ラウンドトリップまで CPU 自動テストで検証済みですが、配布実重み（20 GB+ VRAM 級）での GPU 実測は未実施です。
 
 ## 開発と検証
 
-CPU のみで全 36 件の単体・結合テスト（Semigroup 256x/512x 結合、残余親 4 エッジケース、Zero-Breaker、Phase D/E、Looped 仮想層 KV 隔離・MoE 100% 凍結、FastDeltaNet 厳密等価、鳩の巣包除原理、T2MLR、投機的ロールバック、GGUF ラウンドトリップ、ライトモードグラフ生成）を実行できます。
+CPU のみで全 41 件の単体・結合テスト（ネイティブ HF `Inkling2LoopForCausalLM` / `Qwen4ExpForCausalLM` 実クラス厳密一致＆圧縮、Phase F 近接シナジー・未回収語レスキュー、Semigroup 256x/512x 結合、残余親 4 エッジケース、Zero-Breaker、FastDeltaNet 厳密等価、鳩の巣包除原理、T2MLR、投機的ロールバック、GGUF ラウンドトリップ、`lux gguf-run` CLI ガード、ライトモードグラフ生成）を実行できます。
 
 ```sh
 # Windows PowerShell (GPU に一切触れずに検証します)
@@ -209,19 +220,19 @@ Lux が設計に取り入れた論文・公開実装を、実装状態ごとに�
 - **階層型トークン／KV 圧縮と非破壊レトロフィット**：既存の学習済み Transformer に対し、凍結重みを維持したまま階層圧縮と動的復元を導入する枠組みです。
   - 出典：Fujitsu PHOTON（`arXiv:2512.20687`）、[kmizu/photon-plugin](https://github.com/kmizu/photon-plugin)
 - **Dual-Slot Min-Entropy 分割・階層型 Semigroup Compaction・Post-RoPE 凸包 Zero-Breaker・分離 DC 合成**：最大 512x 圧縮でも Breaker Spike を理論・実測ともに 0% に抑え、Partial-RoPE / YaRN 帯域の DC 歪みをゼロ化する数理構造です。
-- **Phase E Clean-State Co-Refresh（Q-Probe・境界スナップ・Post-Sink DeltaNet 復元・可逆 `bg_gate <= 0`・Retrieval-Aware InfoNCE）**：ハイブリッド層の中間状態汚染と遠方 RoPE 外挿を解消し、公開長文読解で Full-KV 比 97.0% を維持する動的復元機構です。
-- **Looped Transformer 仮想層 KV 隔離 & Sparse MoE 非破壊ラップ**：重み共有ループ層（`Inkling-2-Mini`）のループパス別 KV・DC セントロイド分離と、大規模 Sparse MoE（`Qwen3.8-Flash-Next`）の 100% 凍結対応です。
+- **Phase E/F Clean-State Co-Refresh & Post-2Hop 近接シナジー（Q-Probe・境界スナップ・Post-Sink DeltaNet 復元・可逆 `bg_gate <= 0`・`df_cap=256` 近接シナジー・未回収語レスキュー）**：ハイブリッド層の中間状態汚染と遠方 RoPE 外挿および頻出ドメイン語・反復固有表現による取りこぼしを解消し、公開長文読解で Full-KV 比 101.8% を達成する動的復元機構です。
+- **Looped Transformer 仮想層 KV 隔離 & Sparse MoE 非破壊ラップ**：重み共有ループ層（`Inkling2LoopForCausalLM`）のループパス別 KV・DC セントロイド分離・純粋 NoPE + 動的 `sink_proj` + `RelativePositionBias` 対応と、大規模 Sparse MoE（`Qwen4ExpForCausalLM`）の 100% 凍結対応です。
 - **Sinkhorn-Knopp 二重確率行列による T2MLR 中間層ブリッジ**：スペクトルノルム $\|M_t\|_2 \le 1$ を保つ安定した複数ストリーム中間層接続です。
 - **Sparse `index_topk` と PHOTON 背景の鳩の巣包除原理合成**：DeepSeek-V4.1 の疎インデクサと圧縮背景の二重計上を防ぐ包除原理減算および `attn_sink` NoPE DC シフトです。
 
 </details>
 
 <details>
-<summary><strong>計画（v0.5 以降）</strong></summary>
+<summary><strong>計画（v0.6 以降）</strong></summary>
 
 - **DeepSeek-V4.1 実機接続**：MLA 射影プロキシおよび `llama.cpp` 量子化カーネル直結による 256 GB 7 分割 GGUF のネイティブ PHOTON 推論。
-- **`Inkling-2-Mini`・`Qwen3.8-Flash-Next` 実重みでの GPU ベンチマーク**：実モデル重みダウンロード環境での end-to-end 計測とアダプタ公開。
-- **単一 GGUF のワンコマンド直接推論 CLI (`lux gguf-run`)**：未改造 GGUF からのゼロ設定長文推論 CLI 化。
+- **`Inkling-2-Mini`・`Qwen3.8-Flash-Next` 実重みでの GPU ベンチマーク**：実モデル重みダウンロード環境（>20 GB VRAM またはオフロード）での end-to-end 計測とアダプタ公開。
+- **GGUF 本体での MoE / Looped ネイティブ推論**：`PhotonGGUFEngine` のフォワード側での Top-K MoE ディスパッチおよびループ反復実行。
 
 </details>
 

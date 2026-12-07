@@ -188,6 +188,62 @@ def cmd_gguf_convert(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_gguf_run(args: argparse.Namespace) -> int:
+    """One-command direct inference on a single-file GGUF wrapped with Lux (PHOTON-R)."""
+    from pathlib import Path
+
+    dev = _guard_device(args.device, bool(args.confirm_gpu))
+    prompt_text = (
+        Path(args.prompt_file).read_text(encoding="utf-8")
+        if args.prompt_file
+        else (args.prompt or "")
+    )
+    if not prompt_text:
+        raise ValueError("Provide --prompt '<text>' or --prompt-file <path>")
+    dtype = torch.bfloat16 if dev.startswith("cuda") else torch.float32
+    rcfg = RetrofitConfig(
+        bypass_below_tokens=int(args.bypass_below),
+        tier2_block_size=int(args.block_size),
+        recent_window_tokens=int(args.recent_window),
+    )
+    gguf_eng, photon_eng, tokenizer = PhotonGGUFEngine.load_hf_gguf_engine(
+        args.gguf,
+        sidecar_path=args.sidecar,
+        device=dev,
+        dtype=dtype,
+        retrofit_config=rcfg,
+    )
+    if args.adapter:
+        gguf_eng.adapters.load_safetensors(args.adapter)
+        gguf_eng.adapters.to(device=dev)
+    try:
+        input_ids = tokenizer.encode(prompt_text, return_tensors="pt").to(dev)
+        out_ids, stats = photon_eng.generate_greedy(
+            input_ids,
+            max_new_tokens=int(args.max_new_tokens),
+            prompt_text=prompt_text,
+            query_text=args.query or prompt_text[-512:],
+        )
+        gen_text = tokenizer.decode(out_ids[0, input_ids.shape[1] :], skip_special_tokens=True)
+        print(
+            json.dumps(
+                {
+                    "gguf": str(args.gguf),
+                    "mode": gguf_eng.plan.mode,
+                    "device": dev,
+                    "prompt_tokens": int(input_ids.shape[1]),
+                    "generated_tokens": int(stats.generated_tokens),
+                    "output": gen_text,
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+    finally:
+        photon_eng.detach()
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="photon-r", description="PHOTON-R CLI (CPU-safe default)")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -232,6 +288,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_gc.add_argument("--mode", choices=["sidecar", "updated_gguf"], default="sidecar")
     p_gc.add_argument("--adapter", type=str, default=None, help="Optional calibrated .safetensors adapter")
     p_gc.set_defaults(func=cmd_gguf_convert)
+
+    p_gr = sub.add_parser("gguf-run", help="One-command direct Lux inference on a single-file GGUF (CPU default)")
+    p_gr.add_argument("--gguf", type=str, required=True, help="Path to single-file .gguf model")
+    p_gr.add_argument("--prompt", type=str, default=None, help="Inline prompt text")
+    p_gr.add_argument("--prompt-file", type=str, default=None, help="Path to UTF-8 prompt file")
+    p_gr.add_argument("--query", type=str, default=None, help="Optional retrieval query text")
+    p_gr.add_argument("--sidecar", type=str, default=None, help="Optional .photon-r.gguf sidecar")
+    p_gr.add_argument("--adapter", type=str, default=None, help="Optional calibrated .safetensors adapter")
+    p_gr.add_argument("--max-new-tokens", type=int, default=64)
+    p_gr.add_argument("--block-size", type=int, default=32)
+    p_gr.add_argument("--recent-window", type=int, default=128)
+    p_gr.add_argument("--bypass-below", type=int, default=0)
+    p_gr.add_argument("--device", type=str, default="cpu", help="Target device (default: cpu)")
+    p_gr.add_argument("--confirm-gpu", action="store_true", help="Required flag when --device starts with cuda")
+    p_gr.set_defaults(func=cmd_gguf_run)
     return parser
 
 

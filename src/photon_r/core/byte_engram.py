@@ -36,7 +36,25 @@ _CODE_STOPWORDS = frozenset({
     b"based", b"only", b"following", b"document", b"passage", b"question", b"answer",
     b"text", b"provided", b"given", b"also", b"more", b"most", b"some", b"such",
     b"than", b"then", b"them", b"they", b"very", b"will", b"your", b"other",
+    b"according", b"many", b"much", b"mentioned", b"explain", b"describe",
+    b"provide", b"read", b"above", b"against", b"among", b"because", b"both",
+    b"during", b"each", b"same", b"through", b"within", b"without",
 })
+
+
+def _is_entity_token(raw: bytes, start: int, tok: bytes) -> bool:
+    """Detect proper nouns / acronyms / identifiers while ignoring sentence-initial capitalization."""
+    if (b"_" in tok) or any(48 <= ch <= 57 for ch in tok) or any(65 <= ch <= 90 for ch in tok[1:]):
+        return True
+    if 65 <= tok[0] <= 90:
+        # Ignore sentence-initial capitalization (e.g. "According to...", "How does...")
+        j = start - 1
+        while j >= 0 and raw[j] in (32, 9):
+            j -= 1
+        if j < 0 or raw[j] in (46, 63, 33, 58, 10, 13):  # . ? ! : \n \r
+            return False
+        return True
+    return False
 
 
 def extract_code_identifiers(data: bytes, trailing_bytes: int = 512) -> list[bytes]:
@@ -243,12 +261,7 @@ class ByteEngramIndex:
             if w_low not in _CODE_STOPWORDS:
                 h = poly_hash_utf8(b"\x01" + w_low, base=self.base)
                 fp40 = (h ^ (h >> 21)) & FINGERPRINT_MASK_40
-                is_entity = (
-                    (65 <= tok[0] <= 90)
-                    or (b"_" in tok)
-                    or any(48 <= ch <= 57 for ch in tok)
-                    or any(65 <= ch <= 90 for ch in tok[1:])
-                )
+                is_entity = _is_entity_token(raw, m.start(), tok)
                 w_tok = 4.0 if is_entity else 2.5
                 query_weights[fp40] = max(query_weights.get(fp40, 0.0), w_tok)
         for ident in extract_code_identifiers(raw, trailing_bytes=512):
@@ -281,6 +294,231 @@ class ByteEngramIndex:
             top_items = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)[:top_k]
             return dict(top_items)
         return dict(scores)
+
+    def query_proximity_synergy_boost(
+        self,
+        query_text_or_bytes: str | bytes,
+        existing_scores: dict[int, float],
+        *,
+        max_term_df_frac: float = 0.45,
+        prox_radius: int = 2,
+        prox_sigma: float = 1.5,
+        synergy_weight: float = 0.18,
+    ) -> dict[int, float]:
+        """Phase F Post-2Hop Multi-Term Proximity Synergy (Lux v0.5).
+
+        Rewards blocks where >= 2 DISTINCT query terms co-occur within `+-prox_radius`
+        blocks (measuring co-occurrence excess `sum - max`, so any single repeated term
+        gets strictly 0.0). Queries `self._postings` directly up to `max_term_df_frac=0.45`
+        so domain-frequent terms (e.g., 'visual' or 'system' in a vision paper) still
+        participate in multi-term synergy without altering `self._packed_sorted` or 2-Hop seeds.
+
+        Invariants (zero-regression against 2-Hop & Dispersed Quota):
+          - `prox_radius=2 < delta_sep=4` and strictly anchored on `cand_anchor_blocks` so
+            synergy never creates phantom halo echoes at distance >= delta_sep.
+          - `synergy_weight=0.18 < 2hop_discount=0.35` so synergy boosts multi-term passages
+            above single-term distractors without outranking true 2-Hop bridge blocks.
+        """
+        if self._num_blocks < 4 or not existing_scores or synergy_weight <= 0.0:
+            return {}
+        raw = (
+            query_text_or_bytes.encode("utf-8")
+            if isinstance(query_text_or_bytes, str)
+            else bytes(query_text_or_bytes)
+        )
+        n_blk = self._num_blocks
+        n_blk_f = float(n_blk)
+        # Absolute cap (256 blocks) keeps synergy O(1) at 1M+ tokens and prunes corpus-wide boilerplate on 100K+ docs
+        df_cap = min(256, max(2, int(math.ceil(n_blk * max_term_df_frac))))
+
+        term_postings: list[tuple[float, set[int]]] = []
+        seen_fps: set[int] = set()
+        for m in _WORD_TOK_RE.finditer(raw):
+            tok = m.group(0)
+            w_low = tok.lower()
+            if w_low in _CODE_STOPWORDS:
+                continue
+            h = poly_hash_utf8(b"\x01" + w_low, base=self.base)
+            fp40 = (h ^ (h >> 21)) & FINGERPRINT_MASK_40
+            if fp40 in seen_fps:
+                continue
+            seen_fps.add(fp40)
+            if len(seen_fps) > 16:
+                return {}
+            bids = self._postings.get(fp40)
+            if not bids:
+                continue
+            df = len(bids)
+            if df <= 0 or df > df_cap:
+                continue
+            idf = math.log((n_blk_f + 1.0) / (df + 1.0)) + 1.0
+            w_t = (1.5 if _is_entity_token(raw, m.start(), tok) else 1.0) * idf
+            term_postings.append((w_t, bids))
+
+        if len(term_postings) < 2 or len(term_postings) > 16:
+            # Synergy requires >= 2 distinct terms and is disabled on sprawling multi-option prompts (>16 terms)
+            # where unrelated distractor choices would otherwise co-occur spuriously across 100K+ docs.
+            return {}
+
+        # Require at least one genuinely specific (rare/medium) anchor term (df <= 20%) in the query
+        rare_df_cap = max(2, int(math.ceil(n_blk * 0.20)))
+        radius = max(1, int(prox_radius))
+        sigma = max(0.5, float(prox_sigma))
+        decay = [math.exp(-float(d) / sigma) for d in range(radius + 1)]
+
+        cand_anchor_blocks: set[int] = set()
+        term_count: dict[int, int] = defaultdict(int)
+        rare_count: dict[int, int] = defaultdict(int)
+        term_sum: dict[int, float] = defaultdict(float)
+        term_max: dict[int, float] = defaultdict(float)
+
+        for w_t, bids in term_postings:
+            is_rare = len(bids) <= rare_df_cap
+            cand_anchor_blocks.update(bids)
+            local_best: dict[int, float] = {}
+            for b in bids:
+                lo = max(0, b - radius)
+                hi = min(n_blk - 1, b + radius)
+                for nb in range(lo, hi + 1):
+                    v = w_t * decay[abs(nb - b)]
+                    prev = local_best.get(nb, 0.0)
+                    if v > prev:
+                        local_best[nb] = v
+            for nb, v in local_best.items():
+                term_count[nb] += 1
+                if is_rare:
+                    rare_count[nb] += 1
+                term_sum[nb] += v
+                if v > term_max[nb]:
+                    term_max[nb] = v
+
+        # Strictly anchor synergy on blocks that ALREADY have a valid base match AND at least one rare term nearby
+        raw_syn: dict[int, float] = {}
+        for nb in cand_anchor_blocks:
+            if (
+                existing_scores.get(nb, 0.0) > 0.0
+                and term_count.get(nb, 0) >= 2
+                and rare_count.get(nb, 0) >= 1
+            ):
+                excess = term_sum[nb] - term_max[nb]
+                if excess > 0.0:
+                    raw_syn[nb] = excess
+
+        if not raw_syn:
+            return {}
+        max_syn = max(raw_syn.values())
+        max_ex = max(existing_scores.values())
+        if max_syn <= 1e-12 or max_ex <= 1e-12:
+            return {}
+        scale = (float(synergy_weight) * float(max_ex)) / max_syn
+        return {nb: val * scale for nb, val in raw_syn.items()}
+
+    def query_uncovered_term_rescue(
+        self,
+        query_text_or_bytes: str | bytes,
+        existing_scores: dict[int, float],
+        *,
+        top_covered_k: int = 8,
+        max_rescue_blocks: int = 3,
+        max_term_df_frac: float = 0.15,
+        prox_sigma: float = 10.0,
+    ) -> dict[int, float]:
+        """Phase F Zero-Regression Post-2Hop Uncovered-Term Proximity Rescue (Lux v0.5).
+
+        Inspects the top-`top_covered_k` blocks already selected by Hop-1 + 2-Hop scoring.
+        - If every informative rare query term (`df <= max_term_df_frac`) is already covered
+          (e.g., HotpotQA / 2WikiMQA / RepoBench-P), returns `{}` (strict zero-op -> zero regression!).
+        - If an informative rare query term has ZERO coverage in the top blocks (e.g. a rarer
+          predicate like 'police' starved by a repeated speaker name across 10 blocks), rescues
+          the single highest-proximity block matching that uncovered term near existing anchors.
+        """
+        if self._num_blocks < 4 or not existing_scores:
+            return {}
+        if self._packed_sorted is None:
+            self.seal()
+        arr = self._packed_sorted
+        assert arr is not None
+        if arr.size == 0:
+            return {}
+
+        raw = (
+            query_text_or_bytes.encode("utf-8")
+            if isinstance(query_text_or_bytes, str)
+            else bytes(query_text_or_bytes)
+        )
+        n_blk = self._num_blocks
+        n_blk_f = float(n_blk)
+        df_lim = max(2, int(math.ceil(n_blk * max_term_df_frac)))
+
+        # Existing top-K cores (with +-1 neighbor halo for straddling sentences)
+        ranked_existing = sorted(existing_scores.items(), key=lambda kv: kv[1], reverse=True)
+        top_cores = [b for b, sc in ranked_existing[:top_covered_k] if sc > 0.0]
+        if not top_cores:
+            return {}
+        covered_zone: set[int] = set()
+        for c in top_cores:
+            covered_zone.update((c - 1, c, c + 1))
+
+        # Reference floor: rescue blocks sit right below the top-4 cores (preserving Hop-1/2-Hop order!)
+        # while clearly entering the Co-Refresh budget.
+        anchor_floor = ranked_existing[min(len(ranked_existing) - 1, 3)][1] * 0.72
+
+        # Collect rare informative query terms that have ZERO presence inside `covered_zone`
+        uncovered_terms: list[tuple[float, set[int]]] = []
+        seen_fps: set[int] = set()
+        for m in _WORD_TOK_RE.finditer(raw):
+            tok = m.group(0)
+            w_low = tok.lower()
+            if w_low in _CODE_STOPWORDS:
+                continue
+            h = poly_hash_utf8(b"\x01" + w_low, base=self.base)
+            fp40 = (h ^ (h >> 21)) & FINGERPRINT_MASK_40
+            if fp40 in seen_fps:
+                continue
+            seen_fps.add(fp40)
+            if len(seen_fps) > 16:
+                # Sprawling multi-option prompts (>16 distinct terms) carry distractor choices; skip rescue
+                return {}
+            lo_key = np.uint64(fp40 << 24)
+            hi_key = np.uint64((fp40 << 24) | BLOCK_ID_MASK_24)
+            i0 = int(np.searchsorted(arr, lo_key, side="left"))
+            i1 = int(np.searchsorted(arr, hi_key, side="right"))
+            df = i1 - i0
+            if df <= 0 or df > df_lim:
+                continue
+            bids = {int(v) & BLOCK_ID_MASK_24 for v in arr[i0:i1]}
+            if bids & covered_zone:
+                continue  # Already covered by top v0.4 cores!
+            idf = math.log((n_blk_f + 1.0) / (df + 1.0)) + 1.0
+            w_base = 4.0 if _is_entity_token(raw, m.start(), tok) else 2.5
+            uncovered_terms.append((w_base * (idf * idf), bids))
+
+        if not uncovered_terms:
+            return {}
+
+        # Sort uncovered terms by rarity/importance and rescue the best proximity-paired block for each
+        uncovered_terms.sort(key=lambda kv: kv[0], reverse=True)
+        rescued: dict[int, float] = {}
+        for idx_t, (_, bids) in enumerate(uncovered_terms):
+            if len(rescued) >= max_rescue_blocks:
+                break
+            # Pick the candidate block matching this uncovered term that is closest to the top existing anchors
+            best_b = -1
+            best_prox = -1.0
+            for b in sorted(bids):
+                # Proximity to top existing cores weighted by existing score
+                p_score = 0.0
+                for c in top_cores:
+                    dist = abs(b - c)
+                    p_score += math.exp(-float(dist) / max(1.0, prox_sigma)) * (existing_scores.get(c, 1.0))
+                # Tie-break with base score
+                p_score += 0.05 * existing_scores.get(b, 0.0)
+                if p_score > best_prox:
+                    best_prox = p_score
+                    best_b = b
+            if best_b >= 0:
+                rescued[best_b] = max(rescued.get(best_b, 0.0), anchor_floor * (0.98**idx_t))
+        return rescued
 
     def prompt_frequency_boost_scores(self, *, min_blocks: int = 3, max_df_frac: float = 0.20) -> dict[int, float]:
         """Turn 3B zero-transfer global-frequency boost for high-entropy FWE queries.

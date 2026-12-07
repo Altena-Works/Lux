@@ -2088,6 +2088,13 @@ class TorchRaggedKVCache:
                     for bid, sc in rescue_hits.items():
                         if 0 <= bid < n_blocks:
                             combined_hits[bid] = max(combined_hits.get(bid, 0.0), sc)
+                    # Phase G Choice-Contrastive Balanced MCQ Retrieval (Lux v0.7; strict zero-op on non-MCQ!)
+                    mcq_hits = self.byte_engram.query_choice_contrastive_boost(
+                        q_for_cov, combined_hits, top_covered_k=8, per_option_cap=1
+                    )
+                    for bid, sc in mcq_hits.items():
+                        if 0 <= bid < n_blocks:
+                            combined_hits[bid] = max(combined_hits.get(bid, 0.0), sc)
             for bid, sc in combined_hits.items():
                 if 0 <= bid < n_blocks:
                     engram_scores[bid] = sc

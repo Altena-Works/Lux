@@ -1,5 +1,40 @@
 # Changelog
 
+## v0.7.0 (2026-12-07)
+
+PR #12（`Fujitsu-Kozuchi-PHOTON-Rebuilt-Ver#12`）着想の **`lm_head` スキップ／有界出力 Prefill**、**KV-Aware Salience ゲート＋End-to-End Stage-2 Logit-KL/CE 蒸留トレーナー**、**Phase G 選択肢対照 MCQ レスキュー**、および **ネイティブ DeepSeek MLA（V2/V3/V4.1）プロキシ** を統合し、ライブ `k8v4` CPU Raw Backing＋Dual-Stream 非同期昇格と併せて RTX 5070 Ti 上の実機 `Qwen/Qwen3.5-4B` で一括検証した版です。ベース重みは引き続き 100% 凍結で、全 52 件の CPU 自動テストおよび RTX 5070 Ti 実測で回帰ゼロを達成しています。
+
+### 追加した機能
+- **PR #12 着想の有界出力 Prefill ＆ `lm_head` スキップ (`engine/runtime.py`, `retrofit/trainer.py`)**:
+  - `_forward_compact_outputs` を導入し、中間 Prefill チャンクおよび Stage-1 QKV スイープではバックボーン（`model.model` / `model.transformer`）のみを実行して `lm_head` 計算・語彙ロジット確保を完全スキップ（0 バイト）。最終チャンクのみ `logits_to_keep=1` で末尾 1 行だけを算出（`top1` 100% 一致）
+- **KV-Aware Salience ゲート ＆ End-to-End Stage-2 Logit-KL/CE 蒸留 (`torch_core/adapter.py`, `retrofit/trainer.py`)**:
+  - `PhotonLayerAdapter` にゼロ初期化の Value Residual（`val_res_sal_weight`）および Key Contrast（`key_contrast_sal_weight`）ゲートと共通 `compute_salience_logits` を追加（Post-RoPE 凸包 Zero-Breaker 制約を維持しつつ、既存の v0.4 `safetensors` と完全後方互換でロード可能）
+  - `PhotonCalibrator.calibrate_v07_stage2_distill` を新設：2 チャンク圧縮微分・Top-K 正規化 Logit-KL + CE 損失・EMA 重み平均・プラトー検知 WSD クールダウン・明示的リジューム対応チェックポイント（`resume_from` / `force_fresh`）・ライブ ExStrata `ε_A` ゲートを統合。さらに HuggingFace `Qwen3_5GatedDeltaNet` の Chunk-2 in-place 更新競合を防ぐ `_ReadOnlyCacheView` を導入し、ハイブリッド GDN+Full-Attention モデルでの実機 End-to-End 蒸留を実現
+- **Phase G 選択肢対照バランス MCQ レスキュー (`core/byte_engram.py`, `torch_core/ragged_kv.py`)**:
+  - `ByteEngramIndex.parse_mcq_options` と `query_choice_contrastive_boost` を `rebalance_global_budget` に統合。非 MCQ クエリでは厳密ノーオペ（`{}`）を保証し、3〜4 択設問では既カバー選択肢へのノイズ再注入ガード・Stem 近傍制約・最大 2 ブロック上限付きで未カバー選択肢の対照根拠を補完
+- **ネイティブ DeepSeek MLA プロキシ (`retrofit/config.py`, `retrofit/hf_proxy.py`)**:
+  - `profile_from_hf_config` で `kv_lora_rank` / `qk_nope_head_dim` / `qk_rope_head_dim` を自動検出し、`_extract_deepseek_mla_qkv` にて `[q_pe, q_nope]` / `[k_pe, k_nope]` 並べ替えと `v_head_dim` パディング・出力スライスを実装。無圧縮厳密一致（誤差 `< 1e-5`）および凍結 MoE＋`k8v4` 圧縮推論に対応
+- **実測・図表・ロードマップ (`scripts/run_qwen35_v07_5070ti.py`, `scripts/render_lux_v07_architecture.py`, `README.md`)**:
+  - RTX 5070 Ti 実測図 [lux_v07_benchmark_5070ti.png](figures/measured/lux_v07_benchmark_5070ti.png) と 5 世代進化マップ [lux_v07_architecture.png](figures/measured/lux_v07_architecture.png) を追加。`README.md` に `v0.x` Python 検討段階と `v1.0` Rust 書き換え方針を明記
+
+### 主な実測結果（RTX 5070 Ti 16 GB / Qwen3.5-4B）
+- **PR #12 有界出力 Prefill（chunk=2048、248K 語彙）**：
+  - `4K`：Peak VRAM `10.66 → 10.59 GB`（`-68.0 MB`）、速度 **`+7.6%`**（`0.94s → 0.87s`）、`lm_head` 呼び出し 1 回（1 行のみ）、`top1 = True`
+  - `16K`：Peak VRAM `11.04 → 10.97 GB`（`-68.9 MB`）、速度 **`+5.2%`**（`4.01s → 3.82s`）、`lm_head` 呼び出し 1 回（1 行のみ）、`top1 = True`
+- **ライブ `k8v4` CPU Raw Backing ＋ Dual-Stream 非同期昇格**：
+  - `32K`：`1,024.0 → 417.2 MB`（**`2.46x`**）・VRAM `9.58 GB`・TTFT `9.87 s`・再現率 **`100.0%`**・`top1 = True`
+  - `128K`：`4,105.0 → 1,672.4 MB`（**`2.46x`**）・VRAM `9.48 GB`・TTFT `38.79 s`・再現率 **`100.0%`**
+  - `256K`：`8,126.8 → 3,310.9 MB`（**`2.46x`**）・VRAM `9.50 GB`・TTFT `75.07 s`・再現率 **`100.0%`**
+  - 公式 `LongBench v1` ライブ `k8v4` 検証：`HotpotQA = 83.3`（v0.5 BF16 比 `0.0` 差）、`MultiFieldQA = 52.9`（v0.5 BF16 比 `0.0` 差）、CPU RAM 圧縮率 **`2.45x`**
+- **KV-Aware Stage-2 蒸留（実 `Qwen3.5-4B`・30 ステップ・`15.1 s`、`artifacts/photon_r_qwen35_4b_v07.safetensors`）**：
+  - Top-256 単位トークン Logit KL：`0.7697 → 0.0728 nats/tok`（**`-90.5%`**、EMA 最良 `0.0728`）
+  - Zero-Breaker 実アクティベーション監査：**`0 / 5,632` 違反（`0.0000%`、`max_excess = -0.019`）**
+  - *(注：Co-Refresh なしの圧縮単体 248K 全語彙 ExStrata 評価 KL は `0.8547 nats / top1=77.6%` であり、凍結重みでの Full-KV 等価品質には引き続き動的 Raw 復元＋Co-Refresh の併用が必要です)*
+- **フル v0.7 スタック（Phase G + `k8v4` + PR #12 + v0.7 アダプタ）での公式 `LongBench v2`**：
+  - `LBv2 Ultra (80K–144K)`：**`83.3%`（5/6 正答、v0.5 完全維持・Full-KV は 6/6 OOM）**、Peak VRAM **`9.49 GB`**、`k8v4` CPU RAM `1.27–1.83 GB`（`2.46x`）
+  - `LBv2 Std (12K–58K)`：`25.0%`（v0.5 `25.0%` と同率・回帰ゼロ。Full-KV `33.3%` との差は今後の改善課題として継続）
+- **自動テスト**：PR #12・KV-Aware Stage-2・Phase G・DeepSeek MLA を含む CPU 自動テスト **52/52 PASS**
+
 ## v0.6.1 (2026-12-07)
 
 分割配布された大規模モデル（**Sharded GGUF `*-00001-of-0000N.gguf`** および **Sharded HuggingFace Safetensors**）をそのまま安全に扱えるシャード統合対応と、`TorchRaggedKVCache` 本体へのライブ `k8v4` CPU Raw Backing・Dual-Stream 非同期昇格の直結を追加した `v0.6` 系アップデートです。

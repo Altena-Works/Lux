@@ -634,6 +634,155 @@ class ByteEngramIndex:
                 merged[bid] = max(merged.get(bid, 0.0), sc2 * scale)
         return merged
 
+    @staticmethod
+    def parse_mcq_options(query_text: str) -> tuple[str, list[str]] | None:
+        """Detect structured multiple-choice query (`A. ... B. ... C. ... [D. ...]`) cleanly.
+
+        Returns `(question_stem, options)` only when >= 3 sequential choice markers (`A`, `B`, `C`)
+        are present; returns `None` on all non-MCQ queries (strict zero-op guarantee!).
+        """
+        pat = re.compile(r"(?:^|\n|\s)(?:\(([A-D])\)|([A-D])[\.\)])\s+")
+        matches = list(pat.finditer(query_text))
+        if len(matches) < 3:
+            return None
+        # Find the first contiguous A -> B -> C [-> D] marker sequence
+        letters = [(m.group(1) or m.group(2)).upper() for m in matches]
+        seq_idx: list[int] = []
+        expected = ["A", "B", "C", "D"]
+        for i, ch in enumerate(letters):
+            if ch == expected[len(seq_idx)]:
+                seq_idx.append(i)
+                if len(seq_idx) == 4:
+                    break
+        if len(seq_idx) < 3:
+            return None
+        chosen = [matches[i] for i in seq_idx]
+        stem = query_text[: chosen[0].start()].strip()
+        options: list[str] = []
+        for idx, m in enumerate(chosen):
+            end_pos = chosen[idx + 1].start() if idx + 1 < len(chosen) else len(query_text)
+            opt = query_text[m.end() : end_pos].strip()
+            if opt:
+                options.append(opt)
+        return (stem, options) if len(options) >= 3 else None
+
+    def query_choice_contrastive_boost(
+        self,
+        query_text_or_bytes: str | bytes,
+        existing_scores: dict[int, float],
+        *,
+        top_covered_k: int = 8,
+        max_term_df_frac: float = 0.25,
+        per_option_cap: int = 1,
+    ) -> dict[int, float]:
+        """Phase G Choice-Contrastive Balanced Retrieval for Long-Context MCQ (Lux v0.7).
+
+        - Strictly returns `{}` on all non-MCQ queries (zero regression on QA/Code/Sum/RULER!).
+        - On structured 3-or-4 choice prompts, strips shared option boilerplate so each option's
+          distinctive contrastive terms surface at least `per_option_cap` balanced evidence block
+          near stem anchors, preventing one verbose distractor choice from starving the gold option.
+        """
+        if self._num_blocks < 4 or not existing_scores:
+            return {}
+        q_str = (
+            query_text_or_bytes
+            if isinstance(query_text_or_bytes, str)
+            else query_text_or_bytes.decode("utf-8", errors="ignore")
+        )
+        parsed = self.parse_mcq_options(q_str)
+        if parsed is None:
+            return {}
+        stem, options = parsed
+        n_blk = self._num_blocks
+        n_blk_f = float(n_blk)
+        df_cap = min(256, max(2, int(math.ceil(n_blk * max_term_df_frac))))
+
+        def _extract_fps(txt: str) -> dict[int, float]:
+            raw = txt.encode("utf-8")
+            fps: dict[int, float] = {}
+            for m in _WORD_TOK_RE.finditer(raw):
+                tok = m.group(0)
+                w_low = tok.lower()
+                if w_low in _CODE_STOPWORDS:
+                    continue
+                h = poly_hash_utf8(b"\x01" + w_low, base=self.base)
+                fp40 = (h ^ (h >> 21)) & FINGERPRINT_MASK_40
+                if fp40 in fps:
+                    continue
+                bids = self._postings.get(fp40)
+                if not bids or len(bids) > df_cap:
+                    continue
+                idf = math.log((n_blk_f + 1.0) / (len(bids) + 1.0)) + 1.0
+                fps[fp40] = (1.5 if _is_entity_token(raw, m.start(), tok) else 1.0) * idf * idf
+            return fps
+
+        stem_fps = _extract_fps(stem)
+        opt_fps_list = [_extract_fps(opt) for opt in options]
+
+        # Count in how many options each fp appears; shared boilerplate (>= n_opts - 1) is demoted
+        opt_freq: dict[int, int] = defaultdict(int)
+        for ofps in opt_fps_list:
+            for fp in ofps:
+                opt_freq[fp] += 1
+        shared_cut = max(2, len(options) - 1)
+
+        # Stem anchor blocks for proximity tie-breaking
+        stem_anchors: set[int] = set()
+        for fp in stem_fps:
+            bids = self._postings.get(fp)
+            if bids and len(bids) <= max(4, df_cap // 2):
+                stem_anchors.update(bids)
+
+        ranked_existing = sorted(existing_scores.items(), key=lambda kv: kv[1], reverse=True)
+        top_cores = [b for b, sc in ranked_existing[:top_covered_k] if sc > 0.0]
+        if not top_cores:
+            return {}
+        covered_zone: set[int] = set()
+        for c in top_cores:
+            covered_zone.update((c - 1, c, c + 1))
+
+        anchor_floor = ranked_existing[min(len(ranked_existing) - 1, 5)][1] * 0.65
+        boosts: dict[int, float] = {}
+        max_total_rescues = 2
+
+        for ofps in opt_fps_list:
+            if len(boosts) >= max_total_rescues:
+                break
+            contrastive = {fp: w for fp, w in ofps.items() if opt_freq[fp] < shared_cut}
+            if not contrastive:
+                continue
+            # Zero-noise guard: if this option ALREADY has a contrastive hit inside `covered_zone`,
+            # do NOT hunt for a secondary noise block elsewhere in the document!
+            if any(b in covered_zone for fp in contrastive for b in self._postings.get(fp, ())):
+                continue
+            cand_scores: dict[int, float] = defaultdict(float)
+            for fp, w in contrastive.items():
+                post = self._postings.get(fp, ())
+                is_rare = len(post) <= 8
+                for b in post:
+                    if b in covered_zone or b in boosts:
+                        continue
+                    if stem_anchors:
+                        min_d = min(abs(b - sa) for sa in stem_anchors)
+                        # Require stem proximity unless the contrastive term is genuinely rare (df <= 8)
+                        if min_d > 24 and not is_rare:
+                            continue
+                        prox = 1.0 + 0.6 * math.exp(-float(min_d) / 10.0)
+                    else:
+                        if not is_rare:
+                            continue
+                        prox = 1.0
+                    cand_scores[b] += w * prox
+            if not cand_scores:
+                continue
+            picked = sorted(cand_scores.items(), key=lambda kv: kv[1], reverse=True)[: max(1, int(per_option_cap))]
+            for b, _ in picked:
+                boosts[b] = max(boosts.get(b, 0.0), float(anchor_floor))
+                covered_zone.update((b - 1, b, b + 1))
+                if len(boosts) >= max_total_rescues:
+                    break
+        return boosts
+
 
 def theoretical_step_fpr_upper_bound(
     num_windows: int,

@@ -127,6 +127,11 @@ class PhotonLayerAdapter(nn.Module):
         nn.init.zeros_(self.salience_out.weight)
         nn.init.zeros_(self.salience_out.bias)
         self.log_tau = nn.Parameter(torch.zeros(num_kv_heads, dtype=torch.float32))
+        # Lux v0.7 KV-Aware Salience Gates (zero-initialized -> 100% backward-compatible with v0.4 adapters!)
+        # Lets Dual-Slot salience distinguish high Value-residual & block-contrastive tokens while keeping
+        # compressed Keys strictly inside the Post-RoPE convex hull (Zero-Breaker 0.0000% preserved!).
+        self.val_res_sal_weight = nn.Parameter(torch.zeros(num_kv_heads, dtype=torch.float32))
+        self.key_contrast_sal_weight = nn.Parameter(torch.zeros(num_kv_heads, dtype=torch.float32))
 
         # Expressive non-linear Value compressor (residual over convex weighted mean)
         self.val_in = RelaxedLoRALinear(shared_value_in, rank=lora_rank)
@@ -154,10 +159,47 @@ class PhotonLayerAdapter(nn.Module):
         return [
             self.salience_out.weight,
             self.salience_out.bias,
+            self.val_res_sal_weight,
+            self.key_contrast_sal_weight,
             self.val_out.lora_b,
             self.val_res_scale,
             self.delta_tier_123,
         ]
+
+    def compute_salience_logits(
+        self,
+        k_centered: torch.Tensor,
+        v_centered: torch.Tensor | None = None,
+    ) -> torch.Tensor:
+        """Compute KV-aware per-token salience logits over block dim `-2` (`(..., H_kv, ..., C_b, D)`).
+
+        When `val_res_sal_weight == 0` and `key_contrast_sal_weight == 0` (e.g., v0.4 safetensors),
+        reduces bit-identically to `(||k_centered||_2 + learned_sal(k_centered)) / tau_per_head`.
+        """
+        norm_sal = torch.linalg.norm(k_centered, dim=-1)
+        learned_sal = self.salience_out(F.silu(self.salience_proj(k_centered))).squeeze(-1)
+        raw = norm_sal + learned_sal
+
+        # Broadcast shape matching H_kv (dim 1) across both 4D (B, H_kv, C_b, D) and 5D (B, H_kv, n_blk, C_b, D)
+        extra_ones = (1,) * (k_centered.ndim - 3)
+        h_shape = (1, self.num_kv_heads, *extra_ones)
+
+        if bool(torch.any(self.key_contrast_sal_weight != 0.0)) or self.key_contrast_sal_weight.requires_grad:
+            k_blk_mean = k_centered.mean(dim=-2, keepdim=True)
+            k_contrast = torch.linalg.norm(k_centered - k_blk_mean, dim=-1)
+            k_contrast_norm = k_contrast / torch.clamp(k_contrast.mean(dim=-1, keepdim=True), min=1e-6)
+            raw = raw + self.key_contrast_sal_weight.view(*h_shape) * k_contrast_norm
+
+        if v_centered is not None and (
+            bool(torch.any(self.val_res_sal_weight != 0.0)) or self.val_res_sal_weight.requires_grad
+        ):
+            v_blk_mean = v_centered.mean(dim=-2, keepdim=True)
+            v_res = torch.linalg.norm(v_centered - v_blk_mean, dim=-1)
+            v_res_norm = v_res / torch.clamp(v_res.mean(dim=-1, keepdim=True), min=1e-6)
+            raw = raw + self.val_res_sal_weight.view(*h_shape) * v_res_norm
+
+        tau_per_head = torch.exp(torch.clamp(self.log_tau, -2.0, 2.0)).view(*h_shape)
+        return raw / tau_per_head
 
     def compress_block(
         self,
@@ -203,11 +245,8 @@ class PhotonLayerAdapter(nn.Module):
                 m1=torch.full((b_sz, h_kv), float(c_b), device=k32.device, dtype=torch.float32),
             )
 
-        # Salience score: ||k_centered||_2 baseline + learned non-linear gate
-        norm_sal = torch.linalg.norm(k_centered, dim=-1)  # (B, H_kv, C_b)
-        learned_sal = self.salience_out(F.silu(self.salience_proj(k_centered))).squeeze(-1)
-        tau_per_head = torch.exp(torch.clamp(self.log_tau, -2.0, 2.0)).view(1, h_kv, 1)
-        sal_logits = (norm_sal + learned_sal) / tau_per_head
+        # Salience score: KV-aware (||k_centered||_2 + learned gate + block Value-residual / Key-contrast)
+        sal_logits = self.compute_salience_logits(k_centered, v_centered)
 
         p1, p2, _, m1, m2 = min_entropy_dual_slot_torch(sal_logits, tau=1.0)
         mu_k_flat = self.mu_k.view(1, h_kv, d)
@@ -331,4 +370,10 @@ class PhotonAdapterBundle(nn.Module):
     def load_safetensors(self, path: str | Path) -> None:
         from safetensors.torch import load_model
 
-        load_model(self, str(path), strict=True, device="cpu")
+        missing, unexpected = load_model(self, str(path), strict=False, device="cpu")
+        allowed_optional = ("val_res_sal_weight", "key_contrast_sal_weight")
+        bad_missing = [k for k in missing if not k.endswith(allowed_optional)]
+        if bad_missing or unexpected:
+            raise RuntimeError(
+                f"Incompatible PHOTON-R adapter safetensors {path}: missing={bad_missing}, unexpected={unexpected}"
+            )

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import inspect
 import math
 import re
 from typing import Any, Callable
@@ -32,6 +33,57 @@ class GenerationStats:
     repetition_guard_triggers: int
     tokens_per_pass: float
     mean_entropy_trace: list[float] = field(default_factory=list)
+
+
+def _supports_kwarg(fn: Any, kw: str) -> bool:
+    try:
+        sig = inspect.signature(fn)
+    except (TypeError, ValueError):
+        return False
+    for p in sig.parameters.values():
+        if p.kind == inspect.Parameter.VAR_KEYWORD or p.name == kw:
+            return True
+    return False
+
+
+def _forward_compact_outputs(
+    model: nn.Module,
+    input_ids: torch.Tensor,
+    position_ids: torch.Tensor,
+    *,
+    need_logits: bool = True,
+    need_hidden_states: bool = False,
+    extra_kwargs: dict[str, Any] | None = None,
+) -> Any:
+    """PR #12 inspired bounded-output forward pass (zero wasted `(chunk_len x vocab)` buffers!).
+
+    - Intermediate prefill chunks (`need_logits=False`, `need_hidden_states=False`): calls the
+      transformer backbone directly (`model.model` / `model.transformer`) when available so
+      `lm_head` is skipped completely (0 bytes of vocab logits allocated!), falling back to
+      `logits_to_keep=1` if no standalone backbone attribute exists.
+    - Final prefill chunk (`need_logits=True`): passes `logits_to_keep=1` (or `num_logits_to_keep=1`)
+      so only 1 output row `(B, 1, V)` is computed instead of `(B, chunk_len, V)` (bit-identical!).
+    """
+    extras = dict(extra_kwargs) if extra_kwargs else {}
+    if (not need_logits) and (not need_hidden_states):
+        for attr in ("model", "transformer"):
+            backbone = getattr(model, attr, None)
+            if isinstance(backbone, nn.Module) and _supports_kwarg(backbone.forward, "position_ids"):
+                b_kw = {k: v for k, v in extras.items() if _supports_kwarg(backbone.forward, k)}
+                return backbone(input_ids=input_ids, position_ids=position_ids, **b_kw)
+
+    kwargs: dict[str, Any] = {"position_ids": position_ids}
+    for k, v in extras.items():
+        if _supports_kwarg(model.forward, k):
+            kwargs[k] = v
+    if _supports_kwarg(model.forward, "output_hidden_states"):
+        kwargs["output_hidden_states"] = need_hidden_states
+    if int(input_ids.shape[1]) > 1:
+        if _supports_kwarg(model.forward, "logits_to_keep"):
+            kwargs["logits_to_keep"] = 1
+        elif _supports_kwarg(model.forward, "num_logits_to_keep"):
+            kwargs["num_logits_to_keep"] = 1
+    return model(input_ids, **kwargs)
 
 
 class PhotonREngine:
@@ -132,15 +184,24 @@ class PhotonREngine:
         forward_passes = 0
         last_logits: torch.Tensor | None = None
         last_hidden: torch.Tensor | None = None
+        need_drafter_h = self.drafter is not None
         for start in range(0, prompt_len, chunk_size):
             end = min(prompt_len, start + chunk_size)
             chunk = input_ids[:, start:end]
             pos = torch.arange(start, end, device=device, dtype=torch.long).unsqueeze(0)
-            out = self.model(chunk, position_ids=pos, output_hidden_states=(self.drafter is not None))
+            is_last_chunk = end >= prompt_len
+            out = _forward_compact_outputs(
+                self.model,
+                chunk,
+                pos,
+                need_logits=is_last_chunk,
+                need_hidden_states=(is_last_chunk and need_drafter_h),
+            )
             forward_passes += 1
-            last_logits = out.logits[:, -1, :]
-            if hasattr(out, "hidden_states") and out.hidden_states is not None:
-                last_hidden = out.hidden_states[-1][:, -1, :]
+            if is_last_chunk:
+                last_logits = out.logits[:, -1, :]
+                if hasattr(out, "hidden_states") and out.hidden_states is not None:
+                    last_hidden = out.hidden_states[-1][:, -1, :]
 
         assert last_logits is not None
 

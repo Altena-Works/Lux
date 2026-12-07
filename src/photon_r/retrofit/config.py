@@ -397,6 +397,16 @@ def profile_from_hf_config(hf_config: Any) -> ModelProfile:
     head_dim = int(getattr(cfg, "head_dim", hidden // n_q))
 
     model_type_str = str(getattr(cfg, "model_type", "") or "").lower()
+    is_deepseek_mla = (
+        getattr(cfg, "kv_lora_rank", None) is not None
+        and getattr(cfg, "qk_nope_head_dim", None) is not None
+        and getattr(cfg, "qk_rope_head_dim", None) is not None
+    )
+    if is_deepseek_mla:
+        d_nope = int(getattr(cfg, "qk_nope_head_dim"))
+        d_rope = int(getattr(cfg, "qk_rope_head_dim"))
+        head_dim = d_nope + d_rope
+        n_kv = n_q
     is_inkling_nope = ("inkling" in model_type_str) or (
         getattr(cfg, "d_rel", None) is not None
         and getattr(cfg, "rope_parameters", None) is None
@@ -407,7 +417,7 @@ def profile_from_hf_config(hf_config: Any) -> ModelProfile:
         (rope_params.get("partial_rotary_factor") if isinstance(rope_params, dict) else None)
         or getattr(cfg, "partial_rotary_factor", 0.0 if is_inkling_nope else 1.0)
     )
-    rotary_dim = 0 if is_inkling_nope else int(round(head_dim * partial))
+    rotary_dim = int(getattr(cfg, "qk_rope_head_dim")) if is_deepseek_mla else (0 if is_inkling_nope else int(round(head_dim * partial)))
     rope_theta = float(
         getattr(cfg, "rope_theta", None)
         or (rope_params.get("rope_theta") if isinstance(rope_params, dict) else None)

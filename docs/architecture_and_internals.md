@@ -4,7 +4,7 @@
 
 この文書では、Lux（内部エンジン名 PHOTON-R）の主要モジュールの実装内容、対応状況、CPU 自動テストの範囲、および参考にした研究・実装をまとめています。
 
-![Lux v0.6 バージョン色分けアーキテクチャ・進化マップ](../figures/measured/lux_v06_architecture.png)
+![Lux v0.7 バージョン色分けアーキテクチャ・進化マップ](../figures/measured/lux_v07_architecture.png)
 
 ## 実装済みモジュールと対応状況
 
@@ -19,15 +19,17 @@
 - 分離 4 射影（`q_proj` / `k_proj` / `v_proj` / `o_proj`）、融合 QKV（`qkv_proj` / `c_attn`）、Gated Full Attention（`Qwen3.5` / `Qwen3.8`）
 - ネイティブ `Inkling2LoopFullAttention`（`thinkingmachines/Inkling-2-Mini`）：純粋 NoPE（`rotary_dim=0`）、`LogScaledL2Clip`、Dynamic Short-Conv、動的 `sink_proj`、`RelativePositionBias`、2 引数 `o_proj`、`cache_offset` による 3 ループ 48 論理パスの KV 隔離
 - ネイティブ `Qwen4ExpTextAttention`（`Qwen/Qwen3.8-Flash-Next`）：48 層 3:1 GDN+QSA、512 Expert 凍結、3D M-RoPE、`hc_count=4`
+- ネイティブ DeepSeek MLA（`DeepSeek-V2 / V3 / V4.1`）：`profile_from_hf_config` での `kv_lora_rank` / `qk_nope_head_dim` / `qk_rope_head_dim` 自動検出と `_extract_deepseek_mla_qkv` による `[q_pe, q_nope]` 並べ替え・`v_head_dim` スライス（無圧縮誤差 `< 1e-5`・凍結 MoE＋`k8v4` 圧縮対応）
 
-### 長文読解エンジン Phase E / F（`core/byte_engram.py`, `torch_core/evidence_refresh.py`, `ragged_kv.py`, `retrofit/trainer.py`）
+### 長文読解エンジン Phase E / F / G ＆ Stage-2 蒸留（`core/byte_engram.py`, `torch_core/evidence_refresh.py`, `adapter.py`, `retrofit/trainer.py`）
 
 圧縮 KV による大域走査と、質問に応じた動的 Raw 復元を組み合わせて長文読解の精度を維持します。
 
 - 読み取り専用の Question Semantic Probe（`probe_only=True`）と意味起点の 2-Hop ブリッジ拡張
 - Post-2Hop Multi-Term Proximity Synergy（$O(1)$ 上限 `df_cap=256`）および Zero-Regression Uncovered-Term Rescue
+- Phase G 選択肢対照バランス MCQ レスキュー（`parse_mcq_options` / `query_choice_contrastive_boost`）：非 MCQ では厳密ノーオペ（`{}`）、3〜4 択設問では既カバー選択肢へのノイズ再注入を防ぎつつ未カバー選択肢の対照根拠を最大 2 ブロック補完
 - 文・段落の境界スナップ、Post-Sink の DeltaNet 状態復元、可逆非正背景ゲート `bg_gate <= 0`、連続 Post-Sink RoPE による Clean-State Co-Refresh
-- Retrieval-Aware InfoNCE Stage-2 校正（[photon_r_qwen35_4b_v04.safetensors](../artifacts/photon_r_qwen35_4b_v04.safetensors)）
+- KV-Aware Salience ゲート（ゼロ初期化 `val_res_sal_weight` / `key_contrast_sal_weight`、v0.4 `safetensors` 完全後方互換）と 2 チャンク End-to-End Stage-2 Logit-KL/CE 蒸留（`calibrate_v07_stage2_distill`：EMA・プラトー検知 WSD・リジューム対応チェックポイント・`_ReadOnlyCacheView` による GDN 安全微分・ExStrata ゲート、[photon_r_qwen35_4b_v07.safetensors](../artifacts/photon_r_qwen35_4b_v07.safetensors)）
 
 ### 階層型 KV 圧縮と Zero-Breaker 数理保証（`torch_core/semigroup_compactor.py`, `core/dual_slot.py`, `core/rope_dc.py`, `core/convex_guard.py`）
 
@@ -35,10 +37,11 @@
 - Dual-Slot Min-Entropy 分割により相補質量（$m_1 + m_2 = C_b$）を保存し、分離 DC 合成により Partial-RoPE / YaRN 帯域の DC 誤差をゼロ（$\Delta_{\text{DC}} \equiv 0$）に保ちます。
 - Post-RoPE 凸包制約により、圧縮スロットが元トークンを超える注目度を生む Breaker Spike を理論上 0% に抑えます。
 
-### Windows Zero-Triton 高速 Prefill / Decode（`torch_core/fast_deltanet.py`, `cuda_graph_decode.py`, `ragged_kv.py`）
+### Windows Zero-Triton 高速 Prefill / Decode ＆ PR #12 有界出力（`engine/runtime.py`, `torch_core/fast_deltanet.py`, `cuda_graph_decode.py`, `ragged_kv.py`）
 
 Triton に依存しない Windows 環境向けに、以下の高速化を統合しています。
 
+- PR #12 着想の有界出力 Prefill（`_forward_compact_outputs`）：中間チャンクおよび Stage-1 スイープで `lm_head` を完全スキップし、最終チャンクのみ `logits_to_keep=1` で 1 行出力（248K 語彙の不要バッファ削減・`+7.6%` / `-69 MB`・`top1` 完全一致）
 - Batched-TRSM と連続 `bmm` による `fast_deltanet_prefill()`（CPU 実装との誤差 `< 1e-5`）
 - Blackwell 向け `repeat_interleave` 融合 SDPA、ベクトル化 Arena 更新、512 スロット単位のスライス量子化
 - 全 32 層と `lm_head` を単一グラフ化した `PhotonCUDAGraphDecoder`（Looped 仮想層に対応）
@@ -67,13 +70,14 @@ DeepSeek-V4.1（384 Expert MoE）や Qwen3.8-Flash-Next（512 Expert MoE）等�
 
 ### DeepSeek-V4.1 向け包除原理と計画中の機能（`core/inclusion_exclusion.py`）
 
-- 実装済み：$\tau_{\text{unpack}}=32$ による親・葉の鳩の巣包除原理減算と、誤差 $< 10^{-12}$ で不変な `attn_sink` NoPE DC シフトを実装しています。
-- ［計画］DeepSeek-V4.1 MLA 射影プロキシと `llama.cpp` 量子化カーネル直結：4-plane KV 自動検出とマニフェスト出力（[deepseek_v41_photon_manifest.json](../artifacts/deepseek_v41_photon_manifest.json)）までは完了していますが、HF 側の MLA 射影フックおよび `llama.cpp` C++ 側の KV キャッシュ差し替えは未着手です。
+- 実装済み：$\tau_{\text{unpack}}=32$ による親・葉の鳩の巣包除原理減算、誤差 $< 10^{-12}$ で不変な `attn_sink` NoPE DC シフト、および HF 側のネイティブ DeepSeek MLA プロキシ（`_extract_deepseek_mla_qkv`）と 7 分割 GGUF マニフェスト出力（[deepseek_v41_photon_manifest.json](../artifacts/deepseek_v41_photon_manifest.json)）を実装しています。
+- ［計画］Rust による `v1.0` ネイティブ推論ランタイム書き換えと `ggml` / `llama.cpp` 量子化カーネル直結：現在の `v0.x` は Python での検討・検証段階であり、基本設計が固まった `v1.0` でゼロ Python・マルチプラットフォーム対応（Desktop / Android / iOS）の推論コアを Rust で再実装する予定です。
 
 ## テストと検証範囲
 
-CPU のみで全 48 件の単体・結合テストを実行できます。主な検証対象は次のとおりです。
+CPU のみで全 52 件の単体・結合テストを実行できます。主な検証対象は次のとおりです。
 
+- PR #12 `lm_head` スキップ・`logits_to_keep=1` 厳密一致、KV-Aware Salience（v0.4 互換）・Stage-2 2 チャンク蒸留・リジューム・ExStrata ゲート、Phase G MCQ レスキュー（非 MCQ 厳密ノーオペ）、ネイティブ DeepSeek MLA 無圧縮 `< 1e-5` 一致・`k8v4` 圧縮推論
 - マルチシャード GGUF の自動解決・欠損検出・シャード変換、および 12 分割 HF Safetensors の読み込み
 - ライブ `k8v4` CPU Raw Backing の昇格とロールバック
 - `photon_r.giant` の可逆 KVA MoE スキップ、Disjoint Expert Cache、MoE Tail-Skip、`k8v4`、`AsyncKVPrefetcher`、`MessageBoundaryCache`、ExStrata `ε_A` パリティゲート、`lux giant-plan`、`gguf-convert --force-fresh`
@@ -98,8 +102,8 @@ pytest tests -q
 - Sparse `index_topk` と PHOTON 背景の鳩の巣包除原理合成：DeepSeek-V4.1 の疎インデクサと圧縮背景の二重計上を防ぐ減算および `attn_sink` NoPE DC シフトです。
 - 超巨大モデル向け Strata / Sync-Strata / ExStrata 統合設計（`photon_r.giant`）：75% KVA Split Prefill、Disjoint Multi-GPU Expert Cache、MoE Tail-Skip（`R4/R7`）、非対称 `k8v4` KV 量子化、Dual-Stream 非同期 H2D プリフェッチ、ターン境界キャッシュ、`ε_A` パリティゲートを Lux と組み合わせた基盤です。
 
-### 計画（v0.7 以降）
+### 計画（v0.8 〜 v1.0 ロードマップ）
 
-- DeepSeek-V4.1 実機接続：MLA 射影プロキシおよび `llama.cpp` 量子化カーネル直結による 256 GB 7 分割 GGUF のネイティブ PHOTON 推論
+- `v1.0` Rust ネイティブ推論ランタイム化：Python はオフライン校正（`lux-calibrate`）専用に限定し、`Byte-Engram`・`k8v4`・Semigroup・Ragged KV コアを Rust へ書き換えて、NumPy / Python 非依存のマルチプラットフォーム実行（Desktop / Android / iOS / `ggml` 接続）を実現する計画です。
+- DeepSeek-V4.1 実機接続：`ggml` / `llama.cpp` 量子化カーネル直結による 256 GB 7 分割 GGUF のネイティブ PHOTON 推論
 - `Inkling-2-Mini`・`Qwen3.8-Flash-Next` 実重みでの GPU ベンチマーク：20 GB 以上の VRAM またはオフロード環境での end-to-end 計測とアダプタ公開
-- GGUF 本体での MoE / Looped ネイティブ推論：`PhotonGGUFEngine` のフォワード側での Top-K MoE ディスパッチとループ反復実行

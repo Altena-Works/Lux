@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
 from pathlib import Path
-from typing import Sequence
+from typing import Any, Sequence
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+from photon_r.engine.runtime import _forward_compact_outputs, _supports_kwarg
+from photon_r.giant.exstrata_gate import ExStrataGateReport, evaluate_exstrata_gate
 from photon_r.retrofit.calibration import WSDConfig, wsd_learning_rate
 from photon_r.retrofit.config import ModelProfile, RetrofitConfig
 from photon_r.retrofit.hf_proxy import attach_photon_r, detach_photon_r
@@ -27,6 +29,22 @@ class CalibrationReport:
     final_attn_mse: float
     best_step: int
     adapter_params: int
+    saved_path: str | None = None
+
+
+@dataclass
+class Stage2DistillReport:
+    """Telemetry returned by Lux v0.7 End-to-End Stage-2 Logit-KL + CE Distillation."""
+
+    steps_run: int
+    tokens_seen: int
+    initial_kl: float
+    final_kl: float
+    best_ema_kl: float
+    final_ce: float
+    early_cooldown_step: int | None
+    checkpoint_paths: tuple[str, ...] = ()
+    exstrata_gate: ExStrataGateReport | None = None
     saved_path: str | None = None
 
 
@@ -99,7 +117,8 @@ class PhotonCalibrator:
                 handle.reset_loop_cursors()
                 seq_len = batch.shape[1]
                 pos = torch.arange(seq_len, device=batch.device, dtype=torch.long).unsqueeze(0)
-                self.model(batch, position_ids=pos)
+                # PR #12 optimization: skip lm_head completely during Stage-1 QKV sweep!
+                _forward_compact_outputs(self.model, batch, pos, need_logits=False, need_hidden_states=False)
         finally:
             detach_photon_r(handle)
 
@@ -334,11 +353,10 @@ class PhotonCalibrator:
                     ad = self.adapters.get_layer(lid)
                     u0, u1 = sink_tokens, sink_tokens + n_blk * block_size
                     k_blk = kp[:, :, u0:u1, :].view(kp.shape[0], ad.num_kv_heads, n_blk, block_size, -1)
+                    v_blk = vp[:, :, u0:u1, :].view(vp.shape[0], ad.num_kv_heads, n_blk, block_size, -1)
                     k_c = k_blk - ad.mu_k.view(1, ad.num_kv_heads, 1, 1, -1)
-                    norm_s = torch.linalg.norm(k_c, dim=-1)
-                    learn_s = ad.salience_out(F.silu(ad.salience_proj(k_c))).squeeze(-1)
-                    tau_h = torch.exp(torch.clamp(ad.log_tau, -2.0, 2.0)).view(1, ad.num_kv_heads, 1, 1)
-                    pred_log_p = F.log_softmax((norm_s + learn_s) / tau_h, dim=-1)
+                    v_c = v_blk - ad.mu_v.view(1, ad.num_kv_heads, 1, 1, -1)
+                    pred_log_p = F.log_softmax(ad.compute_salience_logits(k_c, v_c), dim=-1)
                     kl_loss = F.kl_div(
                         pred_log_p.reshape(-1, block_size),
                         w_target_probs.reshape(-1, block_size),
@@ -505,11 +523,10 @@ class PhotonCalibrator:
                 if w_target_probs is not None and n_blk >= 2 and salience_kl_weight > 0.0:
                     u0, u1 = sink_tokens, sink_tokens + n_blk * block_size
                     k_blk = kp[:, :, u0:u1, :].view(kp.shape[0], ad.num_kv_heads, n_blk, block_size, -1)
+                    v_blk = vp[:, :, u0:u1, :].view(vp.shape[0], ad.num_kv_heads, n_blk, block_size, -1)
                     k_c = k_blk - ad.mu_k.view(1, ad.num_kv_heads, 1, 1, -1)
-                    norm_s = torch.linalg.norm(k_c, dim=-1)
-                    learn_s = ad.salience_out(F.silu(ad.salience_proj(k_c))).squeeze(-1)
-                    tau_h = torch.exp(torch.clamp(ad.log_tau, -2.0, 2.0)).view(1, ad.num_kv_heads, 1, 1)
-                    pred_log_p = F.log_softmax((norm_s + learn_s) / tau_h, dim=-1)
+                    v_c = v_blk - ad.mu_v.view(1, ad.num_kv_heads, 1, 1, -1)
+                    pred_log_p = F.log_softmax(ad.compute_salience_logits(k_c, v_c), dim=-1)
                     kl_loss = F.kl_div(
                         pred_log_p.reshape(-1, block_size),
                         w_target_probs.reshape(-1, block_size),
@@ -590,5 +607,355 @@ class PhotonCalibrator:
             final_attn_mse=min(best_mse, last_mse),
             best_step=best_step,
             adapter_params=self.adapters.num_parameters(),
+            saved_path=saved_str,
+        )
+
+    def calibrate_v07_stage2_distill(
+        self,
+        calibration_batches: Sequence[torch.Tensor],
+        *,
+        wsd_config: WSDConfig | None = None,
+        block_size: int = 32,
+        sink_tokens: int = 4,
+        recent_window_tokens: int = 32,
+        kl_weight: float = 1.0,
+        ce_weight: float = 0.25,
+        temperature: float = 1.0,
+        top_k_kl: int | None = None,
+        ema_decay: float = 0.99,
+        plateau_patience: int = 0,
+        plateau_min_delta: float = 1e-3,
+        checkpoint_dir: str | Path | None = None,
+        save_every: int = 0,
+        resume_from: str | Path | None = None,
+        force_fresh: bool = False,
+        run_stage1_sweep: bool = True,
+        reset_tier_bias: bool = True,
+        save_path: str | Path | None = None,
+    ) -> Stage2DistillReport:
+        """Lux v0.7 End-to-End Stage-2 Logit-KL + CE Distillation with EMA, Plateau WSD Cooldown,
+        Resumable Checkpoints, and Live ExStrata `epsilon_A` Parity Gate.
+
+        Addresses the Stage-2 KL plateau & jitter problem:
+          1. Base weights stay 100% frozen; teacher logits are precomputed once (0 extra teacher VRAM in loop).
+          2. Supports Top-K sparse logit KL (denoise tail vocab) + CE + non-positive tier bias (`delta <= 0`).
+          3. EMA weight averaging smooths batch-to-batch KL variance cleanly.
+          4. Plateau-triggered WSD cooldown enters the 10% decay phase early when rolling EMA KL stalls.
+          5. Explicit resumable checkpoints (`resume_from` vs `force_fresh=True`) prevent silent stale reuse.
+        """
+        if not calibration_batches:
+            raise ValueError("calibration_batches must be non-empty")
+
+        train_device = calibration_batches[0].device
+        self.adapters.to(device=train_device, dtype=torch.float32)
+
+        # Stage-1 centroid initialization when requested and not resuming from an existing checkpoint
+        if run_stage1_sweep and (resume_from is None or force_fresh):
+            self.sweep_pre_rope_samples(calibration_batches)
+
+        # Precompute exact Full-KV teacher logits once with base model untouched.
+        # Keep teacher logits off-GPU in compact dtype (or BF16 on CPU when CUDA) so 248K-vocab models
+        # consume 0 extra GPU VRAM during the Stage-2 optimization loop!
+        teacher_logits_cpu: list[torch.Tensor] = []
+        t_store_dtype = torch.bfloat16 if train_device.type == "cuda" else torch.float32
+        with torch.no_grad():
+            for batch in calibration_batches:
+                seq_len = int(batch.shape[1])
+                pos = torch.arange(seq_len, device=train_device, dtype=torch.long).unsqueeze(0)
+                try:
+                    t_out = self.model(batch, position_ids=pos, use_cache=False)
+                except TypeError:
+                    t_out = self.model(batch, position_ids=pos)
+                teacher_logits_cpu.append(t_out.logits.detach().to(device="cpu", dtype=t_store_dtype))
+
+        for lid in self.profile.kv_source_layers:
+            ad = self.adapters.get_layer(lid)
+            ad.constrain_non_positive_tier_bias = True
+            if reset_tier_bias and (resume_from is None or force_fresh):
+                with torch.no_grad():
+                    ad.delta_tier_123.fill_(-4.0)
+            elif not reset_tier_bias:
+                # Invert -softplus(raw) = current_delta (for warm-start from calibrated v0.4/v0.7 safetensors)
+                with torch.no_grad():
+                    pos_mag = torch.clamp(-ad.delta_tier_123.detach(), min=1e-4)
+                    raw_init = torch.log(torch.expm1(pos_mag).clamp(min=1e-6))
+                    ad.delta_tier_123.copy_(raw_init)
+
+        cfg = wsd_config if wsd_config is not None else WSDConfig(total_steps=20, peak_lr=2e-3, min_lr=1e-4)
+        param_groups = self.adapters.parameter_groups_for_wsd(
+            peak_lr=cfg.peak_lr, output_scale=cfg.output_head_lr_scale
+        )
+        optimizer = torch.optim.AdamW(param_groups, weight_decay=1e-4)
+
+        start_step = 0
+        tokens_seen = 0
+        ema_state: dict[str, torch.Tensor] = {
+            k: v.detach().clone() for k, v in self.adapters.state_dict().items()
+        }
+
+        if resume_from is not None and not force_fresh:
+            ckpt = torch.load(str(resume_from), map_location=train_device, weights_only=False)
+            self.adapters.load_state_dict(ckpt["adapters"], strict=False)
+            if "ema" in ckpt:
+                ema_state = {k: v.to(device=train_device) for k, v in ckpt["ema"].items()}
+            if "optimizer" in ckpt:
+                optimizer.load_state_dict(ckpt["optimizer"])
+            start_step = int(ckpt.get("step", 0))
+            tokens_seen = int(ckpt.get("tokens_seen", 0))
+
+        rcfg = RetrofitConfig(
+            bypass_below_tokens=0,
+            tier2_block_size=block_size,
+            tier2_dual_slot=True,
+            sink_tokens=sink_tokens,
+            recent_window_tokens=recent_window_tokens,
+            enable_t2mlr_bridge=False,
+        )
+        handle = attach_photon_r(
+            self.model,
+            profile=self.profile,
+            adapters=self.adapters,
+            retrofit_config=rcfg,
+            freeze_base=True,
+        )
+        for p in handle.proxies.values():
+            p.force_photon = True
+
+        initial_kl = float("inf")
+        final_kl = float("inf")
+        final_ce = float("inf")
+        best_ema_kl = float("inf")
+        best_state: dict[str, torch.Tensor] | None = None
+        rolling_kl: float | None = None
+        best_rolling_kl = float("inf")
+        stall_steps = 0
+        early_cooldown_step: int | None = None
+        cooldown_steps = max(1, int(round(cfg.total_steps * cfg.cooldown_fraction)))
+        saved_ckpts: list[str] = []
+        eff_total_steps = cfg.total_steps
+
+        def _make_hf_cache() -> dict[str, Any]:
+            """Create a fresh HF DynamicCache for hybrid linear+full attention models when supported."""
+            cfg_obj = getattr(self.model, "config", None)
+            if cfg_obj is None:
+                return {}
+            try:
+                from transformers import DynamicCache
+
+                text_cfg = getattr(cfg_obj, "text_config", cfg_obj)
+                hf_c = DynamicCache(config=text_cfg)
+                # Prefer `cache` on transformers >=5.x hybrid models (avoids `past_key_values` deprecation warning)
+                if _supports_kwarg(self.model.forward, "cache"):
+                    return {"cache": hf_c, "use_cache": True}
+                if _supports_kwarg(self.model.forward, "past_key_values"):
+                    return {"past_key_values": hf_c, "use_cache": True}
+            except Exception:
+                return {}
+            return {}
+
+        class _ReadOnlyCacheView:
+            """Read-only wrapper over an HF DynamicCache for Chunk-2 autograd forward.
+
+            Returns cloned post-Chunk-1 linear-attention states on reads and turns post-forward
+            `update_*` calls into no-ops so HuggingFace's in-place `copy_` never invalidates
+            saved autograd tensors (e.g. Qwen3.5 GatedDeltaNet `[B, H_v, D_k, D_v]`).
+            """
+
+            def __init__(self, inner: Any) -> None:
+                self._inner = inner
+
+            def __getattr__(self, name: str) -> Any:
+                return getattr(self._inner, name)
+
+            def get_recurrent_state(self, layer_idx: int, state_idx: int = 0) -> Any:
+                t = self._inner.get_recurrent_state(layer_idx, state_idx=state_idx)
+                return t.detach().clone() if isinstance(t, torch.Tensor) else t
+
+            def get_conv_state(self, layer_idx: int, state_idx: int = 0) -> Any:
+                t = self._inner.get_conv_state(layer_idx, state_idx=state_idx)
+                return t.detach().clone() if isinstance(t, torch.Tensor) else t
+
+            def update_recurrent_state(self, state: Any, layer_idx: int, state_idx: int = 0, *_a: Any, **_kw: Any) -> Any:
+                return state
+
+            def update_conv_state(self, state: Any, layer_idx: int, state_idx: int = 0, *_a: Any, **_kw: Any) -> Any:
+                return state
+
+            def update(self, key_states: Any, value_states: Any, layer_idx: int, *_a: Any, **_kw: Any) -> tuple[Any, Any]:
+                return key_states, value_states
+
+        def _forward_two_chunk_compressed(batch: torch.Tensor) -> tuple[torch.Tensor, int]:
+            """Run 2-chunk forward: Chunk 1 compresses prefix blocks into Tier-2 (differentiable!),
+            Chunk 2 attends causally over those compressed Tier-2 blocks to produce query logits."""
+            seq_len = int(batch.shape[1])
+            # Guarantee at least 1 compressed block demoted before Chunk 2 starts!
+            min_prefix = sink_tokens + block_size + max(block_size, recent_window_tokens)
+            split_pos = min(max(sink_tokens + block_size, seq_len // 2), max(1, seq_len - 2))
+            if min_prefix < seq_len - 2:
+                split_pos = max(split_pos, min_prefix)
+            hf_kw = _make_hf_cache()
+            pos1 = torch.arange(0, split_pos, device=train_device, dtype=torch.long).unsqueeze(0)
+            pos2 = torch.arange(split_pos, seq_len, device=train_device, dtype=torch.long).unsqueeze(0)
+            # Chunk 1: prefill prefix (skip lm_head via PR #12 compact forward, finalize_demotions demotes early blocks!)
+            _forward_compact_outputs(
+                self.model,
+                batch[:, :split_pos],
+                pos1,
+                need_logits=False,
+                need_hidden_states=False,
+                extra_kwargs=hf_kw if hf_kw else None,
+            )
+            # Chunk 2: attend over differentiable Tier-2 compressed KV slots using read-only cache view!
+            if hf_kw:
+                ro_kw = dict(hf_kw)
+                for ck in ("cache", "past_key_values"):
+                    if ck in ro_kw and ro_kw[ck] is not None:
+                        ro_kw[ck] = _ReadOnlyCacheView(ro_kw[ck])
+                s_out2 = self.model(batch[:, split_pos:], position_ids=pos2, **ro_kw)
+            else:
+                s_out2 = self.model(batch[:, split_pos:], position_ids=pos2)
+            return s_out2.logits, split_pos
+
+        try:
+            step = start_step
+            while step < eff_total_steps:
+                # Plateau-aware WSD learning rate: smoothly enters cooldown once early_cooldown_step triggers
+                if early_cooldown_step is not None:
+                    prog = float(step - early_cooldown_step) / float(max(1, cooldown_steps))
+                    prog = min(1.0, max(0.0, prog))
+                    base_lr = cfg.peak_lr + (cfg.min_lr - cfg.peak_lr) * prog
+                    for g in optimizer.param_groups:
+                        g["lr"] = base_lr * (cfg.output_head_lr_scale if bool(g["is_output_head"]) else 1.0)
+                else:
+                    for g in optimizer.param_groups:
+                        g["lr"] = wsd_learning_rate(step, cfg, is_output_head=bool(g["is_output_head"]))
+
+                b_idx = step % len(calibration_batches)
+                batch = calibration_batches[b_idx]
+
+                optimizer.zero_grad()
+                cache = TorchRaggedKVCache(self.profile, self.adapters, retrofit_config=rcfg)
+                handle.bind_cache(cache)
+                handle.reset_loop_cursors()
+
+                s_logits2, split_pos = _forward_two_chunk_compressed(batch)
+                s_sl = s_logits2[:, :-1, :].to(dtype=torch.float32)
+                t_sl = teacher_logits_cpu[b_idx][:, split_pos:-1, :].to(device=train_device, dtype=torch.float32)
+                y_sl = batch[:, split_pos + 1 :]
+
+                inv_t = 1.0 / float(max(1e-4, temperature))
+                if top_k_kl is not None and 0 < int(top_k_kl) < s_sl.shape[-1]:
+                    k_top = int(top_k_kl)
+                    t_top_v, t_top_i = torch.topk(t_sl * inv_t, k=k_top, dim=-1)
+                    s_top_v = torch.gather(s_sl * inv_t, dim=-1, index=t_top_i)
+                    kl_loss = F.kl_div(
+                        F.log_softmax(s_top_v, dim=-1).reshape(-1, k_top),
+                        F.softmax(t_top_v, dim=-1).reshape(-1, k_top),
+                        reduction="batchmean",
+                    ) * (float(temperature) ** 2)
+                else:
+                    kl_loss = F.kl_div(
+                        F.log_softmax(s_sl * inv_t, dim=-1).reshape(-1, s_sl.shape[-1]),
+                        F.softmax(t_sl * inv_t, dim=-1).reshape(-1, t_sl.shape[-1]),
+                        reduction="batchmean",
+                    ) * (float(temperature) ** 2)
+
+                ce_loss = F.cross_entropy(s_sl.reshape(-1, s_sl.shape[-1]), y_sl.reshape(-1))
+                loss = float(kl_weight) * kl_loss + float(ce_weight) * ce_loss
+
+                kl_val = float(kl_loss.item())
+                ce_val = float(ce_loss.item())
+                if step == start_step:
+                    initial_kl = kl_val
+                final_kl = kl_val
+                final_ce = ce_val
+                tokens_seen += int(batch.numel())
+
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(self.adapters.parameters(), max_norm=1.0)
+                optimizer.step()
+
+                # Update EMA weights
+                with torch.no_grad():
+                    for k, v in self.adapters.state_dict().items():
+                        if v.is_floating_point():
+                            ema_state[k].mul_(ema_decay).add_(v.detach(), alpha=1.0 - ema_decay)
+                        else:
+                            ema_state[k].copy_(v.detach())
+
+                rolling_kl = kl_val if rolling_kl is None else (0.85 * rolling_kl + 0.15 * kl_val)
+                if rolling_kl < best_rolling_kl - float(plateau_min_delta):
+                    best_rolling_kl = rolling_kl
+                    stall_steps = 0
+                else:
+                    stall_steps += 1
+
+                if kl_val < best_ema_kl:
+                    best_ema_kl = kl_val
+                    best_state = {k: v.detach().clone() for k, v in ema_state.items()}
+
+                # Trigger early WSD cooldown if plateau detected during stable phase
+                warmup_end = max(1, int(round(cfg.total_steps * cfg.warmup_fraction)))
+                if (
+                    plateau_patience > 0
+                    and early_cooldown_step is None
+                    and step >= warmup_end
+                    and stall_steps >= int(plateau_patience)
+                    and (step + cooldown_steps) < eff_total_steps
+                ):
+                    early_cooldown_step = step + 1
+                    eff_total_steps = early_cooldown_step + cooldown_steps
+
+                step += 1
+                if checkpoint_dir is not None and save_every > 0 and (step % save_every == 0):
+                    cdir = Path(checkpoint_dir)
+                    cdir.mkdir(parents=True, exist_ok=True)
+                    ck_p = cdir / f"stage2_step_{step:05d}.pt"
+                    torch.save(
+                        {
+                            "step": step,
+                            "tokens_seen": tokens_seen,
+                            "adapters": self.adapters.state_dict(),
+                            "ema": ema_state,
+                            "optimizer": optimizer.state_dict(),
+                        },
+                        str(ck_p),
+                    )
+                    saved_ckpts.append(str(ck_p))
+
+            # Load best EMA weights and run Live ExStrata ε_A Parity Gate on batch 0
+            if best_state is not None:
+                self.adapters.load_state_dict(best_state)
+            with torch.no_grad():
+                for lid in self.profile.kv_source_layers:
+                    ad = self.adapters.get_layer(lid)
+                    ad.delta_tier_123.copy_(-F.softplus(ad.delta_tier_123))
+                    ad.constrain_non_positive_tier_bias = False
+
+                b0 = calibration_batches[0]
+                eval_cache = TorchRaggedKVCache(self.profile, self.adapters, retrofit_config=rcfg)
+                handle.bind_cache(eval_cache)
+                handle.reset_loop_cursors()
+                ev_logits2, ev_split = _forward_two_chunk_compressed(b0)
+                t0 = teacher_logits_cpu[0][:, ev_split:, :].to(device=train_device, dtype=torch.float32)
+                gate = evaluate_exstrata_gate(t0, ev_logits2.to(dtype=torch.float32))
+        finally:
+            handle.bind_cache(None)
+            detach_photon_r(handle)
+
+        saved_str: str | None = None
+        if save_path is not None:
+            saved_str = str(self.adapters.save_safetensors(save_path))
+
+        return Stage2DistillReport(
+            steps_run=step - start_step,
+            tokens_seen=tokens_seen,
+            initial_kl=initial_kl,
+            final_kl=final_kl,
+            best_ema_kl=best_ema_kl,
+            final_ce=final_ce,
+            early_cooldown_step=early_cooldown_step,
+            checkpoint_paths=tuple(saved_ckpts),
+            exstrata_gate=gate,
             saved_path=saved_str,
         )

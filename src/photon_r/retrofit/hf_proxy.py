@@ -179,6 +179,14 @@ class PhotonAttentionProxy(nn.Module):
             and hasattr(self.orig_attn.q_proj, "linear")
         )
 
+    def _is_deepseek_mla_attention(self) -> bool:
+        """Detect DeepSeek-V2 / V3 / V4.1 Multi-Head Latent Attention (MLA) modules."""
+        return (
+            hasattr(self.orig_attn, "kv_a_proj_with_mqa")
+            and hasattr(self.orig_attn, "kv_b_proj")
+            and hasattr(self.orig_attn, "o_proj")
+        )
+
     def _resolve_active_layer_id(self, kwargs: dict[str, Any], *, advance: bool = True) -> int:
         """Resolve active logical layer ID for looped models (or scalar layer_id for standard models)."""
         if len(self.logical_layer_ids) == 1:
@@ -203,7 +211,7 @@ class PhotonAttentionProxy(nn.Module):
         return self.logical_layer_ids[idx]
 
     def _has_qkv_projections(self) -> bool:
-        if self._is_inkling_attention():
+        if self._is_inkling_attention() or self._is_deepseek_mla_attention():
             return True
         has_o = hasattr(self.orig_attn, "o_proj") or hasattr(self.orig_attn, "out_proj")
         if not has_o:
@@ -292,11 +300,63 @@ class PhotonAttentionProxy(nn.Module):
         cur_len = int(hs.shape[1]) if hs is not None and hasattr(hs, "shape") and len(hs.shape) >= 2 else 0
         return past_len + cur_len
 
+    def _extract_deepseek_mla_qkv(
+        self,
+        hidden_states: torch.Tensor,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor | None]:
+        """Run frozen DeepSeek-V2 / V3 / V4.1 MLA projections with exact Partial-RoPE layout `[pe, nope]`.
+
+        Returns `(q_pre, k_pre, v_pad, gate=None)` where:
+          - `q_pre = cat([q_pe, q_nope], dim=-1)` of shape `(B, H_q, T, d_rope + d_nope)`
+          - `k_pre = cat([k_pe_expanded, k_nope], dim=-1)` of shape `(B, H_q, T, d_rope + d_nope)`
+          - `v_pad` has `v_states` in `[..., :v_head_dim]` zero-padded to `head_dim` so
+            `ragged_attention_forward` runs bit-identically and slices `[..., :v_head_dim]` before `o_proj`.
+        """
+        bsz, seq_len, _ = hidden_states.shape
+        attn = self.orig_attn
+        h_q = self.profile.num_attention_heads
+        d_rope = int(getattr(attn, "qk_rope_head_dim", self.profile.rotary_dim))
+        d_nope = int(getattr(attn, "qk_nope_head_dim", self.profile.head_dim - d_rope))
+        d_v = int(getattr(attn, "v_head_dim", d_nope))
+        kv_rank = int(getattr(attn, "kv_lora_rank", attn.kv_a_proj_with_mqa.out_features - d_rope))
+
+        # Query projection (low-rank q_a/q_b OR direct q_proj)
+        if hasattr(attn, "q_a_proj") and attn.q_a_proj is not None:
+            q_lat = attn.q_a_proj(hidden_states)
+            if hasattr(attn, "q_a_layernorm") and attn.q_a_layernorm is not None:
+                q_lat = attn.q_a_layernorm(q_lat)
+            q_raw = attn.q_b_proj(q_lat)
+        else:
+            q_raw = attn.q_proj(hidden_states)
+        q_raw = q_raw.view(bsz, seq_len, h_q, d_nope + d_rope).transpose(1, 2)
+        q_nope, q_pe = torch.split(q_raw, [d_nope, d_rope], dim=-1)
+
+        # Compressed KV + decoupled RoPE key
+        comp_kv = attn.kv_a_proj_with_mqa(hidden_states)
+        c_kv, k_pe = torch.split(comp_kv, [kv_rank, d_rope], dim=-1)
+        if hasattr(attn, "kv_a_layernorm") and attn.kv_a_layernorm is not None:
+            c_kv = attn.kv_a_layernorm(c_kv)
+        kv_full = attn.kv_b_proj(c_kv).view(bsz, seq_len, h_q, d_nope + d_v).transpose(1, 2)
+        k_nope, v_states = torch.split(kv_full, [d_nope, d_v], dim=-1)
+        k_pe_exp = k_pe.view(bsz, 1, seq_len, d_rope).expand(-1, h_q, -1, -1)
+
+        # Reorder to [pe, nope] matching Lux `apply_rope_partial_torch` (rotates first `rotary_dim` dims!)
+        q_pre = torch.cat([q_pe, q_nope], dim=-1)
+        k_pre = torch.cat([k_pe_exp, k_nope], dim=-1)
+        head_dim = d_rope + d_nope
+        if d_v < head_dim:
+            v_pad = torch.nn.functional.pad(v_states, (0, head_dim - d_v))
+        else:
+            v_pad = v_states[..., :head_dim]
+        return q_pre, k_pre, v_pad, None
+
     def _extract_pre_rope_qkv(
         self,
         hidden_states: torch.Tensor,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor | None]:
-        """Run frozen base Q/K/V projections (separated OR fused qkv_proj) + QK/V-Norm + optional gate/clip."""
+        """Run frozen base Q/K/V projections (separated, fused qkv_proj, OR DeepSeek MLA) + QK/V-Norm."""
+        if self._is_deepseek_mla_attention():
+            return self._extract_deepseek_mla_qkv(hidden_states)
         bsz, seq_len, _ = hidden_states.shape
         h_q = self.profile.num_attention_heads
         h_kv = self.profile.num_key_value_heads
@@ -483,6 +543,9 @@ class PhotonAttentionProxy(nn.Module):
             qp_pair = (q_pre[:, :, -q_win:, :].detach(), q_positions[-q_win:].detach())
             self.last_query_pair = qp_pair
             self.last_query_pairs_by_layer[active_lid] = qp_pair
+            if self._is_deepseek_mla_attention():
+                d_v = int(getattr(self.orig_attn, "v_head_dim", self.profile.head_dim - self.profile.rotary_dim))
+                attn_out = attn_out[..., :d_v]
             merged = attn_out.transpose(1, 2).contiguous().reshape(bsz, seq_len, -1)
             if gate is not None:
                 merged = merged * torch.sigmoid(gate)
@@ -519,6 +582,9 @@ class PhotonAttentionProxy(nn.Module):
         if seq_len == 1 and diag.compressed_block_max_attn:
             layer_state.step_circuit_breaker(diag.compressed_block_max_attn, device=hs.device)
 
+        if self._is_deepseek_mla_attention():
+            d_v = int(getattr(self.orig_attn, "v_head_dim", self.profile.head_dim - self.profile.rotary_dim))
+            attn_out = attn_out[..., :d_v]
         merged = attn_out.transpose(1, 2).contiguous().reshape(bsz, seq_len, -1)
         if gate is not None:
             merged = merged * torch.sigmoid(gate)

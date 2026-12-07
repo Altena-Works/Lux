@@ -1,0 +1,318 @@
+{
+  "meta": {
+    "model_id": "Qwen/Qwen3.5-4B",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "version": "v0.7.0",
+    "total_elapsed_s": 701.2
+  },
+  "exp1_pr12_prefill": [
+    {
+      "seq_len": 4096,
+      "chunk_size": 2048,
+      "full_vram_gb": 10.661,
+      "compact_vram_gb": 10.595,
+      "vram_saved_mb": 68.0,
+      "full_prefill_s": 0.941,
+      "compact_prefill_s": 0.875,
+      "speedup_pct": 7.6,
+      "lm_head_calls": 1,
+      "lm_head_rows_per_call": [
+        1
+      ],
+      "max_abs_logit_err": 0.03125,
+      "top1_match": true
+    },
+    {
+      "seq_len": 16384,
+      "chunk_size": 2048,
+      "full_vram_gb": 11.037,
+      "compact_vram_gb": 10.97,
+      "vram_saved_mb": 68.9,
+      "full_prefill_s": 4.015,
+      "compact_prefill_s": 3.817,
+      "speedup_pct": 5.2,
+      "lm_head_calls": 1,
+      "lm_head_rows_per_call": [
+        1
+      ],
+      "max_abs_logit_err": 0.0625,
+      "top1_match": true
+    }
+  ],
+  "exp2_live_k8v4": {
+    "scaling": [
+      {
+        "target_tokens": 32768,
+        "actual_tokens": 32835,
+        "bf16_cpu_mb": 1024.0,
+        "k8v4_cpu_mb": 417.2,
+        "cpu_ram_ratio": 2.46,
+        "k8v4_peak_vram_gb": 9.58,
+        "k8v4_ttft_s": 9.87,
+        "k8v4_recall_pct": 100.0,
+        "k8v4_slots": 900.0,
+        "bf16_ttft_s": 10.16,
+        "bf16_recall_pct": 100.0,
+        "kl_vs_bf16": 0.06514,
+        "top1_vs_bf16": true,
+        "answer_snippet": "Primary vault authorization code: LUX-V07-32K-8841.\nSecond authentication token: 光速鍵-32K-7729."
+      },
+      {
+        "target_tokens": 131072,
+        "actual_tokens": 131228,
+        "bf16_cpu_mb": 4105.0,
+        "k8v4_cpu_mb": 1672.4,
+        "cpu_ram_ratio": 2.46,
+        "k8v4_peak_vram_gb": 9.48,
+        "k8v4_ttft_s": 38.79,
+        "k8v4_recall_pct": 100.0,
+        "k8v4_slots": 1140.0,
+        "bf16_ttft_s": null,
+        "bf16_recall_pct": null,
+        "kl_vs_bf16": null,
+        "top1_vs_bf16": null,
+        "answer_snippet": "Primary vault authorization code: LUX-V07-128K-8841.\nSecond authentication token: 光速鍵-128K-7729."
+      },
+      {
+        "target_tokens": 262144,
+        "actual_tokens": 259678,
+        "bf16_cpu_mb": 8126.8,
+        "k8v4_cpu_mb": 3310.9,
+        "cpu_ram_ratio": 2.46,
+        "k8v4_peak_vram_gb": 9.5,
+        "k8v4_ttft_s": 75.07,
+        "k8v4_recall_pct": 100.0,
+        "k8v4_slots": 1487.8,
+        "bf16_ttft_s": null,
+        "bf16_recall_pct": null,
+        "kl_vs_bf16": null,
+        "top1_vs_bf16": null,
+        "answer_snippet": "Primary vault authorization code: LUX-V07-256K-8841.\nSecond authentication token: 光速鍵-256K-7729."
+      }
+    ],
+    "longbench_v1_k8v4": {
+      "LBv1_HotpotQA_k8v4_f1": 83.33,
+      "LBv1_MultiFieldQA_k8v4_f1": 52.85,
+      "mean_k8v4_ratio": 2.45
+    }
+  },
+  "exp3_stage2_distill": {
+    "v04_compat_loaded": true,
+    "steps_run": 30,
+    "tokens_seen": 11520,
+    "elapsed_s": 15.1,
+    "initial_kl": 0.76968,
+    "final_kl": 0.07283,
+    "best_ema_kl": 0.07283,
+    "final_ce": 3.2509,
+    "early_cooldown_step": null,
+    "exstrata_mean_kl": 0.85474,
+    "exstrata_top1": 0.776,
+    "exstrata_passed": false,
+    "val_res_weight_mean_abs": 0.00126,
+    "key_contrast_weight_mean_abs": 0.0014,
+    "max_delta_tier": -0.0177,
+    "zero_breaker_checks": 5632,
+    "zero_breaker_violations": 0,
+    "zero_breaker_max_excess": -0.0185,
+    "zero_breaker_max_mass_err": 3.814697265625e-06,
+    "saved_path": "D:\\works\\photon-r\\artifacts\\photon_r_qwen35_4b_v07.safetensors"
+  },
+  "exp4_phase_g_mcq": {
+    "LBv2_Std_v05_baseline_acc": 25.0,
+    "LBv2_Std_fullkv_acc": 33.3,
+    "LBv2_Std_v04_phaseG_acc": 25.0,
+    "LBv2_Std_v07_phaseG_acc": 25.0,
+    "LBv2_Std_v07_mean_slots": 1337.1,
+    "LBv2_Std_v07_k8v4_ratio": 2.45,
+    "LBv2_Ultra_v05_baseline_acc": 83.3,
+    "LBv2_Ultra_v07_phaseG_acc": 83.33,
+    "LBv2_Ultra_v07_mean_vram_gb": 9.49,
+    "LBv2_Ultra_v07_mean_slots": 1080.3,
+    "LBv2_Ultra_v07_k8v4_ratio": 2.46,
+    "std_details": [
+      {
+        "id": "lbv2_66ebca1e5a",
+        "domain": "Single-Document QA",
+        "tokens": 18057,
+        "gt": "A",
+        "pred_v04_phaseG": "D",
+        "pred_v07_phaseG": "D",
+        "score_v04_phaseG": 0.0,
+        "score_v07_phaseG": 0.0
+      },
+      {
+        "id": "lbv2_66eefa2f82",
+        "domain": "Single-Document QA",
+        "tokens": 27107,
+        "gt": "A",
+        "pred_v04_phaseG": "A",
+        "pred_v07_phaseG": "A",
+        "score_v04_phaseG": 100.0,
+        "score_v07_phaseG": 100.0
+      },
+      {
+        "id": "lbv2_66f96115bb",
+        "domain": "Multi-Document QA",
+        "tokens": 22816,
+        "gt": "D",
+        "pred_v04_phaseG": "B",
+        "pred_v07_phaseG": "B",
+        "score_v04_phaseG": 0.0,
+        "score_v07_phaseG": 0.0
+      },
+      {
+        "id": "lbv2_66f95126bb",
+        "domain": "Multi-Document QA",
+        "tokens": 29274,
+        "gt": "C",
+        "pred_v04_phaseG": "A",
+        "pred_v07_phaseG": "A",
+        "score_v04_phaseG": 0.0,
+        "score_v07_phaseG": 0.0
+      },
+      {
+        "id": "lbv2_66ec3a4682",
+        "domain": "Long In-context Learning",
+        "tokens": 26275,
+        "gt": "A",
+        "pred_v04_phaseG": "A",
+        "pred_v07_phaseG": "A",
+        "score_v04_phaseG": 100.0,
+        "score_v07_phaseG": 100.0
+      },
+      {
+        "id": "lbv2_66ece35882",
+        "domain": "Long In-context Learning",
+        "tokens": 30245,
+        "gt": "C",
+        "pred_v04_phaseG": "A",
+        "pred_v07_phaseG": "A",
+        "score_v04_phaseG": 0.0,
+        "score_v07_phaseG": 0.0
+      },
+      {
+        "id": "lbv2_671b1480bb",
+        "domain": "Long-dialogue History Understanding",
+        "tokens": 29672,
+        "gt": "A",
+        "pred_v04_phaseG": "A",
+        "pred_v07_phaseG": "A",
+        "score_v04_phaseG": 100.0,
+        "score_v07_phaseG": 100.0
+      },
+      {
+        "id": "lbv2_671b1335bb",
+        "domain": "Long-dialogue History Understanding",
+        "tokens": 29091,
+        "gt": "C",
+        "pred_v04_phaseG": "A",
+        "pred_v07_phaseG": "A",
+        "score_v04_phaseG": 0.0,
+        "score_v07_phaseG": 0.0
+      },
+      {
+        "id": "lbv2_66f3ad9382",
+        "domain": "Code Repository Understanding",
+        "tokens": 33627,
+        "gt": "C",
+        "pred_v04_phaseG": "A",
+        "pred_v07_phaseG": "A",
+        "score_v04_phaseG": 0.0,
+        "score_v07_phaseG": 0.0
+      },
+      {
+        "id": "lbv2_6708a096bb",
+        "domain": "Code Repository Understanding",
+        "tokens": 26835,
+        "gt": "D",
+        "pred_v04_phaseG": "A",
+        "pred_v07_phaseG": "A",
+        "score_v04_phaseG": 0.0,
+        "score_v07_phaseG": 0.0
+      },
+      {
+        "id": "lbv2_66ed2c8782",
+        "domain": "Long Structured Data Understanding",
+        "tokens": 19502,
+        "gt": "A",
+        "pred_v04_phaseG": "D",
+        "pred_v07_phaseG": "D",
+        "score_v04_phaseG": 0.0,
+        "score_v07_phaseG": 0.0
+      },
+      {
+        "id": "lbv2_67062a63bb",
+        "domain": "Long Structured Data Understanding",
+        "tokens": 58391,
+        "gt": "C",
+        "pred_v04_phaseG": "A",
+        "pred_v07_phaseG": "A",
+        "score_v04_phaseG": 0.0,
+        "score_v07_phaseG": 0.0
+      }
+    ],
+    "ultra_details": [
+      {
+        "id": "lbv2_66ec31eb82",
+        "domain": "Single-Document QA",
+        "tokens": 101544,
+        "gt": "B",
+        "pred_v07_phaseG": "B",
+        "score_v07_phaseG": 100.0,
+        "peak_vram_gb": 9.49,
+        "k8v4_cpu_mb": 1292.8
+      },
+      {
+        "id": "lbv2_670646aebb",
+        "domain": "Multi-Document QA",
+        "tokens": 118193,
+        "gt": "B",
+        "pred_v07_phaseG": "B",
+        "score_v07_phaseG": 100.0,
+        "peak_vram_gb": 9.49,
+        "k8v4_cpu_mb": 1503.8
+      },
+      {
+        "id": "lbv2_66ed173482",
+        "domain": "Long In-context Learning",
+        "tokens": 107779,
+        "gt": "A",
+        "pred_v07_phaseG": "A",
+        "score_v07_phaseG": 100.0,
+        "peak_vram_gb": 9.49,
+        "k8v4_cpu_mb": 1371.6
+      },
+      {
+        "id": "lbv2_6719dc46bb",
+        "domain": "Long-dialogue History Understanding",
+        "tokens": 127565,
+        "gt": "B",
+        "pred_v07_phaseG": "B",
+        "score_v07_phaseG": 100.0,
+        "peak_vram_gb": 9.49,
+        "k8v4_cpu_mb": 1624.6
+      },
+      {
+        "id": "lbv2_66ec364482",
+        "domain": "Code Repository Understanding",
+        "tokens": 99916,
+        "gt": "D",
+        "pred_v07_phaseG": "A",
+        "score_v07_phaseG": 0.0,
+        "peak_vram_gb": 9.49,
+        "k8v4_cpu_mb": 1267.9
+      },
+      {
+        "id": "lbv2_6724c4aabb",
+        "domain": "Long Structured Data Understanding",
+        "tokens": 143922,
+        "gt": "B",
+        "pred_v07_phaseG": "B",
+        "score_v07_phaseG": 100.0,
+        "peak_vram_gb": 9.49,
+        "k8v4_cpu_mb": 1833.6
+      }
+    ]
+  }
+}

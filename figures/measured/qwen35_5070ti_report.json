@@ -1,0 +1,137 @@
+{
+  "title": "Qwen3.5-4B Long-Context (16K, RTX 5070 Ti): PHOTON-R vs. Original Full-KV",
+  "subtitle": "Real BF16 measurement on RTX 5070 Ti (16 GB), 100% frozen base weights, 8 full_attention layers retrofitted. Breaker Spike rate = 0.00%.",
+  "panel_a_title": "A. Overall Long-Context Retention Score",
+  "panel_a_xlabel": "Overall Mean Score (%)",
+  "panel_b_title": "B. Metric Breakdown (16K Context, Deterministic Greedy)",
+  "panel_b_ylabel": "Accuracy / Coverage (%)",
+  "metric_order": [
+    "single_needle",
+    "multi_needle",
+    "multi_hop",
+    "global_summary"
+  ],
+  "metric_display_names": {
+    "single_needle": "Single\nNeedle",
+    "multi_needle": "Multi-\nNeedle",
+    "multi_hop": "Multi-Hop\nState",
+    "global_summary": "Global\nSummary"
+  },
+  "quality_rows": [
+    {
+      "name": "PHOTON-R + Qwen3.5-4B",
+      "subtitle": "(2,465 KV slots, 10.97 GB peak)",
+      "short_label": "PHOTON-R (Full)",
+      "metrics": {
+        "single_needle": 100.0,
+        "multi_needle": 75.0,
+        "multi_hop": 100.0,
+        "global_summary": 80.0
+      },
+      "color": "#2563eb",
+      "is_oom": false
+    },
+    {
+      "name": "PHOTON-R (Compressed-Only)",
+      "subtitle": "(2,200 KV slots, 10.97 GB peak)",
+      "short_label": "PHOTON-R (0-Restore)",
+      "metrics": {
+        "single_needle": 0.0,
+        "multi_needle": 0.0,
+        "multi_hop": 0.0,
+        "global_summary": 0.0
+      },
+      "color": "#0ea5e9",
+      "is_oom": false
+    },
+    {
+      "name": "Naive 1/16 KV Compression",
+      "subtitle": "(1,171 KV slots, 10.83 GB peak)",
+      "short_label": "Naive 1/16 KV",
+      "metrics": {
+        "single_needle": 0.0,
+        "multi_needle": 0.0,
+        "multi_hop": 0.0,
+        "global_summary": 0.0
+      },
+      "color": "#d9b25f",
+      "is_oom": false
+    },
+    {
+      "name": "Original Qwen3.5-4B (Full-KV)",
+      "subtitle": "(16,621 KV slots, 10.92 GB peak)",
+      "short_label": "Original Qwen3.5-4B",
+      "metrics": {
+        "single_needle": 100.0,
+        "multi_needle": 75.0,
+        "multi_hop": 100.0,
+        "global_summary": 100.0
+      },
+      "color": "#94a3b8",
+      "is_oom": false
+    }
+  ],
+  "efficiency_title": "Qwen3.5-4B (16K-64K): Resident GPU KV Slots Across Memory Regimes",
+  "efficiency_subtitle": "Measured on NVIDIA GeForce RTX 5070 Ti (16 GB, BF16): PHOTON-R reduces resident KV slots by ~7x-10x while maintaining near-Full-KV retention and 0.0% Breaker Spikes.",
+  "efficiency_xlabel": "Mean Resident KV Slots per Full-Attention Layer (log scale)",
+  "efficiency_log_scale": true,
+  "efficiency_rows": [
+    {
+      "name": "PHOTON-R (16K, Compressed-Only)",
+      "detail": "[Mean 0.0% | 0.0% Breaker | 10.97 GB]",
+      "value": 2199.7,
+      "value_label": "2,200 slots",
+      "color": "#0ea5e9"
+    },
+    {
+      "name": "PHOTON-R (16K, Dual-Path + Restore)",
+      "detail": "[Mean 88.8% | 0.0% Breaker | 10.97 GB]",
+      "value": 2464.7,
+      "value_label": "2,465 slots",
+      "color": "#2563eb"
+    },
+    {
+      "name": "Naive 1/16 KV Compression (16K)",
+      "detail": "[Mean 0.0% | No DC-Strip / No Engram]",
+      "value": 1170.9,
+      "value_label": "1,171 slots",
+      "color": "#d9b25f"
+    },
+    {
+      "name": "Original Qwen3.5-4B (Full-KV 16K)",
+      "detail": "[Mean 93.8% | 10.92 GB peak]",
+      "value": 16620.6,
+      "value_label": "16,621 slots",
+      "color": "#94a3b8"
+    },
+    {
+      "name": "Original Qwen3.5-4B (Full-KV) (32K)",
+      "detail": "[Measured on RTX 5070 Ti 16 GB | 11.42 GB peak]",
+      "value": 32847.0,
+      "value_label": "32,847 slots",
+      "color": "#cbd5e1"
+    },
+    {
+      "name": "PHOTON-R + Qwen3.5-4B (32K)",
+      "detail": "[Measured on RTX 5070 Ti 16 GB | 10.18 GB peak]",
+      "value": 4301.0,
+      "value_label": "4,301 slots",
+      "color": "#1d4ed8"
+    },
+    {
+      "name": "Original Qwen3.5-4B (Full-KV) (64K)",
+      "detail": "[Measured on RTX 5070 Ti 16 GB | 14.87 GB peak]",
+      "value": 65365.0,
+      "value_label": "65,365 slots",
+      "color": "#cbd5e1"
+    },
+    {
+      "name": "PHOTON-R + Qwen3.5-4B (64K)",
+      "detail": "[Measured on RTX 5070 Ti 16 GB | 11.01 GB peak]",
+      "value": 8371.0,
+      "value_label": "8,371 slots",
+      "color": "#1d4ed8"
+    }
+  ],
+  "is_template_preview": false
+}

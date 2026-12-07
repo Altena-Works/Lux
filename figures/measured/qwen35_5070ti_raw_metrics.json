@@ -1,0 +1,119 @@
+{
+  "model_id": "Qwen/Qwen3.5-4B",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "breaker_rate_pct": 0.0,
+  "arm_metrics": {
+    "photon_full": {
+      "single_needle": 100.0,
+      "multi_needle": 75.0,
+      "multi_hop": 100.0,
+      "global_summary": 80.0
+    },
+    "photon_comp": {
+      "single_needle": 0.0,
+      "multi_needle": 0.0,
+      "multi_hop": 0.0,
+      "global_summary": 0.0
+    },
+    "naive_16": {
+      "single_needle": 0.0,
+      "multi_needle": 0.0,
+      "multi_hop": 0.0,
+      "global_summary": 0.0
+    },
+    "orig_full": {
+      "single_needle": 100.0,
+      "multi_needle": 75.0,
+      "multi_hop": 100.0,
+      "global_summary": 100.0
+    }
+  },
+  "arm_perf": {
+    "photon_full": {
+      "peak_vram_gb": 10.965635776519775,
+      "mean_slots": 2464.7,
+      "decode_tok_s": 7.140369927404498,
+      "ttft_s": 5.03053355999873
+    },
+    "photon_comp": {
+      "peak_vram_gb": 10.965635776519775,
+      "mean_slots": 2199.7,
+      "decode_tok_s": 7.087818757524737,
+      "ttft_s": 5.006576239998685
+    },
+    "naive_16": {
+      "peak_vram_gb": 10.826305866241455,
+      "mean_slots": 1170.9,
+      "decode_tok_s": 9.21350407711738,
+      "ttft_s": 4.390578259996255
+    },
+    "orig_full": {
+      "peak_vram_gb": 10.918013095855713,
+      "mean_slots": 16620.6,
+      "decode_tok_s": 18.432418607146364,
+      "ttft_s": 3.9619693400047256
+    }
+  },
+  "scaling_sweep": [
+    {
+      "ctx_target": 16384,
+      "arm": "Original Qwen3.5-4B (Full-KV)",
+      "oom": false,
+      "prompt_tokens": 16463.0,
+      "ttft_s": 3.917819399997825,
+      "decode_tok_s": 20.246946949654344,
+      "peak_vram_gb": 10.918011665344238,
+      "resident_kv_slots": 16471.0
+    },
+    {
+      "ctx_target": 16384,
+      "arm": "PHOTON-R + Qwen3.5-4B",
+      "oom": false,
+      "prompt_tokens": 16463.0,
+      "ttft_s": 5.927475599979516,
+      "decode_tok_s": 6.777604760518685,
+      "peak_vram_gb": 9.902981758117676,
+      "resident_kv_slots": 2261.0
+    },
+    {
+      "ctx_target": 32768,
+      "arm": "Original Qwen3.5-4B (Full-KV)",
+      "oom": false,
+      "prompt_tokens": 32839.0,
+      "ttft_s": 9.051083800004562,
+      "decode_tok_s": 12.670090019629884,
+      "peak_vram_gb": 11.418133735656738,
+      "resident_kv_slots": 32847.0
+    },
+    {
+      "ctx_target": 32768,
+      "arm": "PHOTON-R + Qwen3.5-4B",
+      "oom": false,
+      "prompt_tokens": 32839.0,
+      "ttft_s": 13.087521499983268,
+      "decode_tok_s": 4.032836768437936,
+      "peak_vram_gb": 10.180333137512207,
+      "resident_kv_slots": 4301.0
+    },
+    {
+      "ctx_target": 65536,
+      "arm": "Original Qwen3.5-4B (Full-KV)",
+      "oom": false,
+      "prompt_tokens": 65357.0,
+      "ttft_s": 22.993687800015323,
+      "decode_tok_s": 0.5658104575285992,
+      "peak_vram_gb": 14.871903419494629,
+      "resident_kv_slots": 65365.0
+    },
+    {
+      "ctx_target": 65536,
+      "arm": "PHOTON-R + Qwen3.5-4B",
+      "oom": false,
+      "prompt_tokens": 65357.0,
+      "ttft_s": 40.074864700000035,
+      "decode_tok_s": 2.3026088558473496,
+      "peak_vram_gb": 11.010681629180908,
+      "resident_kv_slots": 8371.0
+    }
+  ]
+}

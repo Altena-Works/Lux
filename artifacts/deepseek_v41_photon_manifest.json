@@ -1,0 +1,66 @@
+{
+  "schema": "photon_r.gguf_runtime_manifest.v1",
+  "mode": "realtime_view",
+  "gguf_path": "D:\\models\\DeepSeek-V4.1-Flash-1017-abliterated-GGUF\\Mix-256G\\DeepSeek-V4.1-Flash-1017-abliterated-Mix-256G-00001-of-00007.gguf",
+  "sidecar_path": null,
+  "architecture": "deepseek41",
+  "model_name": "DeepSeek V4.1 Flash 1017 Abliterated",
+  "split_count": 7,
+  "layers": 40,
+  "kv_source_layers": [
+    2,
+    8,
+    14,
+    20
+  ],
+  "num_attention_heads": 64,
+  "num_key_value_heads": 1,
+  "head_dim": 576,
+  "rotary_dim": 64,
+  "nope_dim": 512,
+  "rope_theta": 10000.0,
+  "compress_rope_freq_base": 160000.0,
+  "yarn": {
+    "factor": 16.0,
+    "original_max_pos": 65536,
+    "beta_fast": 32.0,
+    "beta_slow": 1.0
+  },
+  "sparse_indexer": {
+    "top_k": 512,
+    "candidate_block_size": 8,
+    "inclusion_exclusion_enabled": true
+  },
+  "photon_r_defaults": {
+    "block_size": 32,
+    "dual_slot": true,
+    "sink_tokens": 4,
+    "recent_window_tokens": 128,
+    "aliasing_pairs_c16": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "aliasing_pairs_c64": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "online_dc_tracking": true,
+    "adapter_params": 173772
+  },
+  "kv_memory_128k_bf16": {
+    "full_bytes": 603979776,
+    "photon_bytes": 40108032,
+    "reduction_x": 15.06
+  }
+}

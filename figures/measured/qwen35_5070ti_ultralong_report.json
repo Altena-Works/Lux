@@ -1,0 +1,93 @@
+{
+  "title": "Qwen3.5-4B Ultra-Long Context (128K-512K, RTX 5070 Ti): PHOTON-R vs. Original Full-KV",
+  "subtitle": "Real BF16 measurement on RTX 5070 Ti (16 GB), 100% frozen Qwen3.5-4B. Bilingual EN+JP dual-needle recall across 128K, 256K, and 512K tokens (OOM scored as 0%).",
+  "panel_a_title": "A. Mean Ultra-Long Recall (128K-512K)",
+  "panel_a_xlabel": "Mean Bilingual Needle Recall (%)",
+  "panel_b_title": "B. Recall by Context Length (RTX 5070 Ti 16 GB)",
+  "panel_b_ylabel": "Needle Recall (%)",
+  "metric_order": [
+    "128K",
+    "256K",
+    "512K"
+  ],
+  "metric_display_names": {
+    "128K": "128K\nTokens",
+    "256K": "256K\nTokens",
+    "512K": "512K\nTokens"
+  },
+  "quality_rows": [
+    {
+      "name": "PHOTON-R + Qwen3.5-4B",
+      "subtitle": "(True 1/16 Dual-Slot, 12.83 GB @ 512K)",
+      "short_label": "PHOTON-R + Qwen3.5-4B",
+      "metrics": {
+        "128K": 100.0,
+        "256K": 100.0,
+        "512K": 100.0
+      },
+      "color": "#2563eb",
+      "is_oom": false
+    },
+    {
+      "name": "Original Qwen3.5-4B (Full-KV)",
+      "subtitle": "(Hits OOM on 16 GB GPU)",
+      "short_label": "Original Qwen3.5-4B (Full-KV)",
+      "metrics": {
+        "128K": 0.0,
+        "256K": 0.0,
+        "512K": 0.0
+      },
+      "color": "#94a3b8",
+      "is_oom": true
+    }
+  ],
+  "efficiency_title": "Qwen3.5-4B (128K-512K): Resident GPU KV Slots Across Ultra-Long Regimes",
+  "efficiency_subtitle": "Measured on NVIDIA GeForce RTX 5070 Ti (16 GB, BF16): PHOTON-R compresses 512K context into ~1/16 resident GPU slots without OOM.",
+  "efficiency_xlabel": "Mean Resident KV Slots per Full-Attention Layer (log scale)",
+  "efficiency_log_scale": true,
+  "efficiency_rows": [
+    {
+      "name": "PHOTON-R + Qwen3.5-4B (128K)",
+      "detail": "[Recall 100% | 9.91 GB peak | 1/16 Dual-Slot]",
+      "value": 8620.0,
+      "value_label": "8,620 slots",
+      "color": "#2563eb"
+    },
+    {
+      "name": "Original Qwen3.5-4B Full-KV (128K)",
+      "detail": "[OOM on RTX 5070 Ti 16 GB]",
+      "value": 130964.0,
+      "value_label": "130,964 slots (OOM)",
+      "color": "#cbd5e1"
+    },
+    {
+      "name": "PHOTON-R + Qwen3.5-4B (256K)",
+      "detail": "[Recall 100% | 10.88 GB peak | 1/16 Dual-Slot]",
+      "value": 16845.0,
+      "value_label": "16,845 slots",
+      "color": "#0ea5e9"
+    },
+    {
+      "name": "Original Qwen3.5-4B Full-KV (256K)",
+      "detail": "[OOM on RTX 5070 Ti 16 GB]",
+      "value": 262010.0,
+      "value_label": "262,010 slots (OOM)",
+      "color": "#cbd5e1"
+    },
+    {
+      "name": "PHOTON-R + Qwen3.5-4B (512K)",
+      "detail": "[Recall 100% | 12.83 GB peak | 1/16 Dual-Slot]",
+      "value": 33134.0,
+      "value_label": "33,134 slots",
+      "color": "#1d4ed8"
+    },
+    {
+      "name": "Original Qwen3.5-4B Full-KV (512K)",
+      "detail": "[OOM on RTX 5070 Ti 16 GB]",
+      "value": 523189.0,
+      "value_label": "523,189 slots (OOM)",
+      "color": "#cbd5e1"
+    }
+  ],
+  "is_template_preview": false
+}

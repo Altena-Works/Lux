@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lux (PHOTON-R) vs. Original Transformer — 系統的性能比較</title>
+<style>
+  body { margin:0; background:#f8fafc; color:#0f172a; font-family:"BIZ UDPGothic","Meiryo","Yu Gothic",sans-serif; padding:28px 20px; }
+  .container { max-width:1080px; margin:0 auto; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:26px 28px; }
+  h1 { margin:0 0 6px; font-size:21px; font-weight:700; color:#0f172a; }
+  .meta { font-size:12.5px; color:#64748b; margin-bottom:18px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:8px; border-bottom:1px solid #cbd5e1; padding-bottom:12px; margin-bottom:16px; }
+  .tab-btn { background:#ffffff; border:1px solid #cbd5e1; color:#334155; font:inherit; font-size:13px; padding:6px 14px; border-radius:6px; cursor:pointer; }
+  .tab-btn.active { background:#2563eb; border-color:#2563eb; color:#ffffff; font-weight:700; }
+  .panel { display:none; } .panel.active { display:block; }
+  .sub { margin:0 0 14px; font-size:13.5px; color:#334155; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; font-size:12px; color:#64748b; border-bottom:2px solid #cbd5e1; padding:8px 10px; }
+  td { border-bottom:1px solid #e2e8f0; padding:11px 10px; vertical-align:middle; }
+  .col-name { width:28%; font-weight:700; color:#0f172a; }
+  .col-bars { width:46%; }
+  .col-note { width:26%; color:#334155; font-size:12.5px; font-variant-numeric:tabular-nums; }
+  .bar-line { display:flex; align-items:center; gap:8px; margin:4px 0; }
+  .tag { width:58px; font-size:11.5px; font-weight:700; }
+  .tag-ph { color:#2563eb; } .tag-tf { color:#64748b; }
+  .track { flex:1; height:9px; background:#e2e8f0; border-radius:4px; overflow:hidden; }
+  .fill { height:100%; border-radius:4px; }
+  .fill-ph { background:#2563eb; } .fill-tf { background:#94a3b8; }
+  .num { min-width:145px; text-align:right; font-variant-numeric:tabular-nums; font-size:12px; color:#0f172a; }
+  .num-oom { color:#dc2626; font-weight:700; }
+  .foot { margin:14px 0 0; font-size:12px; color:#64748b; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Lux (PHOTON-R) vs. Original Transformer — 系統的性能比較</h1>
+    <div class="meta">Qwen/Qwen3.5-4B · NVIDIA GeForce RTX 5070 Ti</div>
+    <div class="tabs"><button class="tab-btn active" data-sec="kv">KVキャッシュ・Peak VRAM</button><button class="tab-btn" data-sec="decode">Decode 生成速度</button><button class="tab-btn" data-sec="ttft">最初の出力（TTFT）</button><button class="tab-btn" data-sec="prefill">Prefill 実効速度</button><button class="tab-btn" data-sec="accuracy">長文・超長文再現率</button></div>
+    
+            <section class="panel active" id="sec-kv">
+              <p class="sub">Full-Attention 1層あたり常駐 KV スロット数および Peak VRAM（小さいほど省メモリ）</p>
+              <table>
+                <thead><tr><th>条件 / 評価項目</th><th>Lux (PHOTON-R) vs. Original Transformer</th><th>比較サマリー</th></tr></thead>
+                <tbody>
+                <tr>
+                  <td class="col-name">16K（16,463 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:0.4%"></div></div>
+                      <span class="num ">2,261 slots / 9.90 GB</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:3.1%"></div></div>
+                      <span class="num ">16,471 slots / 10.92 GB</span>
+                    </div>
+                  </td>
+                  <td class="col-note">KV 削減 7.28x / VRAM -1.02 GB</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">32K（32,839 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:0.8%"></div></div>
+                      <span class="num ">4,301 slots / 10.18 GB</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:6.3%"></div></div>
+                      <span class="num ">32,847 slots / 11.42 GB</span>
+                    </div>
+                  </td>
+                  <td class="col-note">KV 削減 7.64x / VRAM -1.24 GB</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">64K（65,357 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:1.6%"></div></div>
+                      <span class="num ">8,371 slots / 11.01 GB</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:12.5%"></div></div>
+                      <span class="num ">65,365 slots / 14.87 GB</span>
+                    </div>
+                  </td>
+                  <td class="col-note">KV 削減 7.81x / VRAM -3.86 GB</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">128K（130,964 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:1.6%"></div></div>
+                      <span class="num ">8,620 slots / 9.91 GB</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">130,964 slots / OOM (&gt;16 GB)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">KV 削減 15.19x（Original は 16 GB OOM）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">256K（262,010 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:3.2%"></div></div>
+                      <span class="num ">16,845 slots / 10.88 GB</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">262,010 slots / OOM (&gt;16 GB)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">KV 削減 15.55x（Original は 16 GB OOM）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">512K（523,189 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:6.3%"></div></div>
+                      <span class="num ">33,134 slots / 12.83 GB</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">523,189 slots / OOM (&gt;16 GB)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">KV 削減 15.79x（Original は 16 GB OOM）</td>
+                </tr>
+                </tbody>
+              </table>
+              <p class="foot">測定環境: NVIDIA GeForce RTX 5070 Ti (16 GB) / Qwen/Qwen3.5-4B BF16（重み 9.08 GB 固定・100%凍結）。</p>
+            </section>
+            
+            <section class="panel" id="sec-decode">
+              <p class="sub">最初のトークン出力以降の生成スループット（tok/s・大きいほど高速）</p>
+              <table>
+                <thead><tr><th>条件 / 評価項目</th><th>Lux (PHOTON-R) vs. Original Transformer</th><th>比較サマリー</th></tr></thead>
+                <tbody>
+                <tr>
+                  <td class="col-name">16K（16,463 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:33.5%"></div></div>
+                      <span class="num ">6.78 tok/s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:100.0%"></div></div>
+                      <span class="num ">20.25 tok/s</span>
+                    </div>
+                  </td>
+                  <td class="col-note">PHOTON-R / Original: 0.33x</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">32K（32,839 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:19.9%"></div></div>
+                      <span class="num ">4.03 tok/s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:62.6%"></div></div>
+                      <span class="num ">12.67 tok/s</span>
+                    </div>
+                  </td>
+                  <td class="col-note">PHOTON-R / Original: 0.32x</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">64K（65,357 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:11.4%"></div></div>
+                      <span class="num ">2.30 tok/s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:2.8%"></div></div>
+                      <span class="num ">0.57 tok/s</span>
+                    </div>
+                  </td>
+                  <td class="col-note">PHOTON-R / Original: 4.07x</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">128K（130,964 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:45.2%"></div></div>
+                      <span class="num ">9.16 tok/s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">OOM (&gt;16 GB)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">PHOTON-R のみ完走（Original は 16 GB VRAM 超過で OOM）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">256K（262,010 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:44.6%"></div></div>
+                      <span class="num ">9.03 tok/s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">OOM (&gt;16 GB)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">PHOTON-R のみ完走（Original は 16 GB VRAM 超過で OOM）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">512K（523,189 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:28.9%"></div></div>
+                      <span class="num ">5.85 tok/s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">OOM (&gt;16 GB)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">PHOTON-R のみ完走（Original は 16 GB VRAM 超過で OOM）</td>
+                </tr>
+                </tbody>
+              </table>
+              <p class="foot">64K で Original Full-KV が VRAM 飽和（0.57 tok/s）し PHOTON-R が 4.07x 逆転。128K〜512K は PHOTON-R のみ完走。</p>
+            </section>
+            
+            <section class="panel" id="sec-ttft">
+              <p class="sub">入力完了から 1 トークン目生成までの経過時間（秒・小さいほど高速）</p>
+              <table>
+                <thead><tr><th>条件 / 評価項目</th><th>Lux (PHOTON-R) vs. Original Transformer</th><th>比較サマリー</th></tr></thead>
+                <tbody>
+                <tr>
+                  <td class="col-name">16K（16,463 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:1.5%"></div></div>
+                      <span class="num ">5.93 s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:1.0%"></div></div>
+                      <span class="num ">3.92 s</span>
+                    </div>
+                  </td>
+                  <td class="col-note">Original 比: 1.51x（+51.3%）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">32K（32,839 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:3.2%"></div></div>
+                      <span class="num ">13.09 s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:2.2%"></div></div>
+                      <span class="num ">9.05 s</span>
+                    </div>
+                  </td>
+                  <td class="col-note">Original 比: 1.45x（+44.6%）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">64K（65,357 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:9.9%"></div></div>
+                      <span class="num ">40.07 s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:5.7%"></div></div>
+                      <span class="num ">22.99 s</span>
+                    </div>
+                  </td>
+                  <td class="col-note">Original 比: 1.74x（+74.3%）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">128K（130,964 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:12.3%"></div></div>
+                      <span class="num ">49.90 s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">OOM (&gt;16 GB)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">PHOTON-R のみ完走（Original は 16 GB VRAM 超過で OOM）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">256K（262,010 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:38.8%"></div></div>
+                      <span class="num ">157.60 s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">OOM (&gt;16 GB)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">PHOTON-R のみ完走（Original は 16 GB VRAM 超過で OOM）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">512K（523,189 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:100.0%"></div></div>
+                      <span class="num ">406.24 s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">OOM (&gt;16 GB)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">PHOTON-R のみ完走（Original は 16 GB VRAM 超過で OOM）</td>
+                </tr>
+                </tbody>
+              </table>
+              <p class="foot">純 PyTorch DeltaNet フォールバックを含む実測値。128K〜512K は Original が OOM となるため PHOTON-R のみ計測可能。</p>
+            </section>
+            
+            <section class="panel" id="sec-prefill">
+              <p class="sub">圧縮前の入力トークン数 / TTFT で算出した実効処理速度（tok/s・大きいほど高速）</p>
+              <table>
+                <thead><tr><th>条件 / 評価項目</th><th>Lux (PHOTON-R) vs. Original Transformer</th><th>比較サマリー</th></tr></thead>
+                <tbody>
+                <tr>
+                  <td class="col-name">16K（16,463 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:66.1%"></div></div>
+                      <span class="num ">2,777 tok/s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:100.0%"></div></div>
+                      <span class="num ">4,202 tok/s</span>
+                    </div>
+                  </td>
+                  <td class="col-note">PHOTON-R / Original: 0.66x</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">32K（32,839 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:59.7%"></div></div>
+                      <span class="num ">2,509 tok/s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:86.3%"></div></div>
+                      <span class="num ">3,628 tok/s</span>
+                    </div>
+                  </td>
+                  <td class="col-note">PHOTON-R / Original: 0.69x</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">64K（65,357 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:38.8%"></div></div>
+                      <span class="num ">1,631 tok/s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:67.6%"></div></div>
+                      <span class="num ">2,842 tok/s</span>
+                    </div>
+                  </td>
+                  <td class="col-note">PHOTON-R / Original: 0.57x</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">128K（130,964 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:62.5%"></div></div>
+                      <span class="num ">2,625 tok/s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">OOM (&gt;16 GB)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">PHOTON-R のみ完走（Original は 16 GB VRAM 超過で OOM）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">256K（262,010 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:39.6%"></div></div>
+                      <span class="num ">1,663 tok/s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">OOM (&gt;16 GB)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">PHOTON-R のみ完走（Original は 16 GB VRAM 超過で OOM）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">512K（523,189 入力トークン）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:30.6%"></div></div>
+                      <span class="num ">1,288 tok/s</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">OOM (&gt;16 GB)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">PHOTON-R のみ完走（Original は 16 GB VRAM 超過で OOM）</td>
+                </tr>
+                </tbody>
+              </table>
+              <p class="foot">注: 24 層の Gated DeltaNet が純 PyTorch フォールバックで動作するため、短〜中長文の Prefill は DeltaNet 層が律速。</p>
+            </section>
+            
+            <section class="panel" id="sec-accuracy">
+              <p class="sub">16K 4種目および 128K / 256K / 512K 英日バイリンガル再現率（%）</p>
+              <table>
+                <thead><tr><th>条件 / 評価項目</th><th>Lux (PHOTON-R) vs. Original Transformer</th><th>比較サマリー</th></tr></thead>
+                <tbody>
+                <tr>
+                  <td class="col-name">16K Single-Needle（英日4試行）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:100.0%"></div></div>
+                      <span class="num ">100.0%</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:100.0%"></div></div>
+                      <span class="num ">100.0%</span>
+                    </div>
+                  </td>
+                  <td class="col-note">差分 +0.0 pt（KV 6.74x 圧縮）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">16K Multi-Needle（4項目抽出）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:75.0%"></div></div>
+                      <span class="num ">75.0%</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:75.0%"></div></div>
+                      <span class="num ">75.0%</span>
+                    </div>
+                  </td>
+                  <td class="col-note">差分 +0.0 pt（KV 6.74x 圧縮）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">16K Multi-Hop State Tracking</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:100.0%"></div></div>
+                      <span class="num ">100.0%</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:100.0%"></div></div>
+                      <span class="num ">100.0%</span>
+                    </div>
+                  </td>
+                  <td class="col-note">差分 +0.0 pt（KV 6.74x 圧縮）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">16K Global Summary（5要旨）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:80.0%"></div></div>
+                      <span class="num ">80.0%</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:100.0%"></div></div>
+                      <span class="num ">100.0%</span>
+                    </div>
+                  </td>
+                  <td class="col-note">差分 -20.0 pt（KV 6.74x 圧縮）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">128K 超長文抽出（130,964 tok）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:100.0%"></div></div>
+                      <span class="num ">100.0% (9.91 GB)</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">OOM (0.0%)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">KV 15.19x 削減（Original は OOM）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">256K 超長文抽出（262,010 tok）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:100.0%"></div></div>
+                      <span class="num ">100.0% (10.88 GB)</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">OOM (0.0%)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">KV 15.55x 削減（Original は OOM）</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">512K 超長文抽出（523,189 tok）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:100.0%"></div></div>
+                      <span class="num ">100.0% (12.83 GB)</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">OOM (0.0%)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">KV 15.79x 削減（Original は OOM）</td>
+                </tr>
+                </tbody>
+              </table>
+              <p class="foot">Zero-Breaker 保証監査（実アクティベーション 8,192 回チェック）: 違反率 0.0000%。</p>
+            </section>
+            
+  </div>
+<script>
+  const btns = document.querySelectorAll('.tab-btn');
+  const secs = document.querySelectorAll('.panel');
+  btns.forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.sec;
+    btns.forEach(x => x.classList.toggle('active', x === b));
+    secs.forEach(s => s.classList.toggle('active', s.id === 'sec-' + id));
+  }));
+</script>
+</body>
+</html>

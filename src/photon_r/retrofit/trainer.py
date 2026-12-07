@@ -1,0 +1,219 @@
+"""PyTorch Stage-1 (Attention Output Reconstruction) & Stage-2 (WSD + 0.2x LR) Calibrator."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import math
+from pathlib import Path
+from typing import Sequence
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from photon_r.retrofit.calibration import WSDConfig, wsd_learning_rate
+from photon_r.retrofit.config import ModelProfile, RetrofitConfig
+from photon_r.retrofit.hf_proxy import attach_photon_r, detach_photon_r
+from photon_r.torch_core.adapter import PhotonAdapterBundle
+from photon_r.torch_core.ragged_kv import TorchRaggedKVCache, ragged_attention_forward
+from photon_r.torch_core.rope_ops import apply_rope_partial_torch
+
+
+@dataclass
+class CalibrationReport:
+    """Summary metrics recorded during Stage-1 & Stage-2 calibration."""
+
+    layers_calibrated: int
+    initial_attn_mse: float
+    final_attn_mse: float
+    best_step: int
+    adapter_params: int
+    saved_path: str | None = None
+
+
+def _exact_causal_attention(
+    q_pre: torch.Tensor,
+    k_pre: torch.Tensor,
+    v: torch.Tensor,
+    positions: torch.Tensor,
+    spec,
+    omega: torch.Tensor,
+) -> torch.Tensor:
+    """Exact full-KV causal attention target used as Stage-1 ground truth."""
+    b, h_q, seq_len, d = q_pre.shape
+    h_kv = k_pre.shape[1]
+    group = h_q // h_kv
+    q_rot = apply_rope_partial_torch(q_pre.to(torch.float32), positions.to(torch.float32), spec, omega=omega)
+    k_rot = apply_rope_partial_torch(k_pre.to(torch.float32), positions.to(torch.float32), spec, omega=omega)
+    if group > 1:
+        k_rot = k_rot.repeat_interleave(group, dim=1)
+        v_exp = v.to(torch.float32).repeat_interleave(group, dim=1)
+    else:
+        v_exp = v.to(torch.float32)
+
+    logits = torch.matmul(q_rot, k_rot.transpose(-1, -2)) / math.sqrt(float(d))
+    causal_mask = positions.view(1, 1, 1, -1) > positions.view(1, 1, -1, 1)
+    logits = logits.masked_fill(causal_mask, float("-inf"))
+    probs = F.softmax(logits, dim=-1)
+    return torch.matmul(probs, v_exp)
+
+
+class PhotonCalibrator:
+    """Two-stage offline/WSD calibrator keeping base model weights 100% frozen."""
+
+    def __init__(
+        self,
+        model: nn.Module,
+        profile: ModelProfile,
+        *,
+        retrofit_config: RetrofitConfig | None = None,
+        bottleneck_dim: int = 64,
+        lora_rank: int = 8,
+    ) -> None:
+        self.model = model
+        self.profile = profile
+        self.rcfg = retrofit_config if retrofit_config is not None else RetrofitConfig()
+        self.adapters = PhotonAdapterBundle(
+            profile, bottleneck_dim=bottleneck_dim, lora_rank=lora_rank
+        )
+
+    @torch.no_grad()
+    def sweep_pre_rope_samples(
+        self,
+        calibration_batches: Sequence[torch.Tensor],
+    ) -> dict[int, list[tuple[torch.Tensor, torch.Tensor, torch.Tensor]]]:
+        """Stage-1 Sweep: run base model once, capture Pre-RoPE (Q, K, V) per global layer, fit centroids."""
+        handle = attach_photon_r(
+            self.model,
+            profile=self.profile,
+            retrofit_config=RetrofitConfig(bypass_below_tokens=10**9, enable_t2mlr_bridge=False),
+            freeze_base=True,
+        )
+        captured: dict[int, list[tuple[torch.Tensor, torch.Tensor, torch.Tensor]]] = {
+            lid: [] for lid in self.profile.kv_source_layers
+        }
+        for lid, proxy in handle.proxies.items():
+            proxy.capture_buffer = captured[lid]
+
+        try:
+            for batch in calibration_batches:
+                seq_len = batch.shape[1]
+                pos = torch.arange(seq_len, device=batch.device, dtype=torch.long).unsqueeze(0)
+                self.model(batch, position_ids=pos)
+        finally:
+            detach_photon_r(handle)
+
+        # Fit exact per-KV-head static DC mean-cone centroids mu_K, mu_V
+        for lid, samples in captured.items():
+            if not samples:
+                continue
+            all_k = torch.cat([kp.to(torch.float32) for _, kp, _ in samples], dim=2)  # (B, H_kv, T, D)
+            all_v = torch.cat([vp.to(torch.float32) for _, _, vp in samples], dim=2)
+            mu_k = all_k.mean(dim=(0, 2))  # (H_kv, D)
+            mu_v = all_v.mean(dim=(0, 2))
+            self.adapters.get_layer(lid).set_centroids(mu_k, mu_v)
+
+        return captured
+
+    def calibrate(
+        self,
+        calibration_batches: Sequence[torch.Tensor],
+        *,
+        wsd_config: WSDConfig | None = None,
+        block_size: int = 16,
+        sink_tokens: int = 4,
+        recent_window_tokens: int = 16,
+        save_path: str | Path | None = None,
+    ) -> CalibrationReport:
+        """Run Stage-1 centroid sweep + Stage-2 WSD Attention-Output-Reconstruction training.
+
+        Notice:
+        - Base model is NEVER run during the gradient loop (0.00 GiB teacher VRAM during training!).
+        - WSD schedule with 10% cooldown + 0.2x LR on output heads prevents Linger & Lose collapse.
+        """
+        captured = self.sweep_pre_rope_samples(calibration_batches)
+        train_device = calibration_batches[0].device if calibration_batches else torch.device("cpu")
+        self.adapters.to(device=train_device)
+        cfg = wsd_config if wsd_config is not None else WSDConfig(total_steps=30, peak_lr=2e-3, min_lr=1e-4)
+
+        param_groups = self.adapters.parameter_groups_for_wsd(
+            peak_lr=cfg.peak_lr, output_scale=cfg.output_head_lr_scale
+        )
+        optimizer = torch.optim.AdamW(param_groups, weight_decay=1e-4)
+
+        # Precompute exact Full-KV attention targets once per layer/sample
+        targets: list[tuple[int, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]] = []
+        for lid, samples in captured.items():
+            adapter = self.adapters.get_layer(lid)
+            for qp, kp, vp in samples:
+                qp_d = qp.to(device=train_device, dtype=torch.float32)
+                kp_d = kp.to(device=train_device, dtype=torch.float32)
+                vp_d = vp.to(device=train_device, dtype=torch.float32)
+                seq_len = qp_d.shape[2]
+                pos = torch.arange(seq_len, device=train_device, dtype=torch.long)
+                with torch.no_grad():
+                    o_exact = _exact_causal_attention(qp_d, kp_d, vp_d, pos, adapter.spec, adapter.omega)
+                targets.append((lid, qp_d, kp_d, vp_d, pos, o_exact))
+
+        initial_mse = float("inf")
+        best_mse = float("inf")
+        best_step = 0
+        best_state: dict[str, torch.Tensor] | None = None
+        last_mse = float("inf")
+
+        for step in range(cfg.total_steps):
+            # Apply WSD schedule with separate 0.2x LR for output-head group
+            for g in optimizer.param_groups:
+                g["lr"] = wsd_learning_rate(step, cfg, is_output_head=bool(g["is_output_head"]))
+
+            optimizer.zero_grad()
+            total_loss = torch.tensor(0.0, device=train_device, dtype=torch.float32)
+            count = 0
+
+            for lid, qp, kp, vp, pos, o_exact in targets:
+                rcfg_step = RetrofitConfig(
+                    tier2_block_size=block_size,
+                    tier2_dual_slot=True,
+                    sink_tokens=sink_tokens,
+                    recent_window_tokens=recent_window_tokens,
+                )
+                cache = TorchRaggedKVCache(self.profile, self.adapters, retrofit_config=rcfg_step)
+                st = cache.layer_states[lid]
+                # Append full sequence so older blocks compress through differentiable adapter
+                st.append_kv(kp, vp, pos)
+                o_photon, _ = ragged_attention_forward(qp, pos, st, causal=True)
+                # Evaluate reconstruction MSE over suffix tokens attending to compressed history
+                eval_start = min(qp.shape[2] - 1, sink_tokens + block_size)
+                loss = F.mse_loss(o_photon[:, :, eval_start:, :], o_exact[:, :, eval_start:, :])
+                total_loss = total_loss + loss
+                count += 1
+
+            mean_loss = total_loss / float(max(1, count))
+            loss_val = float(mean_loss.item())
+            if step == 0:
+                initial_mse = loss_val
+            last_mse = loss_val
+
+            if loss_val < best_mse:
+                best_mse = loss_val
+                best_step = step
+                best_state = {k: v.detach().clone() for k, v in self.adapters.state_dict().items()}
+
+            mean_loss.backward()
+            torch.nn.utils.clip_grad_norm_(self.adapters.parameters(), max_norm=1.0)
+            optimizer.step()
+
+        if best_state is not None:
+            self.adapters.load_state_dict(best_state)
+
+        saved_str: str | None = None
+        if save_path is not None:
+            saved_str = str(self.adapters.save_safetensors(save_path))
+
+        return CalibrationReport(
+            layers_calibrated=len(captured),
+            initial_attn_mse=initial_mse,
+            final_attn_mse=min(best_mse, last_mse),
+            best_step=best_step,
+            adapter_params=self.adapters.num_parameters(),
+            saved_path=saved_str,
+        )

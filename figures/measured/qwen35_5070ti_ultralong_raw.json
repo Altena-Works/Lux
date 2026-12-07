@@ -1,0 +1,77 @@
+[
+  {
+    "context_label": "128K",
+    "actual_tokens": 130964,
+    "arm": "Original Qwen3.5-4B (Full-KV)",
+    "oom": true,
+    "needle_score_pct": 0.0,
+    "answer": "OOM",
+    "peak_vram_gb": 16.0,
+    "resident_kv_slots": 130964.0,
+    "ttft_s": 0.0,
+    "decode_tok_s": 0.0
+  },
+  {
+    "context_label": "128K",
+    "actual_tokens": 130964,
+    "arm": "PHOTON-R + Qwen3.5-4B",
+    "oom": false,
+    "needle_score_pct": 100.0,
+    "answer": "*   **NODE_0000_SIGMA (passcode):** ID-E806FF-6110\n*   **拠点-0001-アルファ (vault_id):** JP-5A3F98-3828",
+    "prompt_tokens": 130964.0,
+    "ttft_s": 49.89947609999217,
+    "decode_tok_s": 9.155581832083897,
+    "peak_vram_gb": 9.906729221343994,
+    "resident_kv_slots": 8620.0
+  },
+  {
+    "context_label": "256K",
+    "actual_tokens": 262010,
+    "arm": "Original Qwen3.5-4B (Full-KV)",
+    "oom": true,
+    "needle_score_pct": 0.0,
+    "answer": "OOM",
+    "peak_vram_gb": 16.0,
+    "resident_kv_slots": 262010.0,
+    "ttft_s": 0.0,
+    "decode_tok_s": 0.0
+  },
+  {
+    "context_label": "256K",
+    "actual_tokens": 262010,
+    "arm": "PHOTON-R + Qwen3.5-4B",
+    "oom": false,
+    "needle_score_pct": 100.0,
+    "answer": "*   **NODE_0002_SIGMA (checksum):** ID-18D507-6000\n*   **拠点-0003-アルファ (serial):** JP-743CA1-9635",
+    "prompt_tokens": 262010.0,
+    "ttft_s": 157.59863909997512,
+    "decode_tok_s": 9.030064516198843,
+    "peak_vram_gb": 10.881462097167969,
+    "resident_kv_slots": 16845.0
+  },
+  {
+    "context_label": "512K",
+    "actual_tokens": 523189,
+    "arm": "Original Qwen3.5-4B (Full-KV)",
+    "oom": true,
+    "needle_score_pct": 0.0,
+    "answer": "OOM",
+    "peak_vram_gb": 16.0,
+    "resident_kv_slots": 523189.0,
+    "ttft_s": 0.0,
+    "decode_tok_s": 0.0
+  },
+  {
+    "context_label": "512K",
+    "actual_tokens": 523189,
+    "arm": "PHOTON-R + Qwen3.5-4B",
+    "oom": false,
+    "needle_score_pct": 100.0,
+    "answer": "- **NODE_0004_SIGMA (build_tag):** ID-525340-1961\n- **拠点-0005-アルファ (passcode):** JP-506BC9-3370",
+    "prompt_tokens": 523189.0,
+    "ttft_s": 406.2364091000054,
+    "decode_tok_s": 5.854859398097933,
+    "peak_vram_gb": 12.82914400100708,
+    "resident_kv_slots": 33134.0
+  }
+]

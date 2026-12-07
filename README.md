@@ -1,6 +1,6 @@
 # Lux
 
-**v0.3.0** · Python 3.10+ / PyTorch · MIT License · [変更履歴](CHANGELOG.md)
+**v0.3.0** · Python 3.10+ / PyTorch · [Noncommercial No-Fee License 1.2](LICENSE) · [変更履歴](CHANGELOG.md)
 
 **Lux**（内部エンジン名 **PHOTON-R**）は、既存の学習済み Transformer / GGUF モデルに対し、**ベース重みを一切改変せず（100% 凍結）** に超長文向け階層型 KV 圧縮・動的 Raw 復元・静的 CUDAGraph デコードを導入する推論エンジンです。富士通の階層型アーキテクチャ PHOTON（`arXiv:2512.20687`）および `kmizu/photon-plugin` の設計を出発点とし、以下の数理・システム機構を統合しています。
 
@@ -207,4 +207,4 @@ Lux が設計に取り入れた論文・公開実装を、実装状態ごとに�
 
 ## ライセンス
 
-[MIT License](LICENSE) で公開しています。
+[Lux (PHOTON-R) Noncommercial No-Fee License 1.2](LICENSE)（非商用・無償利用ライセンス）で公開しています。商用利用には別途事前の書面許諾が必要です。

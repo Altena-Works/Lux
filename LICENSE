@@ -1,21 +1,76 @@
-MIT License
+# Lux (PHOTON-R) Noncommercial No-Fee License 1.2
 
 Copyright (c) 2026 Altena-Works
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+## 1. Scope
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+The covered material comprises the independently developed Lux (PHOTON-R) inference engine in this repository, including its non-destructive Transformer retrofit proxy, hierarchical KV compression runtime, calibration tools, GGUF dual-mode converter and manifest utilities, source code, and technical documentation, solely to the extent that the copyright holder has the authority to license such material.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+This project is an independent implementation inspired by the published PHOTON research. It is not an official implementation of PHOTON and is not affiliated with, sponsored by, or endorsed by Fujitsu Limited or the authors of the original PHOTON research.
+
+## 2. Grant of Permission
+
+Permission is granted to any person or organization to use, copy, modify, and redistribute the covered material and derivative versions worldwide for noncommercial purposes only, subject to the terms of this license.
+
+This license is granted free of charge, with no limits on duration, number of users, installations, or conversions, provided that its terms are complied with.
+
+## 3. Permitted Noncommercial Use
+
+Permitted uses include personal use, independent research, academic research, education, experimentation, benchmarking, and nonprofit projects, provided that such activities are not directed toward commercial advantage or monetary compensation.
+
+The receipt of ordinary academic salaries, scholarships, or noncommercial research grants does not, by itself, constitute commercial use.
+
+## 4. Commercial Use Restrictions
+
+Use directed toward commercial advantage or monetary compensation is prohibited, including internal use for commercial operations, commercial product development, and commercially oriented research and development.
+
+You may not sell or rent the covered material or a derivative version, charge for their distribution or use, or require payment for access to them.
+
+This prohibition includes, but is not limited to:
+
+- Paid software products and applications.
+- Paid APIs, hosted inference services, and cloud services.
+- Paid model conversion services.
+- Commercial products or services incorporating the covered material.
+- Paid bundles providing access to the covered material or its conversion or inference functionality.
+- Internal use supporting commercial operations.
+
+Commercial use requires separate prior written permission from the relevant copyright holder or holders.
+
+## 5. Redistribution and Modifications
+
+Any redistribution of the covered material or a derivative version must retain this copyright notice and the full text of this license.
+
+Modified versions must clearly identify themselves as modified versions.
+
+No additional terms may be imposed that remove or weaken the noncommercial and no-fee restrictions applicable to the covered material.
+
+## 6. Third-Party Materials and Model Weights
+
+The original PHOTON research, llama.cpp, PyTorch, Hugging Face Transformers, model weights, tokenizers, external dependencies, and other third-party materials are outside the scope of this license and remain subject to their respective licenses and applicable intellectual property rights.
+
+Nothing in this license restricts rights independently granted under third-party licenses.
+
+Conversion or retrofitting of model weights into sidecar or updated GGUF formats does not, by itself, change the license governing those model weights or grant additional rights over them.
+
+The use of the covered converter, calibration tools, and runtime remains subject to this license.
+
+## 7. Intellectual Property Rights
+
+All rights not expressly granted under this license are reserved.
+
+This license does not grant any express or implied patent or trademark rights, nor does it grant any rights in intellectual property belonging to Fujitsu Limited, the authors of the original PHOTON research, or other third parties.
+
+Users are responsible for obtaining any additional permissions required for their intended use.
+
+## 8. Termination
+
+The permissions granted under this license terminate automatically for any licensee who violates its terms.
+
+Termination does not affect the rights of other licensees who remain in compliance with this license.
+
+## 9. Disclaimer of Warranty and Limitation of Liability
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT HOLDERS AND CONTRIBUTORS WILL NOT BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE, WHETHER IN CONTRACT, TORT, OR OTHERWISE.

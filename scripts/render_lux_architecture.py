@@ -1,10 +1,12 @@
 """Render Lux v0.3 (PHOTON-R) Paper-Style Architecture Diagram (300 DPI Light-Mode PNG, Zero SVG).
 
-Visual design grammar modeled on clean academic hybrid-Transformer architecture diagrams:
-  - Pure white canvas (#ffffff), crisp thin borders, soft academic pastel blocks
-  - Left column: 32-layer 3:1 Hybrid macro stack (24 Gated DeltaNet + 8 Lux Full-Attention)
-  - Bottom-right bar: 64-bit UTF-8 Byte-Engram Exact Index & 2-Hop Bridge
-  - Right dashed zoom-in panel: Micro architecture of one 3x GDN + 1x Lux Full-Attn block
+Follows the user's reference paper-diagram aesthetic (pure white canvas, soft pastel palette,
+left 3:1 hybrid macro stack, dashed zoom-in panel, orange Read / blue Write pills, orthogonal arrows)
+while accurately depicting Lux v0.3's true single-residual dataflow:
+  - Standard single frozen residual stream (+ add nodes) through Gated DeltaNet / Full-Attn & Frozen FFN
+  - Static DeltaNet State ([conv] [recurrent S]) connected ONLY to Gated DeltaNet
+  - Static BF16 KV Arena ([Sink | Semigroup | Raw | Recent]) connected ONLY to Gated Full Attn
+  - Bottom 64-bit UTF-8 Byte-Engram Index routing directly into Router Read & Promote
 
 Usage:
     $env:CUDA_VISIBLE_DEVICES=""
@@ -29,13 +31,18 @@ DASH_COLOR = "#64748b"
 
 LAVENDER_BG = "#e8d9ef"
 SAGE_BG = "#eaf2e8"
-SAGE_INNER = "#dfece0"
+SAGE_INNER = "#d9ead9"
 BLUE_BG = "#e7eff8"
-BLUE_INNER = "#d9e7f6"
+BLUE_INNER = "#d4e5f7"
 CORAL_BG = "#f2cece"
 GOLD_BG = "#f6e3b4"
 PILL_READ = "#f6c185"
 PILL_WRITE = "#a9c9ef"
+
+SLOT_SINK = "#e2e8f0"
+SLOT_SEMI = "#bfdbfe"
+SLOT_RAW = "#fed7aa"
+SLOT_REC = "#dcfce7"
 
 
 def _box(
@@ -70,7 +77,7 @@ def _box(
     if label and sublabel:
         ax.text(
             x + w / 2.0,
-            y + h * 0.63,
+            y + h * 0.64,
             label,
             ha="center",
             va="center",
@@ -103,25 +110,9 @@ def _box(
         )
 
 
-def _node_box(ax: plt.Axes, x: float, y: float, w: float, h: float, n_circles: int = 1, *, zorder: int = 4) -> None:
-    patch = FancyBboxPatch(
-        (x, y),
-        w,
-        h,
-        boxstyle="round,pad=0.0,rounding_size=0.5",
-        facecolor="#ffffff",
-        edgecolor=BORDER,
-        linewidth=1.0,
-        zorder=zorder,
-    )
-    ax.add_patch(patch)
-    r = min(h * 0.24, 0.80)
-    if n_circles == 1:
-        ax.add_patch(Circle((x + w / 2.0, y + h / 2.0), r, facecolor="#ffffff", edgecolor=BORDER, lw=0.95, zorder=zorder + 1))
-    else:
-        xs = [x + w * (i + 1) / (n_circles + 1) for i in range(n_circles)]
-        for cx in xs:
-            ax.add_patch(Circle((cx, y + h / 2.0), r, facecolor="#ffffff", edgecolor=BORDER, lw=0.95, zorder=zorder + 1))
+def _plus_node(ax: plt.Axes, cx: float, cy: float, r: float = 1.25, *, zorder: int = 6) -> None:
+    ax.add_patch(Circle((cx, cy), r, facecolor="#ffffff", edgecolor=BORDER, lw=1.05, zorder=zorder))
+    ax.text(cx, cy + 0.04, "+", ha="center", va="center", fontsize=10.5, fontweight="bold", color=INK, zorder=zorder + 1)
 
 
 def _arrow(
@@ -129,7 +120,8 @@ def _arrow(
     pts: list[tuple[float, float]],
     *,
     color: str = INK,
-    lw: float = 1.0,
+    lw: float = 1.05,
+    ls: str = "-",
     zorder: int = 5,
     ms: float = 8.5,
 ) -> None:
@@ -140,6 +132,7 @@ def _arrow(
             arrowstyle="-|>",
             mutation_scale=ms,
             linewidth=lw,
+            linestyle=ls,
             color=color,
             shrinkA=0,
             shrinkB=0,
@@ -149,123 +142,20 @@ def _arrow(
     else:
         xs = [q[0] for q in pts[:-1]]
         ys = [q[1] for q in pts[:-1]]
-        ax.plot(xs, ys, color=color, linewidth=lw, solid_capstyle="round", solid_joinstyle="round", zorder=zorder)
+        ax.plot(xs, ys, color=color, linewidth=lw, linestyle=ls, solid_capstyle="round", solid_joinstyle="round", zorder=zorder)
         p = FancyArrowPatch(
             pts[-2],
             pts[-1],
             arrowstyle="-|>",
             mutation_scale=ms,
             linewidth=lw,
+            linestyle=ls,
             color=color,
             shrinkA=0,
             shrinkB=0,
             zorder=zorder,
         )
         ax.add_patch(p)
-
-
-def _draw_micro_block(
-    ax: plt.Axes,
-    *,
-    y0: float,
-    bg_color: str,
-    inner_color: str,
-    title_top: str,
-    title_sub: str,
-    mult_label: str,
-    left_caption: str,
-    pill_r1: str,
-    pill_w1: str,
-    pill_r2: str,
-    pill_w2: str,
-    op1_title: str,
-    op1_sub: str,
-    op2_title: str,
-    op2_sub: str,
-    draw_incoming_stem: bool = False,
-) -> tuple[float, float]:
-    """Draw one clean micro-architecture container matching the reference layout with zero overlaps."""
-    bx, bw, bh = 33.8, 62.2, 32.5
-    _box(ax, bx, y0, bw, bh, "", fc=bg_color, ec=BORDER, lw=1.1, rad=2.3, zorder=2)
-
-    if title_sub:
-        ax.text(28.4, y0 + bh - 2.6, title_top, ha="center", va="center", fontsize=9.1, fontweight="bold", color=INK)
-        ax.text(28.4, y0 + bh - 4.9, title_sub, ha="center", va="center", fontsize=7.5, color=MUTED)
-    else:
-        ax.text(28.4, y0 + bh - 3.2, title_top, ha="center", va="center", fontsize=9.3, fontweight="bold", color=INK)
-    ax.text(28.4, y0 + bh * 0.50, mult_label, ha="center", va="center", fontsize=11.0, fontweight="bold", color=INK)
-
-    # Row geometry (strictly non-overlapping vertical bands!)
-    r1_y = y0 + 2.7   # 3.2h -> 5.9
-    op1_y = y0 + 6.7  # 4.2h -> 10.9
-    r2_y = y0 + 11.7  # 3.2h -> 14.9
-    r3_y = y0 + 17.5  # 3.2h -> 20.7
-    op2_y = y0 + 21.5 # 4.2h -> 25.7
-    r4_y = y0 + 26.5  # 3.2h -> 29.7
-    rh = 3.2
-    oph = 4.2
-
-    lx, lw_box = 36.2, 15.5
-    stem_x = lx + lw_box / 2.0  # 43.95
-    px, pw = 58.0, 14.8
-    nx, nw = 75.8, 4.6
-    opx, opw = 79.4, 14.8
-    op_cx = opx + opw / 2.0     # 86.8
-
-    # Left 4-circle state/arena boxes
-    _node_box(ax, lx, r1_y, lw_box, rh, n_circles=4)
-    _node_box(ax, lx, r2_y, lw_box, rh, n_circles=4)
-    _node_box(ax, lx, r4_y, lw_box, rh, n_circles=4)
-
-    # Captions positioned strictly to the RIGHT of stem_x so vertical arrows NEVER cross text!
-    ax.text(stem_x + 1.1, y0 + 1.25, left_caption, ha="left", va="center", fontsize=7.3, fontweight="bold", color=MUTED)
-    ax.text(op_cx, y0 + 1.25, "Hidden States", ha="center", va="center", fontsize=7.3, fontweight="bold", color=MUTED)
-
-    # Center pills
-    _box(ax, px, r1_y, pw, rh, pill_r1, fc=PILL_READ, fontsize=8.0, rad=0.6)
-    _box(ax, px, r2_y, pw, rh, pill_w1, fc=PILL_WRITE, fontsize=7.9, rad=0.6)
-    _box(ax, px, r3_y, pw, rh, pill_r2, fc=PILL_READ, fontsize=8.0, rad=0.6)
-    _box(ax, px, r4_y, pw, rh, pill_w2, fc=PILL_WRITE, fontsize=8.0, rad=0.6)
-
-    # Right single-circle join nodes (strictly separated vertically from op1/op2!)
-    _node_box(ax, nx, r1_y, nw, rh, n_circles=1)
-    _node_box(ax, nx, r2_y, nw, rh, n_circles=1)
-    _node_box(ax, nx, r3_y, nw, rh, n_circles=1)
-    _node_box(ax, nx, r4_y, nw, rh, n_circles=1)
-
-    # Compute blocks (placed cleanly between node rows — ZERO overlap!)
-    _box(ax, opx, op1_y, opw, oph, op1_title, sublabel=op1_sub, fc=inner_color, fontsize=8.1, sub_fontsize=6.4, rad=0.7)
-    _box(ax, opx, op2_y, opw, oph, op2_title, sublabel=op2_sub, fc=CORAL_BG, fontsize=8.1, sub_fontsize=6.4, rad=0.7)
-
-    # Optional clean incoming arrow from container bottom edge to Row 1
-    if draw_incoming_stem:
-        _arrow(ax, [(stem_x, y0), (stem_x, r1_y)], ms=7.5)
-
-    # Lower sub-block arrows (Row 1 -> Op1 -> Row 2)
-    cy1 = r1_y + rh / 2.0
-    cy2 = r2_y + rh / 2.0
-    _arrow(ax, [(lx + lw_box, cy1), (px, cy1)], ms=7.2)
-    _arrow(ax, [(px + pw, cy1), (nx, cy1)], ms=7.2)
-    _arrow(ax, [(nx + nw, cy1), (op_cx, cy1), (op_cx, op1_y)], ms=7.2)
-    _arrow(ax, [(op_cx, op1_y + oph), (op_cx, cy2), (nx + nw, cy2)], ms=7.2)
-    _arrow(ax, [(nx, cy2), (px + pw, cy2)], ms=7.2)
-    _arrow(ax, [(px, cy2), (lx + lw_box, cy2)], ms=7.2)
-    # Bypass stem into Write pill 1
-    _arrow(ax, [(stem_x, r1_y + rh), (stem_x, y0 + 9.0), (px + pw / 2.0, y0 + 9.0), (px + pw / 2.0, r2_y)], ms=7.2)
-
-    # Upper sub-block arrows (Row 2 -> Row 3 -> Op2 -> Row 4)
-    cy3 = r3_y + rh / 2.0
-    cy4 = r4_y + rh / 2.0
-    _arrow(ax, [(stem_x, r2_y + rh), (stem_x, cy3), (px, cy3)], ms=7.2)
-    _arrow(ax, [(px + pw, cy3), (nx, cy3)], ms=7.2)
-    _arrow(ax, [(nx + nw, cy3), (op_cx, cy3), (op_cx, op2_y)], ms=7.2)
-    _arrow(ax, [(op_cx, op2_y + oph), (op_cx, cy4), (nx + nw, cy4)], ms=7.2)
-    _arrow(ax, [(nx, cy4), (px + pw, cy4)], ms=7.2)
-    _arrow(ax, [(px, cy4), (lx + lw_box, cy4)], ms=7.2)
-    # Bypass stem into Write pill 2
-    _arrow(ax, [(stem_x, cy3), (stem_x, y0 + 23.8), (px + pw / 2.0, y0 + 23.8), (px + pw / 2.0, r4_y)], ms=7.2)
-
-    return stem_x, r4_y + rh
 
 
 def render_lux_v03_architecture(out_path: str | Path, dpi: int = 300) -> Path:
@@ -275,14 +165,16 @@ def render_lux_v03_architecture(out_path: str | Path, dpi: int = 300) -> Path:
     plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "BIZ UDPGothic", "Meiryo"]
     plt.rcParams["axes.unicode_minus"] = False
 
-    fig, ax = plt.subplots(figsize=(13.6, 11.4), dpi=dpi)
+    fig, ax = plt.subplots(figsize=(14.0, 11.2), dpi=dpi)
     fig.patch.set_facecolor(BG_WHITE)
     ax.set_facecolor(BG_WHITE)
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 103.5)
     ax.axis("off")
 
-    # Clean Title
+    # =========================================================================
+    # Title
+    # =========================================================================
     ax.text(
         1.5,
         101.4,
@@ -294,7 +186,9 @@ def render_lux_v03_architecture(out_path: str | Path, dpi: int = 300) -> Path:
         color=INK,
     )
 
+    # =========================================================================
     # Bottom Inputs & Lavender Bars
+    # =========================================================================
     ax.text(9.7, 1.8, "Input Tokens", ha="center", va="center", fontsize=9.2, fontweight="bold", color=INK)
     _arrow(ax, [(9.7, 3.0), (9.7, 5.8)])
     _arrow(ax, [(9.7, 4.1), (62.0, 4.1), (62.0, 5.8)])
@@ -307,14 +201,16 @@ def render_lux_v03_architecture(out_path: str | Path, dpi: int = 300) -> Path:
         72.0,
         6.0,
         "64-bit UTF-8 Byte-Engram Index & 2-Hop Bridge",
-        sublabel="Tokenizer-Agnostic Rolling Hash · Quadratic IDF",
+        sublabel="Tokenizer-Agnostic Rolling Hash · Quadratic IDF · CPU Resident",
         fc=LAVENDER_BG,
-        fontsize=9.1,
+        fontsize=9.0,
         sub_fontsize=7.3,
         rad=0.9,
     )
 
-    # Left Macro Stack (32-Layer 3:1 Hybrid)
+    # =========================================================================
+    # Left Macro Stack (32-Layer 3:1 Hybrid: 24 GDN + 8 Lux Full-Attn)
+    # =========================================================================
     stack_x = 2.8
     stack_w = 13.8
     layer_h = 3.65
@@ -365,10 +261,13 @@ def render_lux_v03_architecture(out_path: str | Path, dpi: int = 300) -> Path:
     )
     ax.add_patch(zoom_left)
 
-    _arrow(ax, [(26.0, 8.8), (21.4, 8.8), (21.4, layer_centers_y[3]), (stack_x + stack_w, layer_centers_y[3])], ms=7.2)
+    # Byte-Engram -> first Lux Full-Attn on macro stack
+    _arrow(ax, [(26.0, 8.8), (21.2, 8.8), (21.2, layer_centers_y[3]), (stack_x + stack_w, layer_centers_y[3])], ms=7.2)
 
-    # Right Dashed Zoom Panel
-    panel_x, panel_y, panel_w, panel_h = 23.0, 14.8, 75.0, 71.2
+    # =========================================================================
+    # Right Dashed Zoom Panel (True Single-Residual Lux v0.3 Micro Architecture)
+    # =========================================================================
+    panel_x, panel_y, panel_w, panel_h = 23.2, 14.8, 74.8, 71.2
     zoom_panel = Rectangle(
         (panel_x, panel_y),
         panel_w,
@@ -383,58 +282,116 @@ def render_lux_v03_architecture(out_path: str | Path, dpi: int = 300) -> Path:
     ax.plot([stack_x + stack_w + 1.1, panel_x], [zoom_y1, panel_y + panel_h], linestyle="--", color=DASH_COLOR, lw=1.05, zorder=2)
     ax.plot([stack_x + stack_w + 1.1, panel_x], [zoom_y0, panel_y], linestyle="--", color=DASH_COLOR, lw=1.05, zorder=2)
 
-    # Micro Block 1: GDN Layer (3x)
-    stem_x, gdn_top_y = _draw_micro_block(
-        ax,
-        y0=16.5,
-        bg_color=SAGE_BG,
-        inner_color=SAGE_INNER,
-        title_top="GDN Layer",
-        title_sub="",
-        mult_label="3×",
-        left_caption="Static DeltaNet State",
-        pill_r1="State Read",
-        pill_w1="In-Place cuBLAS",
-        pill_r2="RMSNorm",
-        pill_w2="Residual Sync",
-        op1_title="Gated DeltaNet",
-        op1_sub="Zero-Alloc baddbmm",
-        op2_title="Frozen FFN",
-        op2_sub="SwiGLU",
-        draw_incoming_stem=True,
-    )
+    # Shared right-hand layout: State/Arena (left) <-> Pills (center) <-> Compute (right-center) <-> Residual Spine (far right)
+    # Putting the vertical Residual Stream spine on the FAR RIGHT guarantees ZERO arrow crossings!
+    op_x = 73.2      # Frozen compute blocks (Gated DeltaNet / Gated Full Attn / Frozen FFN)
+    op_w = 15.0
+    op_cx = op_x + op_w / 2.0  # 80.7
+    res_x = 92.2     # Far-right vertical Residual Stream spine (zero crossings!)
 
-    # Micro Block 2: Lux Full-Attn Layer (1x)
-    lux_y0 = 51.8
-    _, lux_top_y = _draw_micro_block(
-        ax,
-        y0=lux_y0,
-        bg_color=BLUE_BG,
-        inner_color=BLUE_INNER,
-        title_top="Lux Full-Attn",
-        title_sub="(PHOTON-R)",
-        mult_label="1×",
-        left_caption="Static BF16 KV Arena",
-        pill_r1="Dispersed Read",
-        pill_w1="Semigroup Write",
-        pill_r2="Residual Merge",
-        pill_w2="Arena Sync",
-        op1_title="Gated Full Attn",
-        op1_sub="Zero-Breaker 0.0000%",
-        op2_title="Frozen FFN",
-        op2_sub="SwiGLU",
-        draw_incoming_stem=False,
-    )
+    # -------------------------------------------------------------------------
+    # Bottom Micro Block: GDN Layer (3x)
+    # -------------------------------------------------------------------------
+    g_x, g_y, g_w, g_h = 32.8, 16.5, 63.4, 32.0
+    _box(ax, g_x, g_y, g_w, g_h, "", fc=SAGE_BG, ec=BORDER, lw=1.1, rad=2.3, zorder=2)
+    ax.text(28.0, g_y + g_h - 3.2, "GDN Layer", ha="center", va="center", fontsize=9.3, fontweight="bold", color=INK)
+    ax.text(28.0, g_y + g_h * 0.50, "3×", ha="center", va="center", fontsize=11.0, fontweight="bold", color=INK)
 
-    # Inter-block vertical arrow (GDN top 4-circle -> Lux bottom 4-circle)
-    _arrow(ax, [(stem_x, gdn_top_y), (stem_x, lux_y0 + 2.7)], ms=8.0)
+    # Left memory card: Static DeltaNet State (2 concrete labelled compartments!)
+    st_x, st_y, st_w, st_h = 34.8, 20.4, 21.0, 12.6
+    _box(ax, st_x, st_y, st_w, st_h, "", fc="#ffffff", ec=BORDER, lw=1.05, rad=1.0, zorder=3)
+    ax.text(st_x + st_w / 2.0, st_y + st_h - 2.0, "Static DeltaNet State", ha="center", va="center", fontsize=8.3, fontweight="bold", color=INK, zorder=4)
+    ax.text(st_x + st_w / 2.0, st_y + st_h - 4.0, "Fixed data_ptr · 24 Layers", ha="center", va="center", fontsize=6.7, color=MUTED, zorder=4)
+    _box(ax, st_x + 1.2, st_y + 1.5, 8.6, 5.2, "conv_state", sublabel="1D Causal", fc=SLOT_SINK, fontsize=7.4, sub_fontsize=6.2, rad=0.55, zorder=4)
+    _box(ax, st_x + 10.8, st_y + 1.5, 9.0, 5.2, "recurrent S", sublabel="In-Place FP32", fc=SLOT_REC, fontsize=7.4, sub_fontsize=6.2, rad=0.55, zorder=4)
 
-    # Top Head Row (strictly aligned on stem_x = 43.95!)
+    # Center Read / Write pills between Static DeltaNet State and Gated DeltaNet
+    _box(ax, 58.6, 28.0, 12.6, 3.6, "State Read", fc=PILL_READ, fontsize=7.9, rad=0.6, zorder=4)
+    _box(ax, 58.6, 21.4, 12.6, 3.6, "In-Place Write", fc=PILL_WRITE, fontsize=7.8, rad=0.6, zorder=4)
+
+    # Right frozen compute blocks inside GDN Layer
+    _box(ax, op_x, 22.8, op_w, 7.2, "Gated DeltaNet", sublabel="Zero-Alloc baddbmm", fc=SAGE_INNER, fontsize=8.3, sub_fontsize=6.6, bold=True, rad=0.8, zorder=4)
+    _box(ax, op_x, 38.2, op_w, 6.2, "Frozen FFN", sublabel="SwiGLU · Residual Only", fc=CORAL_BG, fontsize=8.3, sub_fontsize=6.5, bold=True, rad=0.8, zorder=4)
+
+    # Clean single Residual Stream spine on far right through GDN Layer (ZERO arrow crossings!)
+    ax.text(res_x, g_y + 1.4, "Residual (1×)", ha="center", va="center", fontsize=7.1, fontweight="bold", color=MUTED)
+    _arrow(ax, [(res_x, g_y + 2.4), (res_x, 33.4)], ms=7.8)  # Bottom -> first (+)
+    _plus_node(ax, res_x, 34.7)
+    _arrow(ax, [(res_x, 36.0), (res_x, 45.2)], ms=7.8)  # first (+) -> second (+)
+    _plus_node(ax, res_x, 46.5)
+
+    # Branch left from Residual Spine into Gated DeltaNet & merge back to first (+)
+    _arrow(ax, [(res_x, 20.0), (op_cx, 20.0), (op_cx, 22.8)], ms=7.5)
+    _arrow(ax, [(op_cx, 30.0), (op_cx, 34.7), (res_x - 1.3, 34.7)], ms=7.5)
+    # Branch left from Residual Spine into Frozen FFN & merge back to second (+) — strictly residual only!
+    _arrow(ax, [(res_x, 36.5), (op_cx, 36.5), (op_cx, 38.2)], ms=7.5)
+    _arrow(ax, [(op_cx, 44.4), (op_cx, 46.5), (res_x - 1.3, 46.5)], ms=7.5)
+
+    # State Read (State -> Gated DeltaNet) & In-Place Write (Gated DeltaNet -> State) — straight, ZERO crossings!
+    _arrow(ax, [(st_x + st_w, 29.8), (58.6, 29.8)], ms=7.2)
+    _arrow(ax, [(71.2, 29.8), (72.2, 29.8), (72.2, 28.0), (op_x, 28.0)], ms=7.2)
+    _arrow(ax, [(op_x, 24.4), (72.2, 24.4), (72.2, 23.2), (71.2, 23.2)], ms=7.2)
+    _arrow(ax, [(58.6, 23.2), (st_x + st_w, 23.2)], ms=7.2)
+
+    # -------------------------------------------------------------------------
+    # Top Micro Block: Lux Full-Attn Layer (1x)
+    # -------------------------------------------------------------------------
+    q_x, q_y, q_w, q_h = 32.8, 51.4, 63.4, 33.0
+    _box(ax, q_x, q_y, q_w, q_h, "", fc=BLUE_BG, ec=BORDER, lw=1.1, rad=2.3, zorder=2)
+    ax.text(28.0, q_y + q_h - 2.6, "Lux Full-Attn", ha="center", va="center", fontsize=9.1, fontweight="bold", color=INK)
+    ax.text(28.0, q_y + q_h - 4.9, "(PHOTON-R)", ha="center", va="center", fontsize=7.5, color=MUTED)
+    ax.text(28.0, q_y + q_h * 0.50, "1×", ha="center", va="center", fontsize=11.0, fontweight="bold", color=INK)
+
+    # Residual spine continuation from GDN Layer -> Lux Full-Attn Layer
+    _arrow(ax, [(res_x, 47.8), (res_x, 69.2)], ms=7.8)
+    _plus_node(ax, res_x, 70.5)
+    _arrow(ax, [(res_x, 71.8), (res_x, 80.7)], ms=7.8)
+    _plus_node(ax, res_x, 82.0)
+
+    # Left memory card: Static BF16 KV Arena (actual 4-segment ragged layout!)
+    ar_x, ar_y, ar_w, ar_h = 34.8, 55.2, 21.8, 14.8
+    _box(ax, ar_x, ar_y, ar_w, ar_h, "", fc="#ffffff", ec=BORDER, lw=1.05, rad=1.0, zorder=3)
+    ax.text(ar_x + ar_w / 2.0, ar_y + ar_h - 2.0, "Static BF16 KV Arena", ha="center", va="center", fontsize=8.3, fontweight="bold", color=INK, zorder=4)
+    ax.text(ar_x + ar_w / 2.0, ar_y + ar_h - 4.1, "Sched A · 283.6x @ 512K · 321.9x @ 1M", ha="center", va="center", fontsize=6.4, color=MUTED, zorder=4)
+    # 4 labelled KV Arena partitions (2x2 clean grid inside Arena card!)
+    _box(ax, ar_x + 1.0, ar_y + 5.6, 9.5, 4.1, "Tier-0 Sink", sublabel="64 tok", fc=SLOT_SINK, fontsize=7.1, sub_fontsize=6.0, rad=0.45, zorder=4)
+    _box(ax, ar_x + 11.3, ar_y + 5.6, 9.5, 4.1, "Semigroup", sublabel="G=16/32 (Δ_DC=0)", fc=SLOT_SEMI, fontsize=7.1, sub_fontsize=5.8, rad=0.45, zorder=4)
+    _box(ax, ar_x + 1.0, ar_y + 1.0, 9.5, 4.1, "Promoted Raw", sublabel="Dispersed Quota", fc=SLOT_RAW, fontsize=7.0, sub_fontsize=5.8, rad=0.45, zorder=4)
+    _box(ax, ar_x + 11.3, ar_y + 1.0, 9.5, 4.1, "Recent Win", sublabel="O(1) Append", fc=SLOT_REC, fontsize=7.0, sub_fontsize=5.9, rad=0.45, zorder=4)
+
+    # Center Read / Write pills between KV Arena and Gated Full Attn
+    _box(ax, 58.6, 63.8, 12.6, 4.4, "Router Read", sublabel="Promote · 0% Breaker", fc=PILL_READ, fontsize=7.8, sub_fontsize=5.9, rad=0.6, zorder=4)
+    _box(ax, 58.6, 56.2, 12.6, 4.4, "Semigroup Write", sublabel="Dual-Slot C_b=32", fc=PILL_WRITE, fontsize=7.5, sub_fontsize=5.9, rad=0.6, zorder=4)
+
+    # Right frozen compute blocks inside Lux Full-Attn Layer
+    _box(ax, op_x, 58.2, op_w, 7.6, "Gated Full Attn", sublabel="Frozen Q/K/V/O · SDPA", fc=BLUE_INNER, fontsize=8.2, sub_fontsize=6.5, bold=True, rad=0.8, zorder=4)
+    _box(ax, op_x, 73.6, op_w, 6.2, "Frozen FFN", sublabel="SwiGLU · Residual Only", fc=CORAL_BG, fontsize=8.3, sub_fontsize=6.5, bold=True, rad=0.8, zorder=4)
+
+    # Branch left from Residual Spine into Gated Full Attn & back to first (+)
+    _arrow(ax, [(res_x, 54.6), (op_cx, 54.6), (op_cx, 58.2)], ms=7.5)
+    _arrow(ax, [(op_cx, 65.8), (op_cx, 70.5), (res_x - 1.3, 70.5)], ms=7.5)
+    # Branch left from Residual Spine into Frozen FFN & back to second (+) — strictly residual only!
+    _arrow(ax, [(res_x, 72.2), (op_cx, 72.2), (op_cx, 73.6)], ms=7.5)
+    _arrow(ax, [(op_cx, 79.8), (op_cx, 82.0), (res_x - 1.3, 82.0)], ms=7.5)
+
+    # Router Read (Arena -> Full Attn) & Semigroup Write (Full Attn -> Arena) — ZERO crossings!
+    _arrow(ax, [(ar_x + ar_w, 66.0), (58.6, 66.0)], ms=7.2)
+    _arrow(ax, [(71.2, 66.0), (72.2, 66.0), (72.2, 63.6), (op_x, 63.6)], ms=7.2)
+    _arrow(ax, [(op_x, 60.0), (72.2, 60.0), (72.2, 58.4), (71.2, 58.4)], ms=7.2)
+    _arrow(ax, [(58.6, 58.4), (ar_x + ar_w, 58.4)], ms=7.2)
+
+    # Clean self-contained Byte-Engram input into Router Read inside Lux Full-Attn (no dead-end frame stub!)
+    _arrow(ax, [(64.9, 71.2), (64.9, 68.2)], color=DASH_COLOR, lw=1.0, ls="--", ms=7.2)
+    ax.text(64.9, 72.5, "from Byte-Engram\n(Exact & 2-Hop)", ha="center", va="center", fontsize=6.6, color=MUTED, linespacing=1.15)
+
+    # =========================================================================
+    # Top Head Row (CUDAGraph Engine + Co-Refresh + Prediction Head)
+    # =========================================================================
     _box(
         ax,
         1.8,
-        92.4,
-        20.0,
+        92.2,
+        20.2,
         6.0,
         "CUDAGraph Engine",
         sublabel="32L Single-Graph · 56.6 tok/s",
@@ -444,35 +401,36 @@ def render_lux_v03_architecture(out_path: str | Path, dpi: int = 300) -> Path:
         bold=True,
         rad=0.9,
     )
-    _arrow(ax, [(stack_x + stack_w / 2.0, top_stack_y), (stack_x + stack_w / 2.0, 92.4)])
+    _arrow(ax, [(stack_x + stack_w / 2.0, top_stack_y), (stack_x + stack_w / 2.0, 92.2)])
 
-    mid_top_y = 89.2
-    _arrow(ax, [(stack_x + stack_w / 2.0, mid_top_y), (25.5, mid_top_y)])
+    # Co-Refresh pill bridging Macro Stack & Residual Exit -> Prediction Head
+    mid_top_y = 89.0
+    _arrow(ax, [(stack_x + stack_w / 2.0, mid_top_y), (40.0, mid_top_y)])
     _box(
         ax,
-        25.5,
-        87.3,
-        13.2,
+        40.0,
+        87.1,
+        19.6,
         3.8,
-        "Co-Refresh",
-        sublabel="24 GDN + 8 Attn",
+        "Hybrid Co-Refresh",
+        sublabel="Promoted Spans → 24 GDN + 8 Attn",
         fc=PILL_READ,
-        fontsize=8.0,
-        sub_fontsize=6.3,
+        fontsize=7.9,
+        sub_fontsize=6.1,
         rad=0.65,
     )
-    join_w = 4.6
-    join_x = stem_x - join_w / 2.0
-    _arrow(ax, [(38.7, mid_top_y), (join_x, mid_top_y)], ms=7.8)
-    _node_box(ax, join_x, 87.4, join_w, 3.6, n_circles=1)
-    # Straight vertical stem directly from Lux Full-Attn top 4-circle box -> ○ -> Prediction Head!
-    _arrow(ax, [(stem_x, lux_top_y), (stem_x, 87.4)], ms=7.8)
-    _arrow(ax, [(stem_x, 91.0), (stem_x, 92.4)], ms=7.8)
-    pred_w = 22.8
+    _arrow(ax, [(59.6, mid_top_y), (res_x - 1.3, mid_top_y)], ms=7.8)
+    _plus_node(ax, res_x, mid_top_y)
+    # Straight vertical residual exit from Lux Full-Attn top (+) -> Co-Refresh (+) -> Prediction Head!
+    _arrow(ax, [(res_x, 83.3), (res_x, mid_top_y - 1.3)], ms=7.8)
+    _arrow(ax, [(res_x, mid_top_y + 1.3), (res_x, 92.2)], ms=7.8)
+    # Prediction Head positioned cleanly above top (+) while staying well inside [0..100] canvas!
+    pred_w = 22.0
+    pred_x = min(98.0 - pred_w, res_x - pred_w / 2.0)
     _box(
         ax,
-        stem_x - pred_w / 2.0,
-        92.4,
+        pred_x,
+        92.2,
         pred_w,
         6.0,
         "Prediction Head",

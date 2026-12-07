@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.6.1 (2026-12-07)
+
+分割配布された大規模モデル（**Sharded GGUF `*-00001-of-0000N.gguf`** および **Sharded HuggingFace Safetensors**）をそのまま安全に扱えるシャード統合対応と、`TorchRaggedKVCache` 本体へのライブ `k8v4` CPU Raw Backing・Dual-Stream 非同期昇格の直結を追加した `v0.6` 系アップデートです。
+
+### 追加した機能
+- **マルチシャード GGUF・シャード HF Safetensors 完全対応 (`gguf/codec.py`, `gguf/engine.py`, `cli.py`)**:
+  - **自動シャード解決＆整合性検証 (`resolve_gguf_shards`, `read_sharded_gguf_index`, `ShardedGGUFIndex`)**：モデルディレクトリ・シャード 1・任意の途中シャード（例：`00005-of-00007.gguf`）のいずれを渡しても自動でシャード 1 へ正規化し、`split.count`・欠損シャード・全シャード合算テンソル数（`split.tensors.count`）をミリ秒で検証。`read_tensor_raw()` による任意シャードからの直接バイト読み出しにも対応
+  - **シャード対応 `gguf-view` / `gguf-convert` / `export_runtime_manifest`**：全シャード一覧・総容量・欠損有無を JSON／ランタイムマニフェスト（[deepseek_v41_photon_manifest.json](artifacts/deepseek_v41_photon_manifest.json)）へ出力し、`sidecar` / `updated_gguf` 変換もシャード 2..N を無変更のまま安全に実行
+  - **シャード HF Safetensors ディレクトリ直読 (`load_hf_gguf_engine`)**：`model.safetensors.index.json` を持つ分割 HF モデル（`DeepSeek-V2-Lite` 等）の自動読み込み＋`PhotonREngine` ラップに対応（`lux gguf-run` の `generate()` 呼び出し不整合も併せて修正）
+- **`TorchRaggedKVCache` ライブ `k8v4` CPU Raw Backing ＆ Dual-Stream 非同期昇格 (`torch_core/ragged_kv.py`, `giant/kv_quant_stream.py`, `retrofit/config.py`, `cli.py`)**:
+  - `EngineBudget(raw_backing_format="k8v4", enable_async_kv_prefetch=True)` および `lux gguf-run --backing-format k8v4 --async-prefetch` を実装。GPU 上でチャンク一括 `k8v4` 量子化してから CPU へ転送することで PCIe D2H/H2D 転送量と CPU Raw Backing RAM を約 **`2.46x`** 削減（`promote_to_raw`・`rollback_tokens`・`raw_backing_summary()` に完全対応）
+
+### 検証結果
+- **実物 7 分割 322.59 GB `DeepSeek-V4.1-Flash-1017-abliterated-Mix-256G` 検証**：ディレクトリ指定・シャード 5 単体指定のいずれでも **`split_count = 7 / shards_found = 7 / shards_complete = true / total_model_gb = 322.59 / total_tensors = 1,043`** をミリ秒解析しマニフェストを更新
+- **自動テスト**：3 分割 GGUF 解決・欠損検出・シャード変換・12 分割 HF Safetensors 読み込み・ライブ `k8v4` 昇格／ロールバックを含む CPU 自動テスト **48/48 PASS**
+
 ## v0.6.0 (2026-12-07)
 
 DeepSeek-V4.1（256 GB・384 Expert MoE）や Qwen3.8-Flash-Next（512 Expert MoE）等の超巨大モデル運用に向け、`Strata`・`Sync-Strata`・`ExStrata` の中核設計を取り込んだ **Ultra-Giant Model Suite (`src/photon_r/giant/`)**、および GGUF 変換のサイレント再利用を防止する `--force-fresh` ハードニングを統合した版です。ベース重みは引き続き 100% 凍結で、全 45 件の CPU 自動テストおよび RTX 5070 Ti 実機ベンチマークをクリアしています。

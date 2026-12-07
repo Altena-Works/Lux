@@ -21,6 +21,7 @@ from photon_r.engine.runtime import PhotonREngine
 from photon_r.gguf.engine import PhotonGGUFEngine
 from photon_r.retrofit.calibration import WSDConfig
 from photon_r.retrofit.config import (
+    EngineBudget,
     RetrofitConfig,
     deepseek_v41_profile,
     inkling_2_mini_profile,
@@ -154,6 +155,11 @@ def cmd_gguf_view(args: argparse.Namespace) -> int:
                 "architecture": pl.architecture,
                 "model_name": pl.profile.name,
                 "split_count": pl.split_count,
+                "shards_found": len(pl.shard_paths),
+                "shards_complete": pl.shards_complete,
+                "missing_shards": list(pl.missing_shards),
+                "total_model_gb": round(pl.total_model_bytes / (1024**3), 2),
+                "total_tensors": pl.total_tensors,
                 "layers": pl.profile.num_hidden_layers,
                 "kv_source_layers": list(pl.profile.kv_source_layers),
                 "heads_q_kv": f"{pl.profile.num_attention_heads}/{pl.profile.num_key_value_heads}",
@@ -198,6 +204,9 @@ def cmd_gguf_convert(args: argparse.Namespace) -> int:
         json.dumps(
             {
                 "mode": args.mode,
+                "primary_shard": str(eng.plan.gguf_path),
+                "split_count": eng.plan.split_count,
+                "shards_complete": eng.plan.shards_complete,
                 "output": str(out),
                 "bytes": out.stat().st_size,
                 "adapter_source": adapter_source,
@@ -227,23 +236,27 @@ def cmd_gguf_run(args: argparse.Namespace) -> int:
         tier2_block_size=int(args.block_size),
         recent_window_tokens=int(args.recent_window),
     )
+    budget = EngineBudget(
+        raw_backing_format=str(args.backing_format),
+        enable_async_kv_prefetch=bool(args.async_prefetch),
+    )
     gguf_eng, photon_eng, tokenizer = PhotonGGUFEngine.load_hf_gguf_engine(
         args.gguf,
         sidecar_path=args.sidecar,
         device=dev,
         dtype=dtype,
         retrofit_config=rcfg,
+        budget=budget,
     )
     if args.adapter:
         gguf_eng.adapters.load_safetensors(args.adapter)
         gguf_eng.adapters.to(device=dev)
     try:
         input_ids = tokenizer.encode(prompt_text, return_tensors="pt").to(dev)
-        out_ids, stats = photon_eng.generate_greedy(
+        out_ids, stats = photon_eng.generate(
             input_ids,
             max_new_tokens=int(args.max_new_tokens),
-            prompt_text=prompt_text,
-            query_text=args.query or prompt_text[-512:],
+            eos_token_id=getattr(tokenizer, "eos_token_id", None),
         )
         gen_text = tokenizer.decode(out_ids[0, input_ids.shape[1] :], skip_special_tokens=True)
         print(
@@ -351,6 +364,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_gr.add_argument("--block-size", type=int, default=32)
     p_gr.add_argument("--recent-window", type=int, default=128)
     p_gr.add_argument("--bypass-below", type=int, default=0)
+    p_gr.add_argument("--backing-format", choices=["bf16", "k8v4", "k8", "k4"], default="bf16")
+    p_gr.add_argument("--async-prefetch", action="store_true", help="Enable dual-stream async H2D KV promotion")
     p_gr.add_argument("--device", type=str, default="cpu", help="Target device (default: cpu)")
     p_gr.add_argument("--confirm-gpu", action="store_true", help="Required flag when --device starts with cuda")
     p_gr.set_defaults(func=cmd_gguf_run)

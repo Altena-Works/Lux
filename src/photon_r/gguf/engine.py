@@ -18,8 +18,11 @@ import torch
 from photon_r.core.rope_dc import RoPESpec, dirichlet_kernel, yarn_frequencies
 from photon_r.gguf.codec import (
     GGUFHeader,
+    ShardedGGUFIndex,
     read_gguf_header,
     read_photon_sidecar_tensors,
+    read_sharded_gguf_index,
+    resolve_gguf_shards,
     write_photon_sidecar_gguf,
     write_updated_gguf,
 )
@@ -39,8 +42,9 @@ def _meta_get(meta: dict[str, Any], arch: str, suffix: str, default: Any = None)
 
 
 def profile_from_gguf(gguf_path: str | Path) -> tuple[ModelProfile, GGUFHeader]:
-    """Auto-introspect ANY standard GGUF Transformer model into a PHOTON-R ModelProfile."""
-    hdr = read_gguf_header(gguf_path, read_tensors=False)
+    """Auto-introspect ANY single or sharded GGUF Transformer model (file, shard, or directory) into a ModelProfile."""
+    primary, _, _, _ = resolve_gguf_shards(gguf_path, require_complete=False)
+    hdr = read_gguf_header(primary, read_tensors=False)
     meta = hdr.metadata
     arch = hdr.architecture
 
@@ -240,6 +244,11 @@ class GGUFPhotonPlan:
     yarn_beta_fast: float = 32.0
     yarn_beta_slow: float = 1.0
     split_count: int = 1
+    shard_paths: tuple[Path, ...] = ()
+    total_model_bytes: int = 0
+    total_tensors: int = 0
+    shards_complete: bool = True
+    missing_shards: tuple[int, ...] = ()
 
 
 class PhotonGGUFEngine:
@@ -264,6 +273,7 @@ class PhotonGGUFEngine:
         *,
         mode: str,
         sidecar_path: Path | None = None,
+        shard_index: ShardedGGUFIndex | None = None,
     ) -> GGUFPhotonPlan:
         meta = hdr.metadata
         arch = hdr.architecture
@@ -272,7 +282,8 @@ class PhotonGGUFEngine:
         comp_theta = _meta_get(meta, arch, "attention.compress_rope_freq_base", None)
         idx_topk = _meta_get(meta, arch, "attention.indexer.top_k", None)
         idx_bs = _meta_get(meta, arch, "attention.indexer.candidate_block_size", None)
-        split_cnt = int(meta.get("split.count", 1) or 1)
+        sidx = shard_index if shard_index is not None else read_sharded_gguf_index(gguf_path, read_tensors=False)
+        split_cnt = int(sidx.split_count)
 
         spec = RoPESpec(
             head_dim=profile.head_dim,
@@ -315,6 +326,11 @@ class PhotonGGUFEngine:
             yarn_beta_fast=yarn_bf,
             yarn_beta_slow=yarn_bs,
             split_count=split_cnt,
+            shard_paths=tuple(s.path for s in sidx.shards),
+            total_model_bytes=int(sidx.total_bytes),
+            total_tensors=int(sidx.total_tensors),
+            shards_complete=bool(sidx.complete),
+            missing_shards=tuple(sidx.missing_indices),
         )
 
     @classmethod
@@ -332,7 +348,8 @@ class PhotonGGUFEngine:
         is False, automatically loads them; otherwise initializes fresh identity-convex adapters +
         OnlineDCTracker.
         """
-        p = Path(gguf_path)
+        sidx = read_sharded_gguf_index(gguf_path, read_tensors=False, require_complete=False)
+        p = sidx.primary_path
         profile, hdr = profile_from_gguf(p)
         adapters = PhotonAdapterBundle(profile, bottleneck_dim=bottleneck_dim, lora_rank=lora_rank)
 
@@ -340,14 +357,14 @@ class PhotonGGUFEngine:
             _, ptensors = read_photon_sidecar_tensors(p)
             if ptensors:
                 cls._load_prefixed_tensors(adapters, ptensors)
-                plan = cls._build_plan(p, hdr, profile, mode="embedded_updated")
+                plan = cls._build_plan(p, hdr, profile, mode="embedded_updated", shard_index=sidx)
                 return cls(plan=plan, adapters=adapters)
 
         trackers = {
             lid: OnlineDCTracker(profile.num_key_value_heads, profile.head_dim)
             for lid in profile.kv_source_layers
         }
-        plan = cls._build_plan(p, hdr, profile, mode="realtime_view")
+        plan = cls._build_plan(p, hdr, profile, mode="realtime_view", shard_index=sidx)
         return cls(plan=plan, adapters=adapters, online_trackers=trackers)
 
     @classmethod
@@ -359,14 +376,15 @@ class PhotonGGUFEngine:
         bottleneck_dim: int = 64,
         lora_rank: int = 8,
     ) -> PhotonGGUFEngine:
-        """Load an untouched base GGUF paired with its updated `.photon-r.gguf` sidecar."""
-        p = Path(gguf_path)
+        """Load an untouched single or sharded base GGUF paired with its updated `.photon-r.gguf` sidecar."""
+        sidx = read_sharded_gguf_index(gguf_path, read_tensors=False, require_complete=False)
+        p = sidx.primary_path
         sp = Path(sidecar_gguf_path)
         profile, hdr = profile_from_gguf(p)
         adapters = PhotonAdapterBundle(profile, bottleneck_dim=bottleneck_dim, lora_rank=lora_rank)
         _, ptensors = read_photon_sidecar_tensors(sp)
         cls._load_prefixed_tensors(adapters, ptensors)
-        plan = cls._build_plan(p, hdr, profile, mode="sidecar_updated", sidecar_path=sp)
+        plan = cls._build_plan(p, hdr, profile, mode="sidecar_updated", sidecar_path=sp, shard_index=sidx)
         return cls(plan=plan, adapters=adapters)
 
     @staticmethod
@@ -423,10 +441,11 @@ class PhotonGGUFEngine:
                 - "updated_gguf": Writes a self-contained updated `.gguf` preserving all base weights bit-for-bit.
         """
         cfg = rcfg if rcfg is not None else RetrofitConfig()
-        p = Path(base_gguf_path)
+        sidx = read_sharded_gguf_index(base_gguf_path, read_tensors=False, require_complete=False)
+        p = sidx.primary_path
         profile, hdr = profile_from_gguf(p)
         tensors_f32 = cls._export_prefixed_tensors(adapters)
-        pmeta = {
+        pmeta: dict[str, Any] = {
             "photon_r.base_arch": hdr.architecture,
             "photon_r.base_model_name": profile.name,
             "photon_r.kv_source_layers": list(profile.kv_source_layers),
@@ -436,7 +455,11 @@ class PhotonGGUFEngine:
             "photon_r.recent_window_tokens": cfg.recent_window_tokens,
             "photon_r.rotary_dim": profile.rotary_dim,
             "photon_r.rope_theta": float(profile.rope_theta),
+            "photon_r.split_count": int(sidx.split_count),
+            "photon_r.total_base_bytes": int(sidx.total_bytes),
         }
+        if sidx.is_sharded:
+            pmeta["photon_r.shard_files"] = [s.path.name for s in sidx.shards]
         if mode == "sidecar":
             return write_photon_sidecar_gguf(out_path, metadata=pmeta, tensors_f32=tensors_f32)
         if mode == "updated_gguf":
@@ -498,39 +521,92 @@ class PhotonGGUFEngine:
         dtype: torch.dtype = torch.bfloat16,
         device: str = "cpu",
         retrofit_config: RetrofitConfig | None = None,
+        budget: EngineBudget | None = None,
         bottleneck_dim: int = 64,
         lora_rank: int = 8,
     ) -> tuple[PhotonGGUFEngine, Any, Any]:
-        """Load a standard single-file GGUF model via HuggingFace `gguf_file=` and wrap in PhotonREngine.
+        """Load a single-file GGUF, sharded GGUF, or sharded HF Safetensors directory and wrap in PhotonREngine.
 
-        Returns `(gguf_engine, photon_r_engine, tokenizer)`. For custom sharded architectures
-        (e.g. DeepSeek-V4.1 7-split MoE GGUF) not natively supported by HF's GGUF loader, use
-        `open_realtime_view` + `export_runtime_manifest` for the llama.cpp / C++ bridge.
+        - If `gguf_path` is a HuggingFace model directory containing `config.json` (including sharded
+          `model.safetensors.index.json` models like `DeepSeek-V2-Lite`), loads natively via
+          `AutoModelForCausalLM.from_pretrained` and wraps in `PhotonREngine`.
+        - If `gguf_path` is a GGUF file, shard (`0000k-of-0000N`), or GGUF shard directory, verifies
+          shard completeness (`require_complete=True`) and loads shard 1 via `gguf_file=`. For
+          multi-shard custom architectures not supported by HF's single-file `gguf_file=` loader
+          (e.g. DeepSeek-V4.1 7-split MoE GGUF), raises a clear message pointing to `lux gguf-view`
+          + `lux giant-plan`.
         """
         from transformers import AutoModelForCausalLM, AutoTokenizer
+        from photon_r.engine.runtime import PhotonREngine
+        from photon_r.retrofit.config import profile_from_hf_config
 
-        p = Path(gguf_path).resolve()
+        raw_p = Path(gguf_path).resolve()
+        # Sharded HuggingFace Safetensors directory (e.g. DeepSeek-V2-Lite / Qwen3.5 / Inkling)
+        if raw_p.is_dir() and (raw_p / "config.json").exists() and not list(raw_p.glob("*.gguf")):
+            tokenizer = AutoTokenizer.from_pretrained(str(raw_p), trust_remote_code=True)
+            model = AutoModelForCausalLM.from_pretrained(
+                str(raw_p),
+                dtype=dtype,
+                trust_remote_code=True,
+                low_cpu_mem_usage=True,
+            ).to(device)
+            model.eval()
+            prof = profile_from_hf_config(model.config)
+            adapters = PhotonAdapterBundle(prof, bottleneck_dim=bottleneck_dim, lora_rank=lora_rank).to(device=device)
+            photon_eng = PhotonREngine(
+                model, profile=prof, adapters=adapters, retrofit_config=retrofit_config, budget=budget
+            )
+            plan = GGUFPhotonPlan(
+                mode="hf_safetensors_sharded",
+                gguf_path=raw_p,
+                sidecar_path=Path(sidecar_path) if sidecar_path else None,
+                architecture=str(getattr(model.config, "model_type", "hf")),
+                profile=prof,
+                aliasing_pairs_c16=(),
+                aliasing_pairs_c64=(),
+                estimated_kv_bytes_128k_full_bf16=0,
+                estimated_kv_bytes_128k_photon_bf16=0,
+                kv_reduction_ratio=1.0,
+                split_count=max(1, len(list(raw_p.glob("*.safetensors")))),
+            )
+            return cls(plan=plan, adapters=adapters), photon_eng, tokenizer
+
+        # GGUF path (single file, any shard 0000k-of-0000N, or shard directory)
+        sidx = read_sharded_gguf_index(raw_p, read_tensors=False, require_complete=True)
+        p = sidx.primary_path
         gguf_eng = (
             cls.open_with_sidecar(p, sidecar_path, bottleneck_dim=bottleneck_dim, lora_rank=lora_rank)
             if sidecar_path is not None
             else cls.open_realtime_view(p, bottleneck_dim=bottleneck_dim, lora_rank=lora_rank)
         )
-        tokenizer = AutoTokenizer.from_pretrained(str(p.parent), gguf_file=p.name)
-        model = AutoModelForCausalLM.from_pretrained(
-            str(p.parent),
-            gguf_file=p.name,
-            dtype=dtype,
-            use_kernels=False,
-        ).to(device)
+        try:
+            tokenizer = AutoTokenizer.from_pretrained(str(p.parent), gguf_file=p.name)
+            model = AutoModelForCausalLM.from_pretrained(
+                str(p.parent),
+                gguf_file=p.name,
+                dtype=dtype,
+                use_kernels=False,
+            ).to(device)
+        except Exception as exc:
+            if sidx.is_sharded:
+                raise RuntimeError(
+                    f"HuggingFace `gguf_file=` cannot directly load {sidx.split_count}-shard GGUF "
+                    f"({p.name}, arch={sidx.primary_header.architecture!r}, {sidx.total_bytes / (1024**3):.1f} GB). "
+                    f"All {sidx.split_count}/{sidx.split_count} shards are verified complete; use "
+                    f"`lux gguf-view --gguf \"{p}\" --manifest-out manifest.json` and `lux giant-plan` "
+                    f"for C++/CUDA sharded execution, or load a sharded HuggingFace Safetensors directory."
+                ) from exc
+            raise
         model.eval()
         gguf_eng.adapters.to(device=device)
-        photon_eng = gguf_eng.attach_to_model(model, retrofit_config=retrofit_config)
+        photon_eng = gguf_eng.attach_to_model(model, retrofit_config=retrofit_config, budget=budget)
         return gguf_eng, photon_eng, tokenizer
 
     def export_runtime_manifest(self, out_path: str | Path) -> Path:
         """Export a JSON runtime manifest for custom C++ / llama.cpp runners (e.g., DeepSeek-V4.1 7-split)."""
         pl = self.plan
         p = pl.profile
+        sidx = read_sharded_gguf_index(pl.gguf_path, read_tensors=False, require_complete=False)
         payload = {
             "schema": "photon_r.gguf_runtime_manifest.v1",
             "mode": pl.mode,
@@ -539,6 +615,25 @@ class PhotonGGUFEngine:
             "architecture": pl.architecture,
             "model_name": p.name,
             "split_count": pl.split_count,
+            "sharding": {
+                "is_sharded": sidx.is_sharded,
+                "split_count": sidx.split_count,
+                "shards_found": len(sidx.shards),
+                "complete": sidx.complete,
+                "missing_indices": list(sidx.missing_indices),
+                "total_bytes": int(sidx.total_bytes),
+                "total_tensors": int(sidx.total_tensors),
+                "expected_total_tensors": sidx.expected_total_tensors,
+                "shards": [
+                    {
+                        "index": s.index,
+                        "file": s.path.name,
+                        "bytes": int(s.file_size),
+                        "tensors": int(s.tensor_count),
+                    }
+                    for s in sidx.shards
+                ],
+            },
             "layers": p.num_hidden_layers,
             "logical_layers": p.logical_num_layers,
             "kv_source_layers": list(p.kv_source_layers),

@@ -1,6 +1,6 @@
 # Lux
 
-**v0.6.0** · Python 3.10+ / PyTorch · [Noncommercial No-Fee License 1.2](LICENSE) · [変更履歴](CHANGELOG.md)
+**v0.6.1** · Python 3.10+ / PyTorch · [Noncommercial No-Fee License 1.2](LICENSE) · [変更履歴](CHANGELOG.md)
 
 **Lux**（内部エンジン名 **PHOTON-R**）は、既存の学習済み Transformer / GGUF モデルに対し、**ベース重みを一切改変せず（100% 凍結）** に超長文向け階層型 KV 圧縮・動的 Raw 復元・高速 CUDAGraph デコードを導入する推論エンジンです。富士通の階層型アーキテクチャ PHOTON（`arXiv:2512.20687`）および `kmizu/photon-plugin` の設計を出発点とし、以下の数理・システム機構を統合しています。
 
@@ -83,8 +83,8 @@ lux info
 # CPU のみでの end-to-end 校正＋推論動作確認（MiniQwen3.5）
 lux benchmark-cpu --steps 12
 
-# Mode 1: 未改造 GGUF をそのままリアルタイム PHOTON View として解析・マニフェスト出力します
-lux gguf-view --gguf /path/to/model.gguf --manifest-out artifacts/runtime_manifest.json
+# Mode 1: 未改造 GGUF（単体・分割シャード `0000k-of-0000N`・シャードディレクトリすべて対応）をそのまま解析・マニフェスト出力します
+lux gguf-view --gguf /path/to/model-dir-or-shard.gguf --manifest-out artifacts/runtime_manifest.json
 
 # Mode 2: 校正済みアダプタを .photon-r.gguf サイドカーまたは単体更新 .gguf として出力します（--force-fresh で埋め込み・既存出力の再利用を完全抑止）
 lux gguf-convert --gguf /path/to/model.gguf --adapter artifacts/photon_r_qwen35_4b_v04.safetensors --mode sidecar --out model.photon-r.gguf --force-fresh
@@ -94,8 +94,8 @@ lux gguf-convert --gguf /path/to/model.gguf --adapter artifacts/photon_r_qwen35_
 lux giant-plan --model deepseek-v41 --vram-gb 16 --ram-gb 64
 lux giant-plan --model qwen38-fn --vram-gb 16 --ram-gb 64
 
-# GGUF 単体ファイルからのワンコマンド推論（既定は CPU 安全実行、GPU 利用時は --device cuda --confirm-gpu を明示）
-lux gguf-run --gguf /path/to/model.gguf --prompt "長い文脈..." --query "質問" --max-new-tokens 64
+# GGUF 単体ファイル・シャード HF Safetensors ディレクトリからのワンコマンド推論（既定は CPU 安全実行、k8v4 CPU Backing・非同期昇格も選択可）
+lux gguf-run --gguf /path/to/model-or-hf-dir --backing-format k8v4 --async-prefetch --prompt "長い文脈..." --query "質問" --max-new-tokens 64
 
 # 実測 JSON から白背景 300 DPI の系統比較グラフおよびライトモード HTML レポートを生成します
 lux dashboard --sweep-json figures/measured/qwen35_5070ti_v04_sweep_compat.json --ultralong-json figures/measured/qwen35_5070ti_v04_scaling_rows.json --mainstream-json figures/measured/qwen35_5070ti_v05_mainstream_raw.json --out-dir figures/measured --prefix lux_qwen35_5070ti_v05
@@ -131,7 +131,8 @@ detach_photon_r(handle)
 - **Windows Zero-Triton 高速 Prefill / Decode (`torch_core/fast_deltanet.py`, `cuda_graph_decode.py`, `ragged_kv.py`)**：Batched-TRSM + 連続 `bmm` の `fast_deltanet_prefill()`、Blackwell 向け `repeat_interleave` 融合 SDPA、ベクトル化 Arena 更新、512 スロット単位スライス量子化、および単一 `PhotonCUDAGraphDecoder`（Looped 仮想層対応）を統合しています。
 - **Dual-Slot Min-Entropy 分割・分離 DC 合成・Zero-Breaker 保証 (`core/dual_slot.py`, `core/rope_dc.py`, `core/convex_guard.py`)**：相補質量保存（$m_1 + m_2 = C_b$）、Partial-RoPE / YaRN での DC 誤差厳密ゼロ（$\Delta_{\text{DC}} \equiv 0$）、および Post-RoPE 凸包制約による Breaker Spike 理論 0% 保証を備えています。
 - **超巨大モデル向け Strata / Sync-Strata / ExStrata 統合スイート (`giant/expert_cache.py`, `kva_prefill.py`, `kv_quant_stream.py`, `exstrata_gate.py`)**：Strata 75% KVA Split Prefill（可逆 `_ZeroMLPProxy`）、複数 GPU 間重複ゼロの `DisjointExpertOwnershipGuard` + `AdaptiveExpertCache`、Sync-Strata `apply_moe_tail_skip`（R4/R7/累積確率）と非対称 `k8v4` KV 量子化（`2.46x`）、Dual-Stream `AsyncKVPrefetcher`、`MessageBoundaryCache`、ExStrata `ε_A` 分布パリティゲート、および `lux giant-plan` を実装済みです。
-- **GGUF デュアルモード変換・解析基盤 (`gguf/codec.py`, `gguf/engine.py`)**：依存ゼロの GGUF v2/v3 リーダ／ライタにより、Mode 1（リアルタイム PHOTON View + 因果 Welford `OnlineDCTracker`）および Mode 2（`.photon-r.gguf` サイドカー／単体更新 `.gguf`）に対応し、Looped・Sparse MoE メタデータも自動検出します（`--force-fresh` により既存サイドカー・埋め込みアダプタのサイレント再利用を防止）。
+- **GGUF デュアルモード変換・シャード統合解析基盤 (`gguf/codec.py`, `gguf/engine.py`)**：依存ゼロの GGUF v2/v3 リーダ／ライタにより、単体ファイルだけでなく**マルチシャード GGUF（`*-00001-of-0000N.gguf`・任意途中シャード・ディレクトリ指定）**の自動解決・欠損検証・全シャード横断インデックス（`ShardedGGUFIndex`、実物 7 分割 322.59 GB `DeepSeek-V4.1-Flash` 1,043 テンソル検証済み）および**シャード HF Safetensors ディレクトリ読み込み**に対応します（`--force-fresh` により既存サイドカー・埋め込みアダプタのサイレント再利用を防止）。
+- **`TorchRaggedKVCache` ライブ `k8v4` CPU Raw Backing ＆ Dual-Stream 非同期昇格 (`torch_core/ragged_kv.py`)**：`EngineBudget(raw_backing_format="k8v4", enable_async_kv_prefetch=True)` により、GPU 上でチャンク一括量子化してから CPU へ退避することで PCIe D2H/H2D 転送量および CPU Raw Backing RAM を約 `2.46x` 削減します。
 - **DeepSeek-V4.1 向け鳩の巣包除原理と NoPE DC シフト (`core/inclusion_exclusion.py`)**：$\tau_{\text{unpack}}=32$ による親・葉包除原理減算および厳密不変（誤差 $< 10^{-12}$）な `attn_sink` NoPE DC シフトを実装済みです。
 - **単一 GGUF のワンコマンド直接推論 CLI (`lux gguf-run`, `cli.py`)**：CPU 既定・GPU 安全ガード（`--confirm-gpu`）付きで GGUF＋サイドカー／アダプタ推論を実行する CLI を実装済みです（実物大規模 GGUF の GPU 計測および GGUF 本体での MoE/Looped ディスパッチ実行は今後の拡張対象）。
 - **DeepSeek-V4.1 MLA 射影プロキシと `llama.cpp` 量子化カーネル直結 ［計画］**：4-plane KV 自動検出とマニフェスト出力（[deepseek_v41_photon_manifest.json](artifacts/deepseek_v41_photon_manifest.json)）までは完了していますが、HF 側 MLA 射影フックおよび `llama.cpp` C++ 側 KV キャッシュ差し替えは未着手です。
@@ -225,7 +226,7 @@ detach_photon_r(handle)
 
 ## 開発と検証
 
-CPU のみで全 45 件の単体・結合テスト（`photon_r.giant` の KVA 可逆 MoE スキップ・Disjoint Expert Cache・MoE Tail-Skip・`k8v4`・`AsyncKVPrefetcher`・`MessageBoundaryCache`・ExStrata `ε_A` ゲート・`lux giant-plan`・`gguf-convert --force-fresh`、ネイティブ HF `Inkling2LoopForCausalLM` / `Qwen4ExpForCausalLM` 実クラス厳密一致＆圧縮、Phase F 近接シナジー・未回収語レスキュー、Semigroup 256x/512x 結合、残余親 4 エッジケース、Zero-Breaker、FastDeltaNet 厳密等価、鳩の巣包除原理、T2MLR、投機的ロールバック、GGUF ラウンドトリップ、`lux gguf-run` CLI ガード、ライトモードグラフ生成）を実行できます。
+CPU のみで全 48 件の単体・結合テスト（マルチシャード GGUF 自動解決・欠損検出・シャード変換・12 分割 HF Safetensors 読み込み、ライブ `k8v4` CPU Raw Backing 昇格＆ロールバック、`photon_r.giant` の KVA 可逆 MoE スキップ・Disjoint Expert Cache・MoE Tail-Skip・`k8v4`・`AsyncKVPrefetcher`・`MessageBoundaryCache`・ExStrata `ε_A` ゲート・`lux giant-plan`・`gguf-convert --force-fresh`、ネイティブ HF `Inkling2LoopForCausalLM` / `Qwen4ExpForCausalLM` 実クラス厳密一致＆圧縮、Phase F 近接シナジー・未回収語レスキュー、Semigroup 256x/512x 結合、残余親 4 エッジケース、Zero-Breaker、FastDeltaNet 厳密等価、鳩の巣包除原理、T2MLR、投機的ロールバック、GGUF ラウンドトリップ、`lux gguf-run` CLI ガード、ライトモードグラフ生成）を実行できます。
 
 ```sh
 # Windows PowerShell (GPU に一切触れずに検証します)

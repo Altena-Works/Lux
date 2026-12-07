@@ -2,8 +2,13 @@
 
 from photon_r.gguf.codec import (
     GGUFHeader,
+    GGUFShardInfo,
     GGUFTensorInfo,
+    GGUFTensorLocation,
+    ShardedGGUFIndex,
     read_gguf_header,
+    read_sharded_gguf_index,
+    resolve_gguf_shards,
     write_photon_sidecar_gguf,
     write_updated_gguf,
 )
@@ -16,8 +21,13 @@ from photon_r.gguf.engine import (
 
 __all__ = [
     "GGUFHeader",
+    "GGUFShardInfo",
     "GGUFTensorInfo",
+    "GGUFTensorLocation",
+    "ShardedGGUFIndex",
     "read_gguf_header",
+    "read_sharded_gguf_index",
+    "resolve_gguf_shards",
     "write_photon_sidecar_gguf",
     "write_updated_gguf",
     "profile_from_gguf",

@@ -21,7 +21,6 @@ import torch
 import torch.nn as nn
 
 from photon_r.retrofit.config import ModelProfile
-from photon_r.retrofit.hf_proxy import locate_decoder_layers
 
 
 @dataclass(frozen=True)
@@ -131,6 +130,8 @@ def kva_prefill_context(
     if not plan.enabled:
         yield {}
         return
+
+    from photon_r.retrofit.hf_proxy import locate_decoder_layers
 
     layers = locate_decoder_layers(model)
     originals: list[tuple[Any, str, nn.Module]] = []

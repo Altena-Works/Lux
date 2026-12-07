@@ -214,6 +214,8 @@ class EngineBudget:
     breaker_consecutive_steps: int = 3
     engram_window_sizes: tuple[int, ...] = (8, 16)
     engram_winnow_stride: int = 4
+    raw_backing_format: str = "bf16"  # "bf16" | "k8v4" | "k8" | "k4"
+    enable_async_kv_prefetch: bool = False
 
 
 def qwen35_4b_profile(rope_theta: float = 10_000_000.0) -> ModelProfile:

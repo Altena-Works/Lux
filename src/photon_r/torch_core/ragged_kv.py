@@ -22,6 +22,11 @@ from photon_r.engine.page_table import (
     pack_page_descriptor,
     unpack_page_descriptor,
 )
+from photon_r.giant.kv_quant_stream import (
+    QuantizedKVBlock,
+    dequantize_k8v4,
+    quantize_k8v4,
+)
 from photon_r.retrofit.config import EngineBudget, ModelProfile, RetrofitConfig
 from photon_r.torch_core.adapter import CompressedTorchBlock, PhotonAdapterBundle, PhotonLayerAdapter
 from photon_r.torch_core.rope_ops import (
@@ -45,9 +50,36 @@ _ARENA_MASK_VAL = -1e9
 class _RawTorchBlock:
     block_id: int
     start_pos: int
-    keys_pre_cpu: torch.Tensor  # (B, H_kv, C_b, D) stored on CPU RAM backing store
-    values_cpu: torch.Tensor  # (B, H_kv, C_b, D)
+    keys_pre_cpu: torch.Tensor | None  # (B, H_kv, C_b, D) stored on CPU RAM backing store (bf16/fp32)
+    values_cpu: torch.Tensor | None  # (B, H_kv, C_b, D)
     positions: torch.Tensor  # (C_b,) int64
+    k8v4_cpu: QuantizedKVBlock | None = None  # Compact asymmetric quantized CPU backing (2.46x smaller!)
+
+    def materialize(
+        self, device: torch.device | str = "cpu", dtype: torch.dtype | None = None
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """Materialize `(keys_pre, values)` onto `device`, dequantizing on-device when `k8v4` backed."""
+        if self.k8v4_cpu is not None:
+            return dequantize_k8v4(self.k8v4_cpu, device=device, dtype=dtype)
+        assert self.keys_pre_cpu is not None and self.values_cpu is not None
+        nb = torch.device(device).type == "cuda"
+        if dtype is None:
+            return (
+                self.keys_pre_cpu.to(device=device, non_blocking=nb),
+                self.values_cpu.to(device=device, non_blocking=nb),
+            )
+        return (
+            self.keys_pre_cpu.to(device=device, dtype=dtype, non_blocking=nb),
+            self.values_cpu.to(device=device, dtype=dtype, non_blocking=nb),
+        )
+
+    def nbytes(self) -> int:
+        pos_b = int(self.positions.numel() * self.positions.element_size())
+        if self.k8v4_cpu is not None:
+            return self.k8v4_cpu.nbytes + pos_b
+        kb = int(self.keys_pre_cpu.numel() * self.keys_pre_cpu.element_size()) if self.keys_pre_cpu is not None else 0
+        vb = int(self.values_cpu.numel() * self.values_cpu.element_size()) if self.values_cpu is not None else 0
+        return kb + vb + pos_b
 
 
 @dataclass
@@ -290,9 +322,12 @@ class _LayerRaggedState:
         breaker_thresh: float,
         breaker_consecutive: int,
         backing_dtype: torch.dtype = torch.float32,
+        backing_format: str = "bf16",
         compact_group: int = 1,
         static_arena_cap: int | None = None,
     ) -> None:
+        if backing_format not in ("bf16", "k8v4", "k8", "k4"):
+            raise ValueError(f"Unsupported backing_format: {backing_format!r}")
         self.layer_id = layer_id
         self.adapter = adapter
         self.block_size = block_size
@@ -303,6 +338,7 @@ class _LayerRaggedState:
         self.breaker_thresh = breaker_thresh
         self.breaker_consecutive = breaker_consecutive
         self.backing_dtype = backing_dtype
+        self.backing_format = str(backing_format)
         self.compact_group = max(1, int(compact_group))
         self.static_arena_cap = static_arena_cap
         # Phase E reversible non-positive compressed background gate (strictly <= 0 -> preserves Zero-Breaker!)
@@ -450,9 +486,18 @@ class _LayerRaggedState:
                 else None
             )
 
-            offload_dtype = torch.bfloat16 if store_bf16 else self.backing_dtype
-            bk_cpu_all = bk_all.detach().to(device="cpu", dtype=offload_dtype, non_blocking=(device.type == "cuda"))
-            bv_cpu_all = bv_all.detach().to(device="cpu", dtype=offload_dtype, non_blocking=(device.type == "cuda"))
+            use_q_backing = (self.backing_format in ("k8v4", "k8", "k4")) and (not torch.is_grad_enabled())
+            q_chunk_cpu: QuantizedKVBlock | None = None
+            bk_cpu_all: torch.Tensor | None = None
+            bv_cpu_all: torch.Tensor | None = None
+            if use_q_backing:
+                q_chunk_cpu = quantize_k8v4(
+                    bk_all.detach(), bv_all.detach(), fmt=self.backing_format
+                ).to_cpu(non_blocking=(device.type == "cuda"))
+            else:
+                offload_dtype = torch.bfloat16 if store_bf16 else self.backing_dtype
+                bk_cpu_all = bk_all.detach().to(device="cpu", dtype=offload_dtype, non_blocking=(device.type == "cuda"))
+                bv_cpu_all = bv_all.detach().to(device="cpu", dtype=offload_dtype, non_blocking=(device.type == "cuda"))
             bp_cpu_all = bp_all.detach().to(device="cpu", non_blocking=(device.type == "cuda"))
 
             # Single-copy Contiguous GPU Arena write (leaf mode when compact_group == 1 or naive_mode)
@@ -544,13 +589,24 @@ class _LayerRaggedState:
                 s1 = s0 + self.block_size
                 start_p = bp_starts[j]
                 p_bar_j = float(start_p) + 0.5 * float(self.block_size - 1)
-                self.raw_backing[bid] = _RawTorchBlock(
-                    block_id=bid,
-                    start_pos=start_p,
-                    keys_pre_cpu=bk_cpu_all[:, :, s0:s1, :],
-                    values_cpu=bv_cpu_all[:, :, s0:s1, :],
-                    positions=bp_cpu_all[s0:s1],
-                )
+                if q_chunk_cpu is not None:
+                    self.raw_backing[bid] = _RawTorchBlock(
+                        block_id=bid,
+                        start_pos=start_p,
+                        keys_pre_cpu=None,
+                        values_cpu=None,
+                        positions=bp_cpu_all[s0:s1],
+                        k8v4_cpu=q_chunk_cpu.slice_seq(s0, s1),
+                    )
+                else:
+                    assert bk_cpu_all is not None and bv_cpu_all is not None
+                    self.raw_backing[bid] = _RawTorchBlock(
+                        block_id=bid,
+                        start_pos=start_p,
+                        keys_pre_cpu=bk_cpu_all[:, :, s0:s1, :],
+                        values_cpu=bv_cpu_all[:, :, s0:s1, :],
+                        positions=bp_cpu_all[s0:s1],
+                    )
                 # Clone only the few recent blocks that survive demotion so the 2048-tok bk_all frees immediately
                 if j >= keep_raw_from:
                     self.raw_resident[bid] = (
@@ -937,7 +993,8 @@ class _LayerRaggedState:
             if res is not None:
                 bk, bv, bp = res
             else:
-                bk, bv, bp = raw.keys_pre_cpu, raw.values_cpu, raw.positions
+                bk, bv = raw.materialize(device="cpu")
+                bp = raw.positions
             self.tail_k = bk[:, :, :keep, :]
             self.tail_v = bv[:, :, :keep, :]
             self.tail_pos = bp[:keep]
@@ -973,14 +1030,18 @@ class _LayerRaggedState:
                     changed = True
         return changed
 
+    def raw_backing_bytes(self) -> int:
+        return sum(rb.nbytes() for rb in self.raw_backing.values())
+
     def promote_to_raw(self, block_id: int, device: torch.device | str, *, circuit_breaker: bool = False) -> None:
         if block_id not in self.raw_resident:
             raw = self.raw_backing[block_id]
             res_dtype = torch.bfloat16 if (not torch.is_grad_enabled() and torch.device(device).type == "cuda") else torch.float32
+            rk, rv = raw.materialize(device=device, dtype=res_dtype)
             self.raw_resident[block_id] = (
-                raw.keys_pre_cpu.to(device=device, dtype=res_dtype, non_blocking=True),
-                raw.values_cpu.to(device=device, dtype=res_dtype, non_blocking=True),
-                raw.positions.to(device=device),
+                rk,
+                rv,
+                raw.positions.to(device=device, non_blocking=(torch.device(device).type == "cuda")),
             )
         flags = FLAG_CIRCUIT_PROMOTED if circuit_breaker else 0
         self.descriptors[block_id] = pack_page_descriptor(
@@ -1868,12 +1929,14 @@ class TorchRaggedKVCache:
         use_sched_a: bool = False,
         static_arena_cap: int | None = None,
         promote_min_depth: float = 0.0,
+        backing_format: str | None = None,
     ) -> None:
         self.profile = profile
         self.adapters = adapters
         self.rcfg = retrofit_config if retrofit_config is not None else RetrofitConfig()
         self.budget = budget if budget is not None else EngineBudget()
         self.promote_min_depth = float(promote_min_depth)
+        self.backing_format = str(backing_format if backing_format is not None else self.budget.raw_backing_format)
 
         if compact_groups is not None:
             grp_map = dict(compact_groups)
@@ -1893,6 +1956,7 @@ class TorchRaggedKVCache:
                 hysteresis_ttl=self.budget.hysteresis_ttl_steps,
                 breaker_thresh=self.budget.breaker_attention_threshold,
                 breaker_consecutive=self.budget.breaker_consecutive_steps,
+                backing_format=self.backing_format,
                 compact_group=grp_map.get(lid, 1),
                 static_arena_cap=static_arena_cap,
             )
@@ -1914,6 +1978,30 @@ class TorchRaggedKVCache:
     def get_seq_length(self, layer_id: int | None = None) -> int:
         lid = self.profile.kv_source_layers[0] if layer_id is None else layer_id
         return self.layer_states[lid].total_tokens
+
+    def raw_backing_bytes(self) -> int:
+        """Total CPU RAM bytes occupied by Tier-0 raw KV backing blocks across all KV layers."""
+        return sum(st.raw_backing_bytes() for st in self.layer_states.values())
+
+    def raw_backing_summary(self) -> dict[str, float | int | str]:
+        """Return CPU raw backing telemetry (actual MB vs BF16-equivalent MB & compression ratio)."""
+        total_b = self.raw_backing_bytes()
+        n_blks = sum(len(st.raw_backing) for st in self.layer_states.values())
+        bf16_b = 0
+        for st in self.layer_states.values():
+            for rb in st.raw_backing.values():
+                if rb.k8v4_cpu is not None:
+                    bf16_b += rb.k8v4_cpu.bf16_equiv_bytes + int(rb.positions.numel() * rb.positions.element_size())
+                else:
+                    bf16_b += rb.nbytes()
+        return {
+            "format": self.backing_format,
+            "num_blocks": n_blks,
+            "total_bytes": total_b,
+            "total_mb": round(total_b / (1024.0 * 1024.0), 3),
+            "bf16_equiv_mb": round(bf16_b / (1024.0 * 1024.0), 3),
+            "compression_ratio": round(float(bf16_b) / float(max(1, total_b)), 3),
+        }
 
     def set_compressed_background_gate(self, gate_bias: float) -> None:
         """Apply reversible non-positive compressed background gate (<= 0.0) across all KV layers."""
@@ -2069,6 +2157,7 @@ class TorchRaggedKVCache:
                 if k_raw_per_layer is not None
                 else max(1, int(round(float(budget_tier0_blocks) / float(n_active))))
             )
+            promote_plan: dict[int, list[int]] = {}
             for row, lid in enumerate(lids):
                 st = self.layer_states[lid]
                 recent_blocks = max(1, st.recent_window_tokens // st.block_size)
@@ -2088,9 +2177,41 @@ class TorchRaggedKVCache:
                 for bid in list(st._raw_bids):
                     if bid < recent_start and bid not in promote_set:
                         st.demote_to_tier2(bid)
-                for bid in sorted(promote_set):
-                    st.promote_to_raw(bid, device=device)
-                promoted_map[lid] = sorted(promote_set)
+                promote_plan[lid] = sorted(promote_set)
+
+            dev_obj = torch.device(device)
+            if self.budget.enable_async_kv_prefetch and dev_obj.type == "cuda":
+                copy_stream = torch.cuda.Stream(device=dev_obj)
+                compute_stream = torch.cuda.current_stream(device=dev_obj)
+                staged: dict[tuple[int, int], tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.cuda.Event]] = {}
+                res_dtype = torch.bfloat16 if not torch.is_grad_enabled() else torch.float32
+                with torch.cuda.stream(copy_stream):
+                    for lid in lids:
+                        st = self.layer_states[lid]
+                        for bid in promote_plan[lid]:
+                            if bid not in st.raw_resident:
+                                raw = st.raw_backing[bid]
+                                rk, rv = raw.materialize(device=dev_obj, dtype=res_dtype)
+                                rp = raw.positions.to(device=dev_obj, non_blocking=True)
+                                ev = torch.cuda.Event()
+                                ev.record(copy_stream)
+                                staged[(lid, bid)] = (rk, rv, rp, ev)
+                for lid in lids:
+                    st = self.layer_states[lid]
+                    for bid in promote_plan[lid]:
+                        item = staged.get((lid, bid))
+                        if item is not None:
+                            rk, rv, rp, ev = item
+                            compute_stream.wait_event(ev)
+                            st.raw_resident[bid] = (rk, rv, rp)
+                        st.promote_to_raw(bid, device=dev_obj)
+                    promoted_map[lid] = promote_plan[lid]
+            else:
+                for lid in lids:
+                    st = self.layer_states[lid]
+                    for bid in promote_plan[lid]:
+                        st.promote_to_raw(bid, device=device)
+                    promoted_map[lid] = promote_plan[lid]
             return promoted_map
 
         # Classic v0.1/v0.2 KKT Water-Filling path (preserved for full backwards compatibility)

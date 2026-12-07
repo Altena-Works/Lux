@@ -52,6 +52,33 @@ class QuantizedKVBlock:
     def compression_ratio(self) -> float:
         return float(self.bf16_equiv_bytes) / float(max(1, self.nbytes))
 
+    def to_cpu(self, *, non_blocking: bool = False) -> QuantizedKVBlock:
+        """Transfer quantized tensors to CPU RAM (2.46x smaller PCIe D2H payload than BF16)."""
+        return QuantizedKVBlock(
+            fmt=self.fmt,
+            k_q=self.k_q.to(device="cpu", non_blocking=non_blocking),
+            k_scale=self.k_scale.to(device="cpu", non_blocking=non_blocking),
+            v_q=self.v_q.to(device="cpu", non_blocking=non_blocking),
+            v_scale=self.v_scale.to(device="cpu", non_blocking=non_blocking),
+            group_size=self.group_size,
+            orig_shape=self.orig_shape,
+            orig_dtype=self.orig_dtype,
+        )
+
+    def slice_seq(self, s0: int, s1: int) -> QuantizedKVBlock:
+        """Zero-copy slice along the sequence dimension (dim 2 of `(B, H_kv, T, D)`)."""
+        new_shape = (*self.orig_shape[:-2], int(s1 - s0), self.orig_shape[-1])
+        return QuantizedKVBlock(
+            fmt=self.fmt,
+            k_q=self.k_q[..., s0:s1, :],
+            k_scale=self.k_scale[..., s0:s1, :, :],
+            v_q=self.v_q[..., s0:s1, :],
+            v_scale=self.v_scale[..., s0:s1, :, :],
+            group_size=self.group_size,
+            orig_shape=new_shape,
+            orig_dtype=self.orig_dtype,
+        )
+
 
 def _quant_sym_int8(x: torch.Tensor, group_size: int) -> tuple[torch.Tensor, torch.Tensor]:
     shape = x.shape

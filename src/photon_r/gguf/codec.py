@@ -14,12 +14,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 import io
 from pathlib import Path
+import re
 import struct
 from typing import Any, BinaryIO
 import numpy as np
 
 GGUF_MAGIC = b"GGUF"
 GGUF_DEFAULT_ALIGNMENT = 32
+_SPLIT_GGUF_RE = re.compile(r"^(?P<prefix>.+)-(?P<idx>\d{5})-of-(?P<total>\d{5})\.gguf$", re.IGNORECASE)
 
 # GGUF value type codes (spec v3)
 GGUF_TYPE_UINT8 = 0
@@ -81,6 +83,189 @@ class GGUFHeader:
 
     def has_embedded_photon(self) -> bool:
         return bool(self.metadata.get("photon_r.enabled", False))
+
+
+@dataclass(frozen=True)
+class GGUFShardInfo:
+    """Header summary for a single shard in a single-file or multi-shard GGUF set."""
+
+    index: int  # 0-based shard index (`split.no`)
+    path: Path
+    file_size: int
+    tensor_count: int
+    data_offset: int
+    alignment: int
+
+
+@dataclass(frozen=True)
+class GGUFTensorLocation:
+    """Exact shard & byte location of a tensor inside a sharded GGUF model."""
+
+    shard_index: int
+    shard_path: Path
+    info: GGUFTensorInfo
+    absolute_offset: int
+
+
+@dataclass(frozen=True)
+class ShardedGGUFIndex:
+    """Unified zero-copy index spanning ALL shards of a split GGUF (or a single GGUF)."""
+
+    primary_path: Path
+    primary_header: GGUFHeader
+    split_count: int
+    shards: tuple[GGUFShardInfo, ...]
+    missing_indices: tuple[int, ...]
+    total_bytes: int
+    total_tensors: int
+    expected_total_tensors: int | None
+    tensor_map: dict[str, GGUFTensorLocation]
+
+    @property
+    def is_sharded(self) -> bool:
+        return self.split_count > 1
+
+    @property
+    def complete(self) -> bool:
+        if len(self.missing_indices) > 0 or len(self.shards) != self.split_count:
+            return False
+        if self.expected_total_tensors is not None and self.total_tensors != self.expected_total_tensors:
+            return False
+        return True
+
+    def read_tensor_raw(self, name: str, nbytes: int) -> bytes:
+        """Read `nbytes` of raw tensor payload directly from the owning shard (zero full-file load)."""
+        loc = self.tensor_map[name]
+        with loc.shard_path.open("rb") as f:
+            f.seek(loc.absolute_offset, io.SEEK_SET)
+            return _read_exact(f, int(nbytes))
+
+
+def resolve_gguf_shards(
+    path: str | Path,
+    *,
+    require_complete: bool = False,
+) -> tuple[Path, tuple[Path, ...], int, tuple[int, ...]]:
+    """Resolve a single GGUF, ANY shard (`*-0000k-of-0000N.gguf`), or a shard directory to `(primary, shards, split_count, missing_indices)`.
+
+    Always normalizes `primary` to shard 1 (`00001-of-NNNNN.gguf`) so architecture & tokenizer
+    metadata are read accurately even when a caller passes shard 3 or the parent directory!
+    """
+    p = Path(path)
+    if p.is_dir():
+        candidates = sorted(
+            f for f in p.glob("*.gguf") if not f.name.lower().endswith(".photon-r.gguf")
+        )
+        if not candidates:
+            raise FileNotFoundError(f"No .gguf files found in directory: {p}")
+        split_cands = [f for f in candidates if _SPLIT_GGUF_RE.match(f.name)]
+        if split_cands:
+            # Prefer shard 00001 of the first split group in the directory
+            first_match = _SPLIT_GGUF_RE.match(split_cands[0].name)
+            assert first_match is not None
+            prefix = first_match.group("prefix")
+            total = int(first_match.group("total"))
+            p = p / f"{prefix}-00001-of-{total:05d}.gguf"
+            if not p.exists():
+                p = split_cands[0]
+        else:
+            p = candidates[0]
+
+    if not p.exists():
+        raise FileNotFoundError(f"GGUF path does not exist: {p}")
+
+    m = _SPLIT_GGUF_RE.match(p.name)
+    if m is None:
+        hdr = read_gguf_header(p, read_tensors=False)
+        split_cnt = int(hdr.metadata.get("split.count", 1) or 1)
+        return p, (p,), max(1, split_cnt), ()
+
+    prefix = m.group("prefix")
+    fn_total = int(m.group("total"))
+    parent = p.parent
+    expected_paths = [parent / f"{prefix}-{i:05d}-of-{fn_total:05d}.gguf" for i in range(1, fn_total + 1)]
+    present = tuple(ep for ep in expected_paths if ep.exists())
+    missing = tuple(i for i, ep in enumerate(expected_paths) if not ep.exists())
+
+    primary = expected_paths[0]
+    if not primary.exists():
+        if require_complete:
+            raise FileNotFoundError(
+                f"Primary GGUF shard 00001 missing: {primary} (missing indices={missing})"
+            )
+        primary = present[0]
+
+    # Cross-check split.count declared inside shard 1's header
+    hdr1 = read_gguf_header(primary, read_tensors=False)
+    hdr_total = int(hdr1.metadata.get("split.count", fn_total) or fn_total)
+    split_cnt = max(fn_total, hdr_total)
+    if split_cnt > fn_total:
+        extra_missing = tuple(range(fn_total, split_cnt))
+        missing = missing + extra_missing
+
+    if require_complete and missing:
+        missing_names = [f"{prefix}-{i + 1:05d}-of-{split_cnt:05d}.gguf" for i in missing]
+        raise FileNotFoundError(
+            f"Incomplete sharded GGUF set ({len(present)}/{split_cnt} present); missing: {', '.join(missing_names)}"
+        )
+    return primary, present, split_cnt, missing
+
+
+def read_sharded_gguf_index(
+    path: str | Path,
+    *,
+    read_tensors: bool = False,
+    require_complete: bool = False,
+) -> ShardedGGUFIndex:
+    """Build a unified `ShardedGGUFIndex` across all shards of a split GGUF (or single GGUF) in milliseconds."""
+    primary, shard_paths, split_cnt, missing = resolve_gguf_shards(path, require_complete=require_complete)
+    primary_hdr = read_gguf_header(primary, read_tensors=read_tensors)
+
+    shards: list[GGUFShardInfo] = []
+    tensor_map: dict[str, GGUFTensorLocation] = {}
+    total_bytes = 0
+    total_tensors = 0
+
+    for sp in shard_paths:
+        hdr = primary_hdr if sp == primary else read_gguf_header(sp, read_tensors=read_tensors)
+        m = _SPLIT_GGUF_RE.match(sp.name)
+        s_idx = int(hdr.metadata.get("split.no", (int(m.group("idx")) - 1) if m else len(shards)))
+        fsize = int(sp.stat().st_size)
+        shards.append(
+            GGUFShardInfo(
+                index=s_idx,
+                path=sp,
+                file_size=fsize,
+                tensor_count=hdr.tensor_count,
+                data_offset=hdr.data_offset,
+                alignment=hdr.alignment,
+            )
+        )
+        total_bytes += fsize
+        total_tensors += hdr.tensor_count
+        if read_tensors:
+            for t in hdr.tensors:
+                tensor_map[t.name] = GGUFTensorLocation(
+                    shard_index=s_idx,
+                    shard_path=sp,
+                    info=t,
+                    absolute_offset=hdr.data_offset + t.offset,
+                )
+
+    shards.sort(key=lambda s: s.index)
+    exp_tensors_raw = primary_hdr.metadata.get("split.tensors.count", None)
+    exp_tensors = int(exp_tensors_raw) if exp_tensors_raw is not None else None
+    return ShardedGGUFIndex(
+        primary_path=primary,
+        primary_header=primary_hdr,
+        split_count=split_cnt,
+        shards=tuple(shards),
+        missing_indices=missing,
+        total_bytes=total_bytes,
+        total_tensors=total_tensors,
+        expected_total_tensors=exp_tensors,
+        tensor_map=tensor_map,
+    )
 
 
 def _read_exact(f: BinaryIO, n: int) -> bytes:
@@ -288,8 +473,12 @@ def write_updated_gguf(
 ) -> Path:
     """Create a self-contained updated GGUF v3 preserving ALL original base weights bit-for-bit
     while embedding `photon_r.*` metadata and `photon.*` FP32 adapter tensors.
+
+    When `base_gguf_path` points to a sharded GGUF (directory or any shard `0000k-of-0000N`),
+    automatically targets shard 1 (`00001-of-0000N`) so shards 2..N stay untouched zero-copy!
     """
-    src = Path(base_gguf_path)
+    primary, _, split_cnt, _ = resolve_gguf_shards(base_gguf_path, require_complete=False)
+    src = Path(primary)
     dst = Path(out_gguf_path)
     dst.parent.mkdir(parents=True, exist_ok=True)
     hdr = read_gguf_header(src, read_tensors=True)
@@ -328,6 +517,7 @@ def write_updated_gguf(
     added_meta = {
         "photon_r.enabled": True,
         "photon_r.format_version": 2,
+        **({"photon_r.split_count": int(split_cnt), "photon_r.embedded_shard_no": 0} if split_cnt > 1 else {}),
         **photon_metadata,
     }
     ordered_names = sorted(photon_tensors_f32.keys())

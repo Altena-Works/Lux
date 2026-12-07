@@ -223,3 +223,67 @@ def test_gguf_convert_never_silently_reuses_stale_sidecar(tmp_path) -> None:
     PhotonGGUFEngine.convert_and_save(base_p, eng0.adapters, upd_p, mode="updated_gguf")
     assert PhotonGGUFEngine.open_realtime_view(upd_p, ignore_embedded=False).plan.mode == "embedded_updated"
     assert PhotonGGUFEngine.open_realtime_view(upd_p, ignore_embedded=True).plan.mode == "realtime_view"
+
+
+def test_ragged_kv_live_k8v4_backing_promote_rollback_and_cli() -> None:
+    """Verify live `backing_format='k8v4'` inside TorchRaggedKVCache (2.4x RAM cut + promote + rollback + parity)."""
+    from photon_r.cli import build_parser
+    from photon_r.retrofit.config import EngineBudget, ModelProfile, RetrofitConfig
+    from photon_r.torch_core.adapter import PhotonAdapterBundle
+    from photon_r.torch_core.ragged_kv import TorchRaggedKVCache, ragged_attention_forward
+
+    torch.manual_seed(11)
+    prof = ModelProfile(
+        name="tiny-k8v4",
+        num_hidden_layers=2,
+        hidden_size=128,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        head_dim=64,
+        rotary_dim=32,
+        rope_theta=10_000.0,
+        max_position_embeddings=4096,
+        layer_types=("full_attention", "full_attention"),
+        kv_source_layers=(0, 1),
+    )
+    adapters = PhotonAdapterBundle(prof, bottleneck_dim=32, lora_rank=4)
+    rcfg = RetrofitConfig(tier2_block_size=16, sink_tokens=4, recent_window_tokens=16)
+
+    c_bf16 = TorchRaggedKVCache(prof, adapters, rcfg, EngineBudget(raw_backing_format="bf16"))
+    c_k8v4 = TorchRaggedKVCache(prof, adapters, rcfg, EngineBudget(raw_backing_format="k8v4"))
+
+    t_len = 132  # 4 sink + 8 full blocks of 16 tokens
+    pos = torch.arange(t_len, dtype=torch.long)
+    k = torch.randn(1, 2, t_len, 64)
+    v = torch.randn(1, 2, t_len, 64)
+    q = torch.randn(1, 4, 1, 64)
+    q_pos = torch.tensor([t_len], dtype=torch.long)
+
+    with torch.no_grad():
+        for lid in prof.kv_source_layers:
+            c_bf16.layer_states[lid].append_kv(k, v, pos)
+            c_k8v4.layer_states[lid].append_kv(k, v, pos)
+
+        s_bf16 = c_bf16.raw_backing_summary()
+        s_k8v4 = c_k8v4.raw_backing_summary()
+        assert s_k8v4["format"] == "k8v4" and s_k8v4["num_blocks"] == s_bf16["num_blocks"] == 16
+        assert float(s_k8v4["compression_ratio"]) >= 2.25, f"Expected >=2.25x vs BF16, got {s_k8v4}"
+        assert int(s_k8v4["total_bytes"]) < int(s_bf16["total_bytes"])
+
+        # Promote an evicted older block (bid=0) from k8v4 CPU backing and verify attention parity vs BF16!
+        for c in (c_bf16, c_k8v4):
+            c.layer_states[0].promote_to_raw(0, device="cpu")
+        out_bf16, _ = ragged_attention_forward(q, q_pos, c_bf16.layer_states[0])
+        out_k8v4, _ = ragged_attention_forward(q, q_pos, c_k8v4.layer_states[0])
+        cos = torch.nn.functional.cosine_similarity(out_bf16.float().flatten(), out_k8v4.float().flatten(), dim=0).item()
+        assert cos > 0.99, f"Expected live k8v4 promoted attention cosine > 0.99, got {cos}"
+
+        # Rollback across a block boundary must cleanly materialize k8v4 block back into staging tail!
+        c_k8v4.layer_states[0].rollback_tokens(5)
+        assert c_k8v4.layer_states[0].total_tokens == t_len - 5
+        assert c_k8v4.layer_states[0].tail_k is not None and c_k8v4.layer_states[0].tail_k.shape[2] == 11
+
+    # Verify CLI parser accepts --backing-format k8v4 --async-prefetch
+    parser = build_parser()
+    args = parser.parse_args(["gguf-run", "--gguf", "dummy.gguf", "--prompt", "hi", "--backing-format", "k8v4", "--async-prefetch"])
+    assert args.backing_format == "k8v4" and args.async_prefetch is True

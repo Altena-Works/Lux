@@ -37,7 +37,7 @@ def default_sched_a_groups(profile: ModelProfile) -> dict[int, int]:
     On Qwen3.5-4B (layers 3,7,11,15,19,23,27,31 out of 32):
       [32, 32, 32, 32, 16, 16, 16, 32] -> 372.4x harmonic cold compression (>260x resident @ 512K!).
     """
-    denom = float(max(1, profile.num_hidden_layers - 1))
+    denom = float(max(1, profile.logical_num_layers - 1))
     groups: dict[int, int] = {}
     for lid in profile.kv_source_layers:
         d_l = float(lid) / denom

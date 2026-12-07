@@ -111,6 +111,8 @@ def _prefill_lux_v03(
 
     last_logits = None
     for start in range(0, doc_len, chunk_size):
+        if start > 0 and (start % (chunk_size * 128)) == 0:
+            torch.cuda.empty_cache()
         end = min(doc_len, start + chunk_size)
         chunk = input_ids[:, start:end]
         pos = torch.arange(start, end, device=device, dtype=torch.long).unsqueeze(0)

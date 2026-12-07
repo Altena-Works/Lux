@@ -1,0 +1,1598 @@
+[
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_HotpotQA",
+    "id": "hotpotqa_0_a30caa5d",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 9326,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "The Rebirth",
+      "prompt_tokens": 9326.0,
+      "ttft_s": 3.3617475999926683,
+      "decode_tok_s": 15.576073281993578,
+      "peak_vram_gb": 9.35425329208374,
+      "resident_kv_slots": 9329.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "The Rebirth",
+      "prompt_tokens": 9326.0,
+      "ttft_s": 5.172957200004021,
+      "decode_tok_s": 16.03637477503366,
+      "peak_vram_gb": 9.233034610748291,
+      "resident_kv_slots": 1920.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_HotpotQA",
+    "id": "hotpotqa_1_fddb2049",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 9411,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Formula E",
+      "prompt_tokens": 9411.0,
+      "ttft_s": 2.0091325000103097,
+      "decode_tok_s": 20.743961433559573,
+      "peak_vram_gb": 9.355230808258057,
+      "resident_kv_slots": 9413.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Australian Supercars Championship",
+      "prompt_tokens": 9411.0,
+      "ttft_s": 3.1265669999993406,
+      "decode_tok_s": 15.872733691750643,
+      "peak_vram_gb": 9.233035564422607,
+      "resident_kv_slots": 1781.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_HotpotQA",
+    "id": "hotpotqa_2_81d43196",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 9525,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "100 metres",
+      "prompt_tokens": 9525.0,
+      "ttft_s": 2.071210099995369,
+      "decode_tok_s": 20.330657820678812,
+      "peak_vram_gb": 9.355231285095215,
+      "resident_kv_slots": 9529.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "100 metres",
+      "prompt_tokens": 9525.0,
+      "ttft_s": 3.1651180000044405,
+      "decode_tok_s": 13.344947885937357,
+      "peak_vram_gb": 9.233036041259766,
+      "resident_kv_slots": 1885.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_HotpotQA",
+    "id": "hotpotqa_3_bcd98af3",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 9507,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "2006",
+      "prompt_tokens": 9507.0,
+      "ttft_s": 2.058795899996767,
+      "decode_tok_s": 21.81774546387525,
+      "peak_vram_gb": 9.355231285095215,
+      "resident_kv_slots": 9511.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "2006",
+      "prompt_tokens": 9507.0,
+      "ttft_s": 3.3311573000100907,
+      "decode_tok_s": 15.406890192444834,
+      "peak_vram_gb": 9.233036041259766,
+      "resident_kv_slots": 1708.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_HotpotQA",
+    "id": "hotpotqa_4_b84411ac",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 8110,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Jānis Strazdiņš",
+      "prompt_tokens": 8110.0,
+      "ttft_s": 1.7414984999923036,
+      "decode_tok_s": 19.880187083196063,
+      "peak_vram_gb": 9.355220794677734,
+      "resident_kv_slots": 8118.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Jānis Strazdiņš",
+      "prompt_tokens": 8110.0,
+      "ttft_s": 2.9388894999865443,
+      "decode_tok_s": 18.12014790585788,
+      "peak_vram_gb": 9.248998165130615,
+      "resident_kv_slots": 1724.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_HotpotQA",
+    "id": "hotpotqa_5_6320310a",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 9317,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "821",
+      "prompt_tokens": 9317.0,
+      "ttft_s": 2.0287600999872666,
+      "decode_tok_s": 9.523682541218262,
+      "peak_vram_gb": 9.35522985458374,
+      "resident_kv_slots": 9320.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "16150",
+      "prompt_tokens": 9317.0,
+      "ttft_s": 3.1565641000051983,
+      "decode_tok_s": 18.524528699498056,
+      "peak_vram_gb": 9.233034610748291,
+      "resident_kv_slots": 1651.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_2WikiMQA",
+    "id": "2wikimqa_0_5ff6349e",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 10093,
+    "full_kv": {
+      "oom": false,
+      "score": 25.0,
+      "answer": "Magdalene Sibylle of Holstein-Gottorp",
+      "prompt_tokens": 10093.0,
+      "ttft_s": 2.120066300005419,
+      "decode_tok_s": 23.2021208291424,
+      "peak_vram_gb": 9.36266040802002,
+      "resident_kv_slots": 10105.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 22.222222222222225,
+      "answer": "Duke Gustav Adolph of Mecklenburg-Güstrow",
+      "prompt_tokens": 10093.0,
+      "ttft_s": 3.462999299983494,
+      "decode_tok_s": 16.7059634681607,
+      "peak_vram_gb": 9.23304033279419,
+      "resident_kv_slots": 1875.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_2WikiMQA",
+    "id": "2wikimqa_1_76a7a3db",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 9735,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "No",
+      "prompt_tokens": 9735.0,
+      "ttft_s": 2.059026000002632,
+      "decode_tok_s": 22.86048700877998,
+      "peak_vram_gb": 9.355233192443848,
+      "resident_kv_slots": 9736.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "No",
+      "prompt_tokens": 9735.0,
+      "ttft_s": 3.3690000000060536,
+      "decode_tok_s": 8.43891826564773,
+      "peak_vram_gb": 9.233037948608398,
+      "resident_kv_slots": 1744.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_2WikiMQA",
+    "id": "2wikimqa_2_f77d9c5f",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 8679,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Vasantha Raagam",
+      "prompt_tokens": 8679.0,
+      "ttft_s": 1.8148077999940142,
+      "decode_tok_s": 21.163179115785816,
+      "peak_vram_gb": 9.355225086212158,
+      "resident_kv_slots": 8684.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Vasantha Raagam",
+      "prompt_tokens": 8679.0,
+      "ttft_s": 2.9969462000008207,
+      "decode_tok_s": 23.47707721742644,
+      "peak_vram_gb": 9.233029842376709,
+      "resident_kv_slots": 1902.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_2WikiMQA",
+    "id": "2wikimqa_3_e5eb5e52",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 8469,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Pliska",
+      "prompt_tokens": 8469.0,
+      "ttft_s": 1.817433299991535,
+      "decode_tok_s": 19.132311414119712,
+      "peak_vram_gb": 9.355223655700684,
+      "resident_kv_slots": 8471.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "The text does not state where Boris I of Bulgaria died.",
+      "prompt_tokens": 8469.0,
+      "ttft_s": 3.4602818000130355,
+      "decode_tok_s": 15.210958887009754,
+      "peak_vram_gb": 9.233028411865234,
+      "resident_kv_slots": 1864.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_2WikiMQA",
+    "id": "2wikimqa_4_7c0b13a8",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 9031,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Cipriano Castro",
+      "prompt_tokens": 9031.0,
+      "ttft_s": 1.9294438000069931,
+      "decode_tok_s": 17.622648344338447,
+      "peak_vram_gb": 9.355227947235107,
+      "resident_kv_slots": 9036.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Cipriano Castro",
+      "prompt_tokens": 9031.0,
+      "ttft_s": 3.289693400001852,
+      "decode_tok_s": 16.08280198426969,
+      "peak_vram_gb": 9.233032703399658,
+      "resident_kv_slots": 1807.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_2WikiMQA",
+    "id": "2wikimqa_5_d65eba4a",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 9791,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Johnny Ekström",
+      "prompt_tokens": 9791.0,
+      "ttft_s": 2.078292499994859,
+      "decode_tok_s": 18.736363439335612,
+      "peak_vram_gb": 9.355233192443848,
+      "resident_kv_slots": 9795.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Johnny Ekström",
+      "prompt_tokens": 9791.0,
+      "ttft_s": 3.365050299995346,
+      "decode_tok_s": 22.45823330114429,
+      "peak_vram_gb": 9.233037948608398,
+      "resident_kv_slots": 1777.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_MultiFieldQA",
+    "id": "multifieldqa_en_0_3c8e9fef",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 8061,
+    "full_kv": {
+      "oom": false,
+      "score": 47.61904761904762,
+      "answer": "By keeping deploying and harvesting your bases.",
+      "prompt_tokens": 8061.0,
+      "ttft_s": 1.6645068999787327,
+      "decode_tok_s": 23.380368790364052,
+      "peak_vram_gb": 9.355220317840576,
+      "resident_kv_slots": 8069.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 51.28205128205129,
+      "answer": "In the early levels, you level up by keeping deploying and harvesting your bases, which earns you experience points (XP) proving your loyalty to your faction.",
+      "prompt_tokens": 8061.0,
+      "ttft_s": 2.707114199991338,
+      "decode_tok_s": 19.158646197983362,
+      "peak_vram_gb": 9.233025074005127,
+      "resident_kv_slots": 1652.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_MultiFieldQA",
+    "id": "multifieldqa_en_1_690d6407",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 7236,
+    "full_kv": {
+      "oom": false,
+      "score": 21.052631578947366,
+      "answer": "A media application determines the context of an event by using a content-recognition module or algorithm to process data associated with the event. This proces",
+      "prompt_tokens": 7236.0,
+      "ttft_s": 1.5003781999985222,
+      "decode_tok_s": 23.213945622942962,
+      "peak_vram_gb": 9.355214595794678,
+      "resident_kv_slots": 7284.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 21.052631578947366,
+      "answer": "A media application determines the context of an event using a content-recognition module or algorithm. This module may use various techniques such as object re",
+      "prompt_tokens": 7236.0,
+      "ttft_s": 2.676417599985143,
+      "decode_tok_s": 19.758268290100293,
+      "peak_vram_gb": 9.233019351959229,
+      "resident_kv_slots": 1821.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_MultiFieldQA",
+    "id": "multifieldqa_en_2_6b357314",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 7500,
+    "full_kv": {
+      "oom": false,
+      "score": 56.60377358490566,
+      "answer": "SNNs have the potential to serve as promising candidates to better model and explain the functional hierarchy and mechanisms of the visual system. They are more",
+      "prompt_tokens": 7500.0,
+      "ttft_s": 1.5771994999959134,
+      "decode_tok_s": 20.828925267457286,
+      "peak_vram_gb": 9.35521650314331,
+      "resident_kv_slots": 7548.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 43.13725490196079,
+      "answer": "SNNs have the potential to be a novel and powerful tool for research on the visual system by modeling the visual cortex with deep SNNs for the first time, revea",
+      "prompt_tokens": 7500.0,
+      "ttft_s": 2.508671499992488,
+      "decode_tok_s": 24.937825584424864,
+      "peak_vram_gb": 9.233021259307861,
+      "resident_kv_slots": 1675.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_MultiFieldQA",
+    "id": "multifieldqa_en_3_3a63a9ca",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 8491,
+    "full_kv": {
+      "oom": false,
+      "score": 83.87096774193549,
+      "answer": "Toby Schindelbeck observes that the police say they aren't paid enough to enforce the laws in the streets.",
+      "prompt_tokens": 8491.0,
+      "ttft_s": 1.7688865999807604,
+      "decode_tok_s": 24.141486745965015,
+      "peak_vram_gb": 9.355223655700684,
+      "resident_kv_slots": 8514.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 22.22222222222222,
+      "answer": "The text does not contain any observation by Toby Schindelbeck about the police.",
+      "prompt_tokens": 8491.0,
+      "ttft_s": 2.845452600013232,
+      "decode_tok_s": 23.3418871623446,
+      "peak_vram_gb": 9.233028411865234,
+      "resident_kv_slots": 1772.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_MultiFieldQA",
+    "id": "multifieldqa_en_4_f9e0095a",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 8648,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "62",
+      "prompt_tokens": 8648.0,
+      "ttft_s": 1.839097899995977,
+      "decode_tok_s": 12.81945275046033,
+      "peak_vram_gb": 9.355225086212158,
+      "resident_kv_slots": 8650.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "62",
+      "prompt_tokens": 8648.0,
+      "ttft_s": 2.8783738000201993,
+      "decode_tok_s": 21.372133733236453,
+      "peak_vram_gb": 9.233029842376709,
+      "resident_kv_slots": 1774.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_MultiFieldQA",
+    "id": "multifieldqa_en_5_032ee144",
+    "domain": "",
+    "metric": "qa_f1",
+    "prompt_tokens": 9181,
+    "full_kv": {
+      "oom": false,
+      "score": 21.05263157894737,
+      "answer": "The function $\\beta(r)$ is determined by applying the simplified vacuum Einstein equation (the Baez-Bunn equation), which states that the second derivative of t",
+      "prompt_tokens": 9181.0,
+      "ttft_s": 1.9738386000099126,
+      "decode_tok_s": 21.430000733198167,
+      "peak_vram_gb": 9.355228900909424,
+      "resident_kv_slots": 9229.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 5.0,
+      "answer": "The function $\\beta(r)$ is determined by bringing in the Einstein equations, which link the matter content with the geometry of spacetime. Specifically, the der",
+      "prompt_tokens": 9181.0,
+      "ttft_s": 2.9360825999756344,
+      "decode_tok_s": 24.428271571450978,
+      "peak_vram_gb": 9.233033657073975,
+      "resident_kv_slots": 1759.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_RepoBenchP",
+    "id": "repobench-p_0_fac2252a",
+    "domain": "",
+    "metric": "code_sim",
+    "prompt_tokens": 8970,
+    "full_kv": {
+      "oom": false,
+      "score": 22.22222222222222,
+      "answer": "class Meta:\n        model = Progress\n        fields = ['year', 'fiscal_year', 'value', 'area_code', 'area_name', 'area_type_code', 'area_type",
+      "prompt_tokens": 8970.0,
+      "ttft_s": 1.9666380000126082,
+      "decode_tok_s": 22.316162106541814,
+      "peak_vram_gb": 9.35522747039795,
+      "resident_kv_slots": 9010.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "model = Progress\n    fields = ['indicator', 'target', 'area_code', 'area_name', 'area_type', 'area_type_code', 'area_type_name']",
+      "prompt_tokens": 8970.0,
+      "ttft_s": 2.99818240001332,
+      "decode_tok_s": 24.661321279579663,
+      "peak_vram_gb": 9.249293804168701,
+      "resident_kv_slots": 2361.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_RepoBenchP",
+    "id": "repobench-p_1_f26ed782",
+    "domain": "",
+    "metric": "code_sim",
+    "prompt_tokens": 10290,
+    "full_kv": {
+      "oom": false,
+      "score": 22.429906542056074,
+      "answer": "String className = type.getQualifiedName().toString();",
+      "prompt_tokens": 10290.0,
+      "ttft_s": 2.1951516999979503,
+      "decode_tok_s": 23.407899977683993,
+      "peak_vram_gb": 9.378917694091797,
+      "resident_kv_slots": 10300.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 32.608695652173914,
+      "answer": "String className = ClassName.get(type);",
+      "prompt_tokens": 10290.0,
+      "ttft_s": 3.5305242000031285,
+      "decode_tok_s": 17.58504125991801,
+      "peak_vram_gb": 9.46494436264038,
+      "resident_kv_slots": 3269.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_RepoBenchP",
+    "id": "repobench-p_2_5e748a1d",
+    "domain": "",
+    "metric": "code_sim",
+    "prompt_tokens": 10057,
+    "full_kv": {
+      "oom": false,
+      "score": 95.41284403669725,
+      "answer": "public static Fog convert(FogDescriptor descriptor) {\n    return new Fog();\n}",
+      "prompt_tokens": 10057.0,
+      "ttft_s": 2.147941400005948,
+      "decode_tok_s": 20.273308983326494,
+      "peak_vram_gb": 9.36059856414795,
+      "resident_kv_slots": 10075.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 95.41284403669725,
+      "answer": "public static Fog convert(FogDescriptor descriptor) {\n    return new Fog(descriptor.getDensity(), descriptor.getColor());\n}",
+      "prompt_tokens": 10057.0,
+      "ttft_s": 3.4683988000033423,
+      "decode_tok_s": 22.863618705087813,
+      "peak_vram_gb": 9.370363235473633,
+      "resident_kv_slots": 2931.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_RepoBenchP",
+    "id": "repobench-p_3_a687e5b9",
+    "domain": "",
+    "metric": "code_sim",
+    "prompt_tokens": 10252,
+    "full_kv": {
+      "oom": false,
+      "score": 46.15384615384615,
+      "answer": "self.assertEqual(\n            _environment_to_string(NonDictItems()),\n            u\"e=f\\0g=h\\0\\0\")",
+      "prompt_tokens": 10252.0,
+      "ttft_s": 2.2279837999958545,
+      "decode_tok_s": 20.923815758736524,
+      "peak_vram_gb": 9.377406120300293,
+      "resident_kv_slots": 10282.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 46.15384615384615,
+      "answer": "self.assertEqual(\n            _environment_to_string({u\"i\": u\"j\"}),\n            u\"i=j\\0\\0\")",
+      "prompt_tokens": 10252.0,
+      "ttft_s": 3.374386899988167,
+      "decode_tok_s": 24.40223959042885,
+      "peak_vram_gb": 9.310708045959473,
+      "resident_kv_slots": 2866.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_RepoBenchP",
+    "id": "repobench-p_4_c9d18c0b",
+    "domain": "",
+    "metric": "code_sim",
+    "prompt_tokens": 8999,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "state = stateFactory.createState(VastAdInteractionSandBoxState.class);",
+      "prompt_tokens": 8999.0,
+      "ttft_s": 1.9014975000172853,
+      "decode_tok_s": 20.088719822695545,
+      "peak_vram_gb": 9.35522747039795,
+      "resident_kv_slots": 9014.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "state = stateFactory.createState(VastAdInteractionSandBoxState.class);",
+      "prompt_tokens": 8999.0,
+      "ttft_s": 2.983573100005742,
+      "decode_tok_s": 23.790974402538808,
+      "peak_vram_gb": 9.2330322265625,
+      "resident_kv_slots": 2279.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_RepoBenchP",
+    "id": "repobench-p_5_08e95c1f",
+    "domain": "",
+    "metric": "code_sim",
+    "prompt_tokens": 9438,
+    "full_kv": {
+      "oom": false,
+      "score": 61.65413533834586,
+      "answer": "ShareUtil.sharePicture(mActivity, picture.getPics()[0], \"分享自煎蛋 \" + picture.getComment_ID());",
+      "prompt_tokens": 9438.0,
+      "ttft_s": 1.9688436999858823,
+      "decode_tok_s": 19.190027326725673,
+      "peak_vram_gb": 9.355230808258057,
+      "resident_kv_slots": 9463.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 66.12903225806451,
+      "answer": "ShareUtil.sharePicture(mActivity, picture.getPics()[0], picture.getText_content());",
+      "prompt_tokens": 9438.0,
+      "ttft_s": 3.315371300006518,
+      "decode_tok_s": 23.789922113033466,
+      "peak_vram_gb": 9.452261447906494,
+      "resident_kv_slots": 3283.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_GovReport",
+    "id": "gov_report_0_bb6b4c93",
+    "domain": "",
+    "metric": "rouge_l",
+    "prompt_tokens": 7673,
+    "full_kv": {
+      "oom": false,
+      "score": 12.271973466003317,
+      "answer": "This report analyzes the financial trajectory of the Black Lung Disability Trust Fund, projecting that scheduled tax rate reductions and declining coal producti",
+      "prompt_tokens": 7673.0,
+      "ttft_s": 1.617374599998584,
+      "decode_tok_s": 21.813908180849268,
+      "peak_vram_gb": 9.355217456817627,
+      "resident_kv_slots": 7799.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 10.16393442622951,
+      "answer": "This GAO report examines the financial trajectory of the Black Lung Disability Trust Fund through fiscal year 2050, highlighting a projected increase in debt dr",
+      "prompt_tokens": 7673.0,
+      "ttft_s": 2.6453861000190955,
+      "decode_tok_s": 25.04514289168755,
+      "peak_vram_gb": 9.233022212982178,
+      "resident_kv_slots": 1835.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_GovReport",
+    "id": "gov_report_1_a61971d6",
+    "domain": "",
+    "metric": "rouge_l",
+    "prompt_tokens": 8094,
+    "full_kv": {
+      "oom": false,
+      "score": 15.64245810055866,
+      "answer": "This report outlines the range of federal financial assistance programs available to individuals, households, state and local governments, and businesses follow",
+      "prompt_tokens": 8094.0,
+      "ttft_s": 1.7071792000206187,
+      "decode_tok_s": 23.11372154399079,
+      "peak_vram_gb": 9.355220794677734,
+      "resident_kv_slots": 8219.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 14.545454545454545,
+      "answer": "This report outlines the primary federal financial assistance programs available to individuals, governments, and nongovernmental entities following major disas",
+      "prompt_tokens": 8094.0,
+      "ttft_s": 2.752996399998665,
+      "decode_tok_s": 23.83302831252977,
+      "peak_vram_gb": 9.247463703155518,
+      "resident_kv_slots": 1944.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_GovReport",
+    "id": "gov_report_2_e71b3d54",
+    "domain": "",
+    "metric": "rouge_l",
+    "prompt_tokens": 6523,
+    "full_kv": {
+      "oom": false,
+      "score": 11.86161449752883,
+      "answer": "The U.S. Postal Service (USPS) relies heavily on scanning technology to track its growing volume of competitive products, which now generate nearly 28% of its m",
+      "prompt_tokens": 6523.0,
+      "ttft_s": 1.3466353999974672,
+      "decode_tok_s": 26.40903800679318,
+      "peak_vram_gb": 9.35520887374878,
+      "resident_kv_slots": 6637.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 10.576923076923078,
+      "answer": "This report highlights that while USPS generally meets scanning goals for its competitive products, internal audits have identified significant inconsistencies ",
+      "prompt_tokens": 6523.0,
+      "ttft_s": 2.3569548000232317,
+      "decode_tok_s": 25.36519540084351,
+      "peak_vram_gb": 9.23301362991333,
+      "resident_kv_slots": 1754.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_GovReport",
+    "id": "gov_report_3_df430577",
+    "domain": "",
+    "metric": "rouge_l",
+    "prompt_tokens": 6633,
+    "full_kv": {
+      "oom": false,
+      "score": 8.264462809917356,
+      "answer": "The Senate confirmation process, mandated by the Constitution, allows the Senate to review presidential nominees for qualifications, conflicts of interest, and ",
+      "prompt_tokens": 6633.0,
+      "ttft_s": 1.3795582000166178,
+      "decode_tok_s": 22.692879752330093,
+      "peak_vram_gb": 9.355209827423096,
+      "resident_kv_slots": 6752.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 9.03010033444816,
+      "answer": "The Senate confirmation process, mandated by the Constitution, allows the Senate to vet presidential nominees through investigations and hearings while also inf",
+      "prompt_tokens": 6633.0,
+      "ttft_s": 2.319680499989772,
+      "decode_tok_s": 25.674311877657555,
+      "peak_vram_gb": 9.233014583587646,
+      "resident_kv_slots": 1721.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_GovReport",
+    "id": "gov_report_4_38a5830e",
+    "domain": "",
+    "metric": "rouge_l",
+    "prompt_tokens": 7263,
+    "full_kv": {
+      "oom": false,
+      "score": 10.543657331136739,
+      "answer": "This report details the administration of the Supplemental Nutrition Assistance Program (SNAP), outlining the roles of the USDA's Food and Nutrition Service (FN",
+      "prompt_tokens": 7263.0,
+      "ttft_s": 1.5629277999978513,
+      "decode_tok_s": 23.99269842214265,
+      "peak_vram_gb": 9.355214595794678,
+      "resident_kv_slots": 7391.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 8.896210873146623,
+      "answer": "The USDA's Food and Nutrition Service (FNS) faces ongoing challenges in administering the SNAP program, including states' difficulties in interpreting reporting",
+      "prompt_tokens": 7263.0,
+      "ttft_s": 2.5702882999903522,
+      "decode_tok_s": 24.311893574089453,
+      "peak_vram_gb": 9.233019351959229,
+      "resident_kv_slots": 1928.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_GovReport",
+    "id": "gov_report_5_051da025",
+    "domain": "",
+    "metric": "rouge_l",
+    "prompt_tokens": 7133,
+    "full_kv": {
+      "oom": false,
+      "score": 13.376835236541599,
+      "answer": "This report details the Department of Health and Human Services (HHS) efforts to expand access to Medication-Assisted Treatment (MAT) for opioid use disorders t",
+      "prompt_tokens": 7133.0,
+      "ttft_s": 1.462182599992957,
+      "decode_tok_s": 22.211080434836344,
+      "peak_vram_gb": 9.355213642120361,
+      "resident_kv_slots": 7261.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 12.541254125412541,
+      "answer": "This report evaluates the Department of Health and Human Services' (HHS) efforts to expand access to medication-assisted treatment (MAT) for opioid use disorder",
+      "prompt_tokens": 7133.0,
+      "ttft_s": 2.452997399988817,
+      "decode_tok_s": 24.18504461337589,
+      "peak_vram_gb": 9.233018398284912,
+      "resident_kv_slots": 1813.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "id": "lbv2_66ebca1e5a",
+    "domain": "Single-Document QA",
+    "metric": "mcq",
+    "prompt_tokens": 18057,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Answer: B",
+      "prompt_tokens": 18057.0,
+      "ttft_s": 3.9769381000078283,
+      "decode_tok_s": 18.865883690610513,
+      "peak_vram_gb": 10.034751892089844,
+      "resident_kv_slots": 18060.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Answer: D",
+      "prompt_tokens": 18057.0,
+      "ttft_s": 5.843968300003326,
+      "decode_tok_s": 22.573686153075425,
+      "peak_vram_gb": 9.278541088104248,
+      "resident_kv_slots": 2483.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "id": "lbv2_66eefa2f82",
+    "domain": "Single-Document QA",
+    "metric": "mcq",
+    "prompt_tokens": 27107,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "To answer this question, we need to calculate the revenue share of the top ten pharmaceutical products for both the first half of 2024 and the first half of 202",
+      "prompt_tokens": 27107.0,
+      "ttft_s": 6.619609699991997,
+      "decode_tok_s": 15.685149254105283,
+      "peak_vram_gb": 10.796910285949707,
+      "resident_kv_slots": 27171.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "A",
+      "prompt_tokens": 27107.0,
+      "ttft_s": 9.128774999990128,
+      "decode_tok_s": 25.473423581284365,
+      "peak_vram_gb": 9.234250545501709,
+      "resident_kv_slots": 902.5
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "id": "lbv2_66f96115bb",
+    "domain": "Multi-Document QA",
+    "metric": "mcq",
+    "prompt_tokens": 22816,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Answer: D",
+      "prompt_tokens": 22816.0,
+      "ttft_s": 5.3658992999990005,
+      "decode_tok_s": 16.731799846822582,
+      "peak_vram_gb": 10.43045425415039,
+      "resident_kv_slots": 22819.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Answer: B",
+      "prompt_tokens": 22816.0,
+      "ttft_s": 7.158194499992533,
+      "decode_tok_s": 25.456001843668677,
+      "peak_vram_gb": 9.316143989562988,
+      "resident_kv_slots": 2934.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "id": "lbv2_66f95126bb",
+    "domain": "Multi-Document QA",
+    "metric": "mcq",
+    "prompt_tokens": 29274,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Answer: C",
+      "prompt_tokens": 29274.0,
+      "ttft_s": 7.313738500000909,
+      "decode_tok_s": 14.472987857112848,
+      "peak_vram_gb": 10.974495887756348,
+      "resident_kv_slots": 29277.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Answer: A",
+      "prompt_tokens": 29274.0,
+      "ttft_s": 9.486846699990565,
+      "decode_tok_s": 25.71518206776672,
+      "peak_vram_gb": 9.234350681304932,
+      "resident_kv_slots": 896.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "id": "lbv2_66ec3a4682",
+    "domain": "Long In-context Learning",
+    "metric": "mcq",
+    "prompt_tokens": 26275,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Answer: A",
+      "prompt_tokens": 26275.0,
+      "ttft_s": 6.270520199992461,
+      "decode_tok_s": 15.4689648734818,
+      "peak_vram_gb": 10.721879959106445,
+      "resident_kv_slots": 26278.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "A",
+      "prompt_tokens": 26275.0,
+      "ttft_s": 8.288099900004454,
+      "decode_tok_s": 26.4997535523435,
+      "peak_vram_gb": 9.234160423278809,
+      "resident_kv_slots": 905.75
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "id": "lbv2_66ece35882",
+    "domain": "Long In-context Learning",
+    "metric": "mcq",
+    "prompt_tokens": 30245,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the \"Statistical Calculations\" section in the User's Guide (page 20):\n\n1.  **Pressing AC (OFF)** while the Statistics Editor is displayed: \"Pressing th",
+      "prompt_tokens": 30245.0,
+      "ttft_s": 7.522136300016427,
+      "decode_tok_s": 14.816611328918766,
+      "peak_vram_gb": 11.060752868652344,
+      "resident_kv_slots": 30309.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Answer: A",
+      "prompt_tokens": 30245.0,
+      "ttft_s": 9.541044199984754,
+      "decode_tok_s": 26.45353348838933,
+      "peak_vram_gb": 9.234357833862305,
+      "resident_kv_slots": 996.75
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "id": "lbv2_671b1480bb",
+    "domain": "Long-dialogue History Understanding",
+    "metric": "mcq",
+    "prompt_tokens": 29672,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "To determine which player won the most times, let's count the number of wins for each player based on the \"user\" messages containing \"Congratulation you won.\" i",
+      "prompt_tokens": 29672.0,
+      "ttft_s": 7.328594699996756,
+      "decode_tok_s": 14.918653129972931,
+      "peak_vram_gb": 11.011420249938965,
+      "resident_kv_slots": 29736.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Answer: A",
+      "prompt_tokens": 29672.0,
+      "ttft_s": 9.28544979999424,
+      "decode_tok_s": 25.99754757021726,
+      "peak_vram_gb": 9.23435354232788,
+      "resident_kv_slots": 802.75
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "id": "lbv2_671b1335bb",
+    "domain": "Long-dialogue History Understanding",
+    "metric": "mcq",
+    "prompt_tokens": 29091,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "A",
+      "prompt_tokens": 29091.0,
+      "ttft_s": 7.172593800001778,
+      "decode_tok_s": 13.12143096932942,
+      "peak_vram_gb": 10.956902503967285,
+      "resident_kv_slots": 29092.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Answer: A",
+      "prompt_tokens": 29091.0,
+      "ttft_s": 9.32946360000642,
+      "decode_tok_s": 25.907563540344196,
+      "peak_vram_gb": 9.234349250793457,
+      "resident_kv_slots": 810.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "id": "lbv2_66f3ad9382",
+    "domain": "Code Repository Understanding",
+    "metric": "mcq",
+    "prompt_tokens": 33627,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Answer: C",
+      "prompt_tokens": 33627.0,
+      "ttft_s": 8.62343669999973,
+      "decode_tok_s": 13.200768284109794,
+      "peak_vram_gb": 11.33997631072998,
+      "resident_kv_slots": 33630.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "A",
+      "prompt_tokens": 33627.0,
+      "ttft_s": 10.475292699993588,
+      "decode_tok_s": 20.81386369728221,
+      "peak_vram_gb": 9.234550952911377,
+      "resident_kv_slots": 929.75
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "id": "lbv2_6708a096bb",
+    "domain": "Code Repository Understanding",
+    "metric": "mcq",
+    "prompt_tokens": 26835,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "To determine the correct distribution, we must analyze the `allocate_chunks` method in the `Scheduler` class provided in the context.\n\n**1. System Parameters:**",
+      "prompt_tokens": 26835.0,
+      "ttft_s": 6.468531999998959,
+      "decode_tok_s": 15.974357561892834,
+      "peak_vram_gb": 10.7731351852417,
+      "resident_kv_slots": 26899.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "A",
+      "prompt_tokens": 26835.0,
+      "ttft_s": 8.723523299995577,
+      "decode_tok_s": 22.071741994294996,
+      "peak_vram_gb": 9.257272720336914,
+      "resident_kv_slots": 1069.5
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "id": "lbv2_66ed2c8782",
+    "domain": "Long Structured Data Understanding",
+    "metric": "mcq",
+    "prompt_tokens": 19502,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "D",
+      "prompt_tokens": 19502.0,
+      "ttft_s": 4.365997499990044,
+      "decode_tok_s": 16.44252761183199,
+      "peak_vram_gb": 10.15149974822998,
+      "resident_kv_slots": 19503.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Answer: D",
+      "prompt_tokens": 19502.0,
+      "ttft_s": 6.060241200000746,
+      "decode_tok_s": 21.834839816185013,
+      "peak_vram_gb": 9.288836002349854,
+      "resident_kv_slots": 2322.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "id": "lbv2_67062a63bb",
+    "domain": "Long Structured Data Understanding",
+    "metric": "mcq",
+    "prompt_tokens": 58391,
+    "full_kv": {
+      "oom": true,
+      "score": 0.0,
+      "answer": "OOM",
+      "prompt_tokens": 58391.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 58391.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "A",
+      "prompt_tokens": 58391.0,
+      "ttft_s": 18.197234899998875,
+      "decode_tok_s": 25.625321919998516,
+      "peak_vram_gb": 9.235742568969727,
+      "resident_kv_slots": 1162.75
+    }
+  },
+  {
+    "suite": "LongBench-v2 Ultra (80K-135K)",
+    "group": "LBv2_Ultra",
+    "id": "lbv2_66ec31eb82",
+    "domain": "Single-Document QA",
+    "metric": "mcq",
+    "prompt_tokens": 101544,
+    "full_kv": {
+      "oom": true,
+      "score": 0.0,
+      "answer": "OOM",
+      "prompt_tokens": 101544.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 101544.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Answer: B",
+      "prompt_tokens": 101544.0,
+      "ttft_s": 31.637093799974537,
+      "decode_tok_s": 19.51629513258034,
+      "peak_vram_gb": 9.237826347351074,
+      "resident_kv_slots": 901.25
+    }
+  },
+  {
+    "suite": "LongBench-v2 Ultra (80K-135K)",
+    "group": "LBv2_Ultra",
+    "id": "lbv2_670646aebb",
+    "domain": "Multi-Document QA",
+    "metric": "mcq",
+    "prompt_tokens": 118193,
+    "full_kv": {
+      "oom": true,
+      "score": 0.0,
+      "answer": "OOM",
+      "prompt_tokens": 118193.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 118193.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Answer: B",
+      "prompt_tokens": 118193.0,
+      "ttft_s": 36.627652300026966,
+      "decode_tok_s": 17.615971814657037,
+      "peak_vram_gb": 9.238621711730957,
+      "resident_kv_slots": 1040.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 Ultra (80K-135K)",
+    "group": "LBv2_Ultra",
+    "id": "lbv2_66ed173482",
+    "domain": "Long In-context Learning",
+    "metric": "mcq",
+    "prompt_tokens": 107779,
+    "full_kv": {
+      "oom": true,
+      "score": 0.0,
+      "answer": "OOM",
+      "prompt_tokens": 107779.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 107779.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "A",
+      "prompt_tokens": 107779.0,
+      "ttft_s": 33.13845450000372,
+      "decode_tok_s": 26.45551638204957,
+      "peak_vram_gb": 9.23812484741211,
+      "resident_kv_slots": 949.75
+    }
+  },
+  {
+    "suite": "LongBench-v2 Ultra (80K-135K)",
+    "group": "LBv2_Ultra",
+    "id": "lbv2_6719dc46bb",
+    "domain": "Long-dialogue History Understanding",
+    "metric": "mcq",
+    "prompt_tokens": 127565,
+    "full_kv": {
+      "oom": true,
+      "score": 0.0,
+      "answer": "OOM",
+      "prompt_tokens": 127565.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 127565.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Answer: B",
+      "prompt_tokens": 127565.0,
+      "ttft_s": 38.86708830000134,
+      "decode_tok_s": 26.054037806778936,
+      "peak_vram_gb": 9.239111423492432,
+      "resident_kv_slots": 1071.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 Ultra (80K-135K)",
+    "group": "LBv2_Ultra",
+    "id": "lbv2_66ec364482",
+    "domain": "Code Repository Understanding",
+    "metric": "mcq",
+    "prompt_tokens": 99916,
+    "full_kv": {
+      "oom": true,
+      "score": 0.0,
+      "answer": "OOM",
+      "prompt_tokens": 99916.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 99916.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Answer: A",
+      "prompt_tokens": 99916.0,
+      "ttft_s": 31.377891899988754,
+      "decode_tok_s": 25.361142673121545,
+      "peak_vram_gb": 9.237730503082275,
+      "resident_kv_slots": 1276.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 Ultra (80K-135K)",
+    "group": "LBv2_Ultra",
+    "id": "lbv2_6724c4aabb",
+    "domain": "Long Structured Data Understanding",
+    "metric": "mcq",
+    "prompt_tokens": 143922,
+    "full_kv": {
+      "oom": true,
+      "score": 0.0,
+      "answer": "OOM",
+      "prompt_tokens": 143922.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 143922.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Answer: B",
+      "prompt_tokens": 143922.0,
+      "ttft_s": 44.14241070000571,
+      "decode_tok_s": 25.232305426585548,
+      "peak_vram_gb": 9.240663051605225,
+      "resident_kv_slots": 1244.0
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_VT",
+    "id": "ruler_vt_0",
+    "domain": "",
+    "metric": "ruler_list",
+    "prompt_tokens": 33009,
+    "full_kv": {
+      "oom": false,
+      "score": 50.0,
+      "answer": "50189\n50189",
+      "prompt_tokens": 33009.0,
+      "ttft_s": 8.657775700005004,
+      "decode_tok_s": 13.284818785575899,
+      "peak_vram_gb": 11.28736400604248,
+      "resident_kv_slots": 33020.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 50.0,
+      "answer": "50189",
+      "prompt_tokens": 33009.0,
+      "ttft_s": 10.264735899982043,
+      "decode_tok_s": 26.12332928520677,
+      "peak_vram_gb": 9.234546184539795,
+      "resident_kv_slots": 819.75
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_VT",
+    "id": "ruler_vt_1",
+    "domain": "",
+    "metric": "ruler_list",
+    "prompt_tokens": 33009,
+    "full_kv": {
+      "oom": false,
+      "score": 50.0,
+      "answer": "20962\n20962",
+      "prompt_tokens": 33009.0,
+      "ttft_s": 8.631802699994296,
+      "decode_tok_s": 12.620356612073211,
+      "peak_vram_gb": 11.28736400604248,
+      "resident_kv_slots": 33020.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 50.0,
+      "answer": "20962",
+      "prompt_tokens": 33009.0,
+      "ttft_s": 10.689649600011762,
+      "decode_tok_s": 19.74200360065562,
+      "peak_vram_gb": 9.234546184539795,
+      "resident_kv_slots": 786.75
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_VT",
+    "id": "ruler_vt_2",
+    "domain": "",
+    "metric": "ruler_list",
+    "prompt_tokens": 33009,
+    "full_kv": {
+      "oom": false,
+      "score": 50.0,
+      "answer": "73604\n73604",
+      "prompt_tokens": 33009.0,
+      "ttft_s": 8.62194169999566,
+      "decode_tok_s": 13.061688215907104,
+      "peak_vram_gb": 11.28736400604248,
+      "resident_kv_slots": 33020.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 50.0,
+      "answer": "73604",
+      "prompt_tokens": 33009.0,
+      "ttft_s": 11.040327199996682,
+      "decode_tok_s": 24.717650280399305,
+      "peak_vram_gb": 9.234546184539795,
+      "resident_kv_slots": 819.75
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_NIAH_MV",
+    "id": "ruler_mv_0",
+    "domain": "",
+    "metric": "ruler_list",
+    "prompt_tokens": 33016,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "MV-7814-A\nMV-5236-B\nMV-7886-C\nMV-8446-D",
+      "prompt_tokens": 33016.0,
+      "ttft_s": 8.639050700003281,
+      "decode_tok_s": 12.622661733480047,
+      "peak_vram_gb": 11.289448261260986,
+      "resident_kv_slots": 33047.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "MV-7814-A, MV-5236-B, MV-7886-C, MV-8446-D",
+      "prompt_tokens": 33016.0,
+      "ttft_s": 11.28110100000049,
+      "decode_tok_s": 22.500197239824452,
+      "peak_vram_gb": 9.234546184539795,
+      "resident_kv_slots": 861.0
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_NIAH_MV",
+    "id": "ruler_mv_1",
+    "domain": "",
+    "metric": "ruler_list",
+    "prompt_tokens": 33016,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "MV-9439-A\nMV-7942-B\nMV-6760-C\nMV-7648-D",
+      "prompt_tokens": 33016.0,
+      "ttft_s": 8.692370199976722,
+      "decode_tok_s": 12.805462430284617,
+      "peak_vram_gb": 11.289448261260986,
+      "resident_kv_slots": 33047.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "MV-9439-A\nMV-7942-B\nMV-6760-C\nMV-7648-D",
+      "prompt_tokens": 33016.0,
+      "ttft_s": 11.061796900001355,
+      "decode_tok_s": 23.611885796691308,
+      "peak_vram_gb": 9.234546184539795,
+      "resident_kv_slots": 875.0
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_NIAH_MV",
+    "id": "ruler_mv_2",
+    "domain": "",
+    "metric": "ruler_list",
+    "prompt_tokens": 33016,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "MV-2530-A\nMV-5663-B\nMV-2383-C\nMV-7484-D",
+      "prompt_tokens": 33016.0,
+      "ttft_s": 8.639499300013995,
+      "decode_tok_s": 12.439260794980097,
+      "peak_vram_gb": 11.289448261260986,
+      "resident_kv_slots": 33047.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "MV-2530-A\nMV-5663-B\nMV-2383-C\nMV-7484-D",
+      "prompt_tokens": 33016.0,
+      "ttft_s": 11.235473300010199,
+      "decode_tok_s": 23.009202938748192,
+      "peak_vram_gb": 9.234546184539795,
+      "resident_kv_slots": 875.0
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_FWE",
+    "id": "ruler_fwe_0",
+    "domain": "",
+    "metric": "ruler_list",
+    "prompt_tokens": 36586,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "krypton_0_0\nkrypton_0_1\nkrypton_0_2",
+      "prompt_tokens": 36586.0,
+      "ttft_s": 9.853071599995019,
+      "decode_tok_s": 12.149858542025436,
+      "peak_vram_gb": 11.588473320007324,
+      "resident_kv_slots": 36606.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "krypton_0_1\nkrypton_0_0\nkrypton_0_2",
+      "prompt_tokens": 36586.0,
+      "ttft_s": 11.742836299992632,
+      "decode_tok_s": 22.90780707175474,
+      "peak_vram_gb": 9.234656810760498,
+      "resident_kv_slots": 976.0
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_FWE",
+    "id": "ruler_fwe_1",
+    "domain": "",
+    "metric": "ruler_list",
+    "prompt_tokens": 36665,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "krypton_1_0\nkrypton_1_1\nkrypton_1_2",
+      "prompt_tokens": 36665.0,
+      "ttft_s": 9.876093799975934,
+      "decode_tok_s": 11.935381842677467,
+      "peak_vram_gb": 11.600085258483887,
+      "resident_kv_slots": 36685.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 66.66666666666667,
+      "answer": "Based on the provided document, here are the TOP 3 most frequently occurring `codeword=` values:\n\n1.  **krypton_1_19** (4 occurrences)\n2.  **krypton_1_2** (3 oc",
+      "prompt_tokens": 36665.0,
+      "ttft_s": 12.183069999999134,
+      "decode_tok_s": 23.49804446703856,
+      "peak_vram_gb": 9.234657287597656,
+      "resident_kv_slots": 939.0
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_FWE",
+    "id": "ruler_fwe_2",
+    "domain": "",
+    "metric": "ruler_list",
+    "prompt_tokens": 36492,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "krypton_2_1\nkrypton_2_2\nkrypton_2_0",
+      "prompt_tokens": 36492.0,
+      "ttft_s": 10.066402099997504,
+      "decode_tok_s": 12.389209494181516,
+      "peak_vram_gb": 11.580486297607422,
+      "resident_kv_slots": 36512.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "krypton_2_0\nkrypton_2_1\nkrypton_2_2",
+      "prompt_tokens": 36492.0,
+      "ttft_s": 12.643856400012737,
+      "decode_tok_s": 22.295124803205674,
+      "peak_vram_gb": 9.23465633392334,
+      "resident_kv_slots": 1199.25
+    }
+  }
+]

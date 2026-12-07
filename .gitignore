@@ -10,6 +10,7 @@ build/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+uv.lock
 
 # Template placeholder previews (keep only real measured figures in Git)
 figures/template/

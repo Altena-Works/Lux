@@ -1,0 +1,29 @@
+{
+  "leaf_32": {
+    "group_size": 1.0,
+    "compression_ratio": 16.0,
+    "total_checks": 526336.0,
+    "violations": 0.0,
+    "violation_rate_pct": 0.0,
+    "max_excess_logit": -0.4753682613372803,
+    "max_mass_err": 3.814697265625e-06
+  },
+  "semigroup_g16_512": {
+    "group_size": 16.0,
+    "compression_ratio": 256.0,
+    "total_checks": 32896.0,
+    "violations": 0.0,
+    "violation_rate_pct": 0.0,
+    "max_excess_logit": -2.398843288421631,
+    "max_mass_err": 3.0517578125e-05
+  },
+  "semigroup_g32_1024": {
+    "group_size": 32.0,
+    "compression_ratio": 512.0,
+    "total_checks": 16448.0,
+    "violations": 0.0,
+    "violation_rate_pct": 0.0,
+    "max_excess_logit": -3.2008419036865234,
+    "max_mass_err": 6.103515625e-05
+  }
+}

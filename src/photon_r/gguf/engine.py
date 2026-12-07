@@ -23,7 +23,7 @@ from photon_r.gguf.codec import (
     write_photon_sidecar_gguf,
     write_updated_gguf,
 )
-from photon_r.retrofit.config import LayerKind, ModelProfile, RetrofitConfig
+from photon_r.retrofit.config import LayerKind, LoopedLayerSchedule, ModelProfile, MoEProfile, RetrofitConfig
 from photon_r.torch_core.adapter import PhotonAdapterBundle
 
 
@@ -75,26 +75,64 @@ def profile_from_gguf(gguf_path: str | Path) -> tuple[ModelProfile, GGUFHeader]:
     max_pos = int(_meta_get(meta, arch, "context_length", 32_768))
     sliding_window = int(_meta_get(meta, arch, "attention.sliding_window", 128) or 128)
 
-    # Detect hybrid layers (DeepSeek-V4.1 kv_source_layers / kv_source_layer_ids, Qwen3.5 full_attention_interval)
+    # Detect hybrid layers (DeepSeek-V4.1, Qwen3.5/Qwen3.8-FN, Inkling-2-Mini local/global SWA)
     kv_src_raw = _meta_get(meta, arch, "attention.kv_source_layers", None)
     if kv_src_raw is None:
         kv_src_raw = _meta_get(meta, arch, "attention.kv_source_layer_ids", None)
     full_iv = _meta_get(meta, arch, "full_attention_interval", None)
+    local_ids = _meta_get(meta, arch, "attention.local_layer_ids", None)
+    idx_budget = _meta_get(meta, arch, "attention.indexer_budget", None) or _meta_get(meta, arch, "attention.index_topk", None)
+    global_kind: LayerKind = "qsa_sparse" if (idx_budget is not None and int(idx_budget) > 0 and "deepseek" not in arch.lower()) else "full_attention"
+
     if isinstance(kv_src_raw, list) and len(kv_src_raw) > 0:
-        kv_sources = tuple(int(x) for x in kv_src_raw)
-        layer_types: tuple[LayerKind, ...] = tuple(
-            "mla_sparse" if i >= min(kv_sources) else "sliding_attention" for i in range(n_layers)
+        kv_sources_phys = tuple(int(x) for x in kv_src_raw)
+        phys_types: tuple[LayerKind, ...] = tuple(
+            "mla_sparse" if i >= min(kv_sources_phys) else "sliding_attention" for i in range(n_layers)
         )
+    elif isinstance(local_ids, list) and len(local_ids) > 0:
+        loc_set = {int(x) for x in local_ids}
+        phys_types = tuple("sliding_attention" if i in loc_set else global_kind for i in range(n_layers))
     elif isinstance(n_kv_raw, list) and len(n_kv_raw) == n_layers:
-        layer_types = tuple("full_attention" if int(n_kv_raw[i]) > 0 else "linear_attention" for i in range(n_layers))
-        kv_sources = tuple(i for i, t in enumerate(layer_types) if t == "full_attention")
+        phys_types = tuple(global_kind if int(n_kv_raw[i]) > 0 else "linear_attention" for i in range(n_layers))
     elif full_iv is not None and int(full_iv) > 1:
         iv = int(full_iv)
-        layer_types = tuple("full_attention" if (i + 1) % iv == 0 else "linear_attention" for i in range(n_layers))
-        kv_sources = tuple(i for i, t in enumerate(layer_types) if t == "full_attention")
+        phys_types = tuple(global_kind if (i + 1) % iv == 0 else "linear_attention" for i in range(n_layers))
     else:
-        layer_types = tuple("full_attention" for _ in range(n_layers))
-        kv_sources = tuple(range(n_layers))
+        phys_types = tuple(global_kind for _ in range(n_layers))
+
+    # Detect Looped Transformer GGUF metadata (e.g. Inkling-2-Mini loop_count / core_start / core_end)
+    loop_passes = _meta_get(meta, arch, "loop.num_passes", None) or _meta_get(meta, arch, "loop_count", None)
+    loop_schedule: LoopedLayerSchedule | None = None
+    if loop_passes is not None and int(loop_passes) > 1:
+        c_start = int(_meta_get(meta, arch, "loop.core_start", None) or _meta_get(meta, arch, "loop_start", 0) or 0)
+        c_end = int(_meta_get(meta, arch, "loop.core_end", None) or _meta_get(meta, arch, "loop_end", n_layers) or n_layers)
+        loop_schedule = LoopedLayerSchedule(
+            physical_layers=n_layers,
+            core_start=c_start,
+            core_end=c_end,
+            num_passes=int(loop_passes),
+            gate_rank=int(_meta_get(meta, arch, "loop.gate_rank", 0) or 0),
+        )
+
+    if isinstance(kv_src_raw, list) and len(kv_src_raw) > 0 and loop_schedule is None:
+        layer_types = phys_types
+        kv_sources = tuple(int(x) for x in kv_src_raw)
+    else:
+        layer_types = loop_schedule.unroll_layer_types(phys_types) if loop_schedule is not None else phys_types
+        kv_sources = tuple(i for i, t in enumerate(layer_types) if t in ("full_attention", "mla_sparse", "qsa_sparse"))
+
+    # Detect Sparse MoE GGUF metadata (expert_count, expert_used_count, expert_shared_count)
+    exp_cnt = _meta_get(meta, arch, "expert_count", None)
+    moe_prof: MoEProfile | None = None
+    if exp_cnt is not None and int(exp_cnt) > 1:
+        moe_prof = MoEProfile(
+            num_experts=int(exp_cnt),
+            num_experts_per_tok=int(_meta_get(meta, arch, "expert_used_count", 2) or 2),
+            num_shared_experts=int(_meta_get(meta, arch, "expert_shared_count", 0) or 0),
+            moe_intermediate_size=int(_meta_get(meta, arch, "expert_feed_forward_length", 0) or 0),
+            shared_expert_intermediate_size=int(_meta_get(meta, arch, "expert_shared_feed_forward_length", 0) or 0),
+        )
+    hc_mult = int(_meta_get(meta, arch, "hc_count", None) or _meta_get(meta, arch, "hc_mult", 1) or 1)
 
     yarn_factor = _meta_get(meta, arch, "rope.scaling.factor", None)
     yarn_orig = _meta_get(meta, arch, "rope.scaling.original_context_length", None)
@@ -116,6 +154,10 @@ def profile_from_gguf(gguf_path: str | Path) -> tuple[ModelProfile, GGUFHeader]:
         sliding_window=sliding_window,
         yarn_factor=float(yarn_factor) if yarn_factor is not None else None,
         yarn_original_max_pos=int(yarn_orig) if yarn_orig is not None else None,
+        sparse_index_topk=int(idx_budget) if idx_budget is not None else None,
+        hc_mult=hc_mult,
+        loop_schedule=loop_schedule,
+        moe=moe_prof,
     )
     return prof, hdr
 
@@ -427,16 +469,21 @@ class PhotonGGUFEngine:
             drafter=drafter,
         )
         if use_online:
-            for lid, proxy in engine.handle.proxies.items():
-                tracker = self.online_trackers.get(lid)
-                if tracker is None:
-                    tracker = OnlineDCTracker(
-                        self.plan.profile.num_key_value_heads,
-                        self.plan.profile.head_dim,
-                    )
-                    self.online_trackers[lid] = tracker
-                proxy.online_dc_tracker = tracker
-                proxy.adapter_layer = self.adapters.get_layer(lid)
+            for _, proxy in engine.handle.proxies.items():
+                for log_lid in proxy.logical_layer_ids:
+                    tracker = self.online_trackers.get(log_lid)
+                    if tracker is None:
+                        tracker = OnlineDCTracker(
+                            self.plan.profile.num_key_value_heads,
+                            self.plan.profile.head_dim,
+                        )
+                        self.online_trackers[log_lid] = tracker
+                    proxy.online_dc_trackers[log_lid] = tracker
+                    proxy.adapter_layers[log_lid] = self.adapters.get_layer(log_lid)
+                # Preserve legacy single-layer attributes for non-looped callers
+                first_lid = proxy.logical_layer_ids[0]
+                proxy.online_dc_tracker = proxy.online_dc_trackers[first_lid]
+                proxy.adapter_layer = proxy.adapter_layers[first_lid]
         return engine
 
     @classmethod
@@ -490,7 +537,29 @@ class PhotonGGUFEngine:
             "model_name": p.name,
             "split_count": pl.split_count,
             "layers": p.num_hidden_layers,
+            "logical_layers": p.logical_num_layers,
             "kv_source_layers": list(p.kv_source_layers),
+            "physical_kv_source_layers": list(p.physical_kv_source_layers),
+            "looped": (
+                {
+                    "core_start": p.loop_schedule.core_start,
+                    "core_end": p.loop_schedule.core_end,
+                    "num_passes": p.loop_schedule.num_passes,
+                    "gate_rank": p.loop_schedule.gate_rank,
+                }
+                if p.loop_schedule is not None
+                else None
+            ),
+            "moe": (
+                {
+                    "num_experts": p.moe.num_experts,
+                    "num_experts_per_tok": p.moe.num_experts_per_tok,
+                    "num_shared_experts": p.moe.num_shared_experts,
+                }
+                if p.moe is not None
+                else None
+            ),
+            "hc_mult": p.hc_mult,
             "num_attention_heads": p.num_attention_heads,
             "num_key_value_heads": p.num_key_value_heads,
             "head_dim": p.head_dim,

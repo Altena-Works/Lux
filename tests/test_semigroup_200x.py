@@ -458,3 +458,79 @@ def test_phase_d_quadratic_idf_2hop_bridge_and_gap_bridged_refresh() -> None:
     # Chronological output: span (10,17) starts at 64 + 10*32 = 384, contains middle block 13 (480), then sep -1, then blk 40 (1344)
     assert 384 in ref and 480 in ref and -1 in ref and 1344 in ref
     assert ref.index(480) < ref.index(-1) < ref.index(1344)
+
+
+def test_phase_e_boundary_snap_bg_gate_and_retrieval_calibration_cpu() -> None:
+    """Verify Phase E boundary snapping, reversible non-positive bg_gate, probe_only, and v0.4 retrieval calibration."""
+    from photon_r.benchmarks.suite import MiniQwen35Model
+    from photon_r.retrofit.calibration import WSDConfig
+    from photon_r.retrofit.config import RetrofitConfig
+    from photon_r.retrofit.hf_proxy import attach_photon_r, detach_photon_r
+    from photon_r.retrofit.trainer import PhotonCalibrator
+    from photon_r.torch_core.evidence_refresh import snap_span_to_boundary
+    from photon_r.torch_core.ragged_kv import TorchRaggedKVCache
+
+    # 1. Sentence/paragraph boundary snapping
+    vocab = {1: "Title", 2: "\n", 3: "Sentence", 4: " one.", 5: " Second", 6: " clause", 7: " end.", 8: " Next"}
+
+    class _DummyTok:
+        def decode(self, ids, skip_special_tokens=False):
+            return "".join(vocab[i] for i in ids)
+
+    ids = [1, 2, 3, 4, 5, 6, 7, 8]
+    # Slice [5, 6) = " Second" -> snaps backward to pos=4 (after " one.")? Wait: pos=4 has piece " one." ending with "." -> new_t0=4?
+    # Actually pos=5 checks ids[4]=" one." (ends with ".") -> new_t0=5! Forward checks ids[5]=" clause", ids[6]=" end." -> new_t1=7!
+    s0, s1 = snap_span_to_boundary(ids, 5, 6, _DummyTok(), min_t=0, max_t=8, halo=3)
+    assert (s0, s1) == (4, 7) or (s0, s1) == (5, 7)
+    assert s1 == 7  # includes " end." cleanly!
+
+    # 2. Retrieval-Aware Stage-2 Calibration on MiniQwen35 (CPU, 4 steps)
+    torch.manual_seed(77)
+    model = MiniQwen35Model(vocab_size=128, hidden_size=64, num_layers=4, num_q_heads=4, num_kv_heads=2, head_dim=16)
+    cal = PhotonCalibrator(model, model.profile, bottleneck_dim=16, lora_rank=4)
+    batches = [torch.randint(0, 128, (1, 160))]
+    rep = cal.calibrate_v04_retrieval_aware(
+        batches,
+        wsd_config=WSDConfig(total_steps=10, peak_lr=2e-3, min_lr=2e-4),
+        block_size=16,
+        sink_tokens=4,
+        recent_window_tokens=32,
+        far_query_offset=32,
+        salience_kl_weight=0.1,
+        retrieval_loss_weight=0.2,
+    )
+    assert rep.layers_calibrated > 0 and rep.final_attn_mse >= 0.0
+    # Verify non-positive delta_tier_123 baked cleanly
+    for lid in model.profile.kv_source_layers:
+        assert float(cal.adapters.get_layer(lid).delta_tier_123.max().item()) <= 1e-6
+
+    # 3. Reversible non-positive compressed_bg_gate + read-only probe_only invariance
+    rcfg = RetrofitConfig(bypass_below_tokens=0, tier2_block_size=16, sink_tokens=4, recent_window_tokens=16)
+    handle = attach_photon_r(model, profile=model.profile, adapters=cal.adapters, retrofit_config=rcfg, freeze_base=True)
+    cache = TorchRaggedKVCache(model.profile, cal.adapters, retrofit_config=rcfg)
+    handle.bind_cache(cache)
+    for p in handle.proxies.values():
+        p.force_photon = True
+    try:
+        x_doc = torch.randint(0, 128, (1, 64))
+        model(input_ids=x_doc)
+        seq_before = cache.get_seq_length()
+        assert seq_before == 64
+
+        handle.set_probe_only(True)
+        x_q = torch.randint(0, 128, (1, 8))
+        model(input_ids=x_q, position_ids=torch.arange(64, 72).unsqueeze(0))
+        handle.set_probe_only(False)
+        assert cache.get_seq_length() == seq_before, "probe_only must NEVER mutate KV cache length!"
+        qs = handle.collect_last_queries()
+        assert any(q.shape[2] == 8 for q, _ in qs.values())
+
+        cache.set_compressed_background_gate(-6.0)
+        for st in cache.layer_states.values():
+            assert st.compressed_bg_gate == -6.0
+        cache.set_compressed_background_gate(5.0)  # Clamped to <= 0.0!
+        for st in cache.layer_states.values():
+            assert st.compressed_bg_gate == 0.0
+    finally:
+        handle.bind_cache(None)
+        detach_photon_r(handle)

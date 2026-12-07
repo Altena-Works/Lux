@@ -1,27 +1,69 @@
 # Changelog
 
+## v0.4.0 (2026-12-07)
+
+長文読解の大幅改善（Phase E）、Windows Zero-Triton での Prefill / Decode 高速化（60 tok/s 突破・1M TTFT 61 秒短縮）、および Looped Transformer・Sparse MoE アーキテクチャ対応を統合した版です。ベース重みは引き続き 100% 凍結です。
+
+### 追加した機能
+- **長文読解エンジン Phase E (`retrofit/hf_proxy.py`, `torch_core/evidence_refresh.py`, `ragged_kv.py`, `retrofit/trainer.py`)**:
+  - 質問トークン（最大 16 トークン）を読み取り専用で取得する Question Semantic Probe（`probe_only=True`）
+  - 意味ピーク起点の 2-Hop ブリッジ拡張と、文・段落境界スナップ付き Clean-State Co-Refresh（`boundary_halo=36`）
+  - 24 層 DeltaNet の Post-Sink 状態復元（約 48 MB）と可逆非正背景ゲート `bg_gate <= 0`（Zero-Breaker `0.0000%` 厳密維持）
+  - Attention MSE + Value-Weighted Salience KL + Far-Query Block InfoNCE の Retrieval-Aware Stage-2 校正（[photon_r_qwen35_4b_v04.safetensors](artifacts/photon_r_qwen35_4b_v04.safetensors)）
+- **Windows Zero-Triton 高速 Prefill / Decode・1M 断片化対策 (`torch_core/fast_deltanet.py`, `ragged_kv.py`, `cuda_graph_decode.py`)**:
+  - Batched-TRSM + 連続 `bmm` の `fast_deltanet_prefill()`（CPU 厳密等価 `< 1e-5`）
+  - Blackwell 向け `repeat_interleave` 融合 SDPA・ベクトル化 Arena 更新・512 スロット単位スライス量子化による 1M 断片化ゼロ化
+  - Phase E Clean-State Co-Refresh と単一 `PhotonCUDAGraphDecoder` のエンドツーエンド統合
+- **Looped Transformer・Sparse MoE 対応 (`retrofit/config.py`, `hf_proxy.py`, `gguf/engine.py`, `cli.py`)**:
+  - `thinkingmachines/Inkling-2-Mini`（24 物理層 → 48 論理パス・8 独立グローバル KV 平面・融合 `qkv_proj`・Value RMSNorm・QK L2 クリップ・128 Expert 凍結）
+  - `Qwen/Qwen3.8-Flash-Next`（48 層 3:1 GDN+QSA・512 Expert + 共有 Expert 凍結・`hc_count=4`・`indexer_budget=2048`）
+  - HF `config.json`・GGUF 自動判定、ループパス別仮想 KV 隔離・校正、`lux info` 表示対応
+- **ライセンス・図表・評価スイート (`LICENSE`, `scripts/render_lux_v04_architecture.py`, `run_qwen35_v04_zipf_ruler_5070ti.py`)**:
+  - [Lux (PHOTON-R) Noncommercial No-Fee License 1.2](LICENSE) へ切替え、リポジトリを Public 公開
+  - `lux_v03_architecture.png` を保持したまま [lux_v04_architecture.png](figures/measured/lux_v04_architecture.png) および 3 軸公正比較グラフを追加
+  - タグなし純粋 Zipf FWE + Clean NIAH-MV の追加検証ハーネスを導入
+
+### 主な実測結果（RTX 5070 Ti 16 GB / Qwen3.5-4B）
+- **長文読解（主流 57 問）**：公開読解 6 グループ平均 **`47.80`**（v0.3 `36.00` 比 **+32.8%**・Original Full-KV `49.31` の **97.0%**）、`HotpotQA` **`83.3`**（Full-KV 同点）、`2WikiMQA` **`53.7`**、`RepoBench-P` **`73.4`**（Full-KV 超え +15.4 pt）、`LongBench-v2 Ultra` **`83.3%`**（5/6 正答・`107.8x`・`9.24 GB`）、10 グループ総合 **`60.91`**（Full-KV `54.58` 超え・0/57 OOM）
+- **タグなし純粋 Zipf 32K**：`Zipf_FWE` **`88.9%`**（Original Full-KV `55.6%` 比 +33.3 pt）、`Clean_NIAH_MV` **`100.0%`**（`40.3x`）
+- **1K〜1M 系統的スケーリング**：全 9 条件（1K〜1M）でバイリンガル再現率 **`100.0%`**、Decode **`59.8〜60.2 tok/s`**（1K〜512K）・**`57.07 tok/s`**（1M、v0.3 比 **+7.6%**）、Prefill 512K **`148.66s`**（v0.3 比 **-30.0s / +20.1%**）・1M **`312.71s`**（v0.3 比 **-61.0s / +19.5%**）、Peak VRAM 512K **`9.43 GB`**・1M **`9.59 GB`**（オーバーヘッド **-25.0%**）
+- **Zero-Breaker 監査・テスト**：575,680 回チェックで **違反 0 件（`0.0000%`）**、CPU 自動テスト **36/36 PASS**
+
 ## v0.3.0 (2026-12-07)
 
-512K での **200x 超 KV 圧縮（実測 `283.6x`）・1M コンテキスト（実測 `321.9x`）**、Windows Zero-Triton **`torch.cuda.CUDAGraph` フラットデコード（1K〜1M 全域 `53〜56.6 tok/s`）**、および **長文読解・複数文書対応 Phase D（Hybrid DeltaNet Co-Refresh + 2次 IDF + 2-Hop 拡張）** を統合したメジャー最適化版です。ベース重みは引き続き **100% 凍結** です。
+512K・1M の超長文 KV 圧縮、Windows Zero-Triton `CUDAGraph` フラットデコード、および長文読解の強化（Phase D）を統合した版です。ベース重みは引き続き 100% 凍結です。
 
-### 追加・改良した機能
-- **階層型 Semigroup Parent Compaction (`src/photon_r/torch_core/semigroup_compactor.py`, `ragged_kv.py`)**:
-  - `Sched A` グループ階層圧縮（`[32, 32, 32, 32, 16, 16, 16, 32]` × `C_b = 32`）により、512K で `283.6x`（`1,845` スロット/層・`9.52 GB`）、1M で `321.9x`（`3,248` スロット/層・`9.76 GB`）を達成しました。
-  - Exact Residual Parent Recomposition（4 エッジケース $k_p \in \{0, 1..G-2, G-1, G\}$）により、昇格・降格時の総トークン質量保存と位相中心 $\bar{p}_{\text{res}}$ の厳密性を維持しています。
-  - 実アクティベーション Zero-Breaker 監査（`575,680` チェック：Leaf `16x` / Semigroup `256x` / `512x`）で **違反率 `0.0000%`（0 件）** を検証しました。
-- **Windows Zero-Triton `torch.cuda.CUDAGraph` + インプレース cuBLAS DeltaNet (`src/photon_r/torch_core/cuda_graph_decode.py`)**:
-  - 24 層の Gated DeltaNet 状態を固定 `data_ptr()` に保つ `StaticDeltaNetCacheWrapper` と、中間バッファ割り当てを排除した `_fast_inplace_deltanet_step`（`bmm` + `baddbmm_`）を実装しました。
-  - 全 32 層＋`lm_head` を単一 CUDAGraph へ取り込み、WDDM 上の Python 起動オーバーヘッドを削減した結果、**1K〜512K で `56.3〜56.6 tok/s`（v0.2 比最大 5.06x、Original Eager 比最大 4.32x）、1M で `53.06 tok/s`** のフラットデコードと `top1_match = 32/32` の厳密等価性を確認しました。
-- **Phase C / D 長文読解・マルチホップ最適化 (`core/byte_engram.py`, `core/water_filling.py`, `torch_core/evidence_refresh.py`, `retrofit/trainer.py`)**:
-  - Value-Weighted Far-Query Max-Head Salience による Stage-2 校正（`calibrate_v03_value_weighted`、非正 tier bias 制約 $\delta_\ell \le 0$）で `artifacts/photon_r_qwen35_4b_v03.safetensors` を生成しました。
-  - Greedy NMS + 統一劣モジュラ周辺利得による分散クォータ水入れ法（`select_dispersed_quota_blocks`）、2次 IDF 固有表現重み、非置換 2-Hop ブリッジ拡張（`expand_2hop_scores`）、パッセージ内ギャップ連結付き Hybrid DeltaNet Co-Refresh（`build_evidence_refresh_token_ids`）、およびシステムプロンプト保護（`sink_tokens=64`）を実装しました。
-  - 主流 57 問ベンチマーク（公式 `THUDM/LongBench` v1 30 問＋公式 `THUDM/LongBench-v2` 18 問＋RULER 準拠 32K 9 問）において、総合スコアが **v0.1 の `19.15` → v0.3 の `53.27`（Original Full-KV `54.58` の 97.6%、0/57 OOM）** へ大幅に向上し、`LongBench-v2 Ultra`（80K〜144K、Original は 6/6 OOM）で **`66.7%`（KV `111.5x` 圧縮・`9.26 GB`）**、RULER 準拠 `NIAH-MV`・`FWE` で **`100.0%`** を達成しました。
-- **DeepSeek-V4.1 向け包除原理・NoPE DC シフト (`core/inclusion_exclusion.py`)**:
-  - 鳩の巣原理ベースの `pigeonhole_parent_inclusion_exclusion`（$\tau_{\text{unpack}}=32$）および厳密不変な `attn_sink` NoPE DC シフトを追加しました。
+### 追加した機能
+- **階層型 Semigroup KV 圧縮 (`src/photon_r/torch_core/semigroup_compactor.py`, `ragged_kv.py`)**:
+  - 層別グルーピング `Sched A`（$G \in \{16, 32\} \times C_b = 32$）による最大 512x の階層圧縮
+  - 4 種の残余エッジケースを厳密再合成する Exact Residual Parent Recomposition
+  - 2-Stage Parent→Leaf 意味スコアリング（1M コンテキストでも `< 1 ms`）
+- **Windows Zero-Triton `CUDAGraph` デコーダ (`src/photon_r/torch_core/cuda_graph_decode.py`)**:
+  - 全 24 層 DeltaNet 状態を固定アドレスで保持する `StaticDeltaNetCacheWrapper`
+  - 中間割り当てを排したインプレース cuBLAS DeltaNet ステップ（`_fast_inplace_deltanet_step`）
+  - 全 32 層＋`lm_head` の単一 CUDAGraph 化と `data_ptr()` 不変性・Eager 等価性ゲート
+- **長文読解・複数文書強化 Phase D (`core/byte_engram.py`, `core/water_filling.py`, `torch_core/evidence_refresh.py`)**:
+  - 2 次 IDF 固有表現重み・非置換 2-Hop ブリッジ拡張・フラットクエリ頻度ブースト
+  - Greedy NMS 分散クォータ水入れ法（`select_dispersed_quota_blocks`）
+  - パッセージ内ギャップ連結付き Hybrid DeltaNet Co-Refresh とシステムプロンプト保護（`sink_tokens=64`）
+  - Value-Weighted Far-Query Stage-2 校正（非正 tier bias $\delta_\ell \le 0$、[photon_r_qwen35_4b_v03.safetensors](artifacts/photon_r_qwen35_4b_v03.safetensors)）
+- **DeepSeek-V4.1 向け包除原理 (`core/inclusion_exclusion.py`)**:
+  - 鳩の巣原理ベースの親・葉包除原理減算（$\tau_{\text{unpack}}=32$）および `attn_sink` NoPE DC シフト
+
+### 主な実測結果（RTX 5070 Ti 16 GB / Qwen3.5-4B）
+- **KV 圧縮・メモリ**：512K で **`283.6x`**（`1,845` スロット/層・`9.52 GB`）、1M で **`321.9x`**（`3,248` スロット/層・`9.76 GB`）
+- **Decode 速度**：1K〜512K 全域で **`56.3〜56.6 tok/s`**（v0.2 比最大 5.06x）、1M で **`53.06 tok/s`**（Eager 比較 `top1_match = 32/32`）
+- **Zero-Breaker 監査**：Leaf 16x / Semigroup 256x・512x 合計 `575,680` 回チェックで **違反 0 件（`0.0000%`）**
+- **主流 57 問評価**：総合スコア **`53.27`**（v0.1 `19.15`、Original Full-KV `54.58` / 7 件 OOM）、`LongBench-v2 Ultra`（80K–144K）で **`66.7%`**（Original は 6/6 OOM）
 
 ## v0.2.0 (2026-12-07)
 
-Contiguous BF16 GPU KV Arena および $O(1)$ インプレースデコード追記の導入により、512K 帯のスループット・VRAM 効率を改善した中間マイルストーン版です（512K KV `15.8x -> 16.0x`, Decode `5.85 -> 11.15 tok/s`, TTFT `406.2 s -> 329.5 s`）。
+Contiguous BF16 GPU KV Arena および $O(1)$ インプレースデコード追記を導入した中間最適化版です。
+
+### 追加した機能
+- **Contiguous BF16 GPU KV Arena (`src/photon_r/torch_core/ragged_kv.py`)**:
+  - 圧縮済みブロックと生ブロックを単一連続 GPU バッファへ集約し、デコード時のコピーを排除
+  - $O(1)$ インプレース追記により 512K 帯のスループットを改善（Decode `5.85 -> 11.15 tok/s`、TTFT `406.2 s -> 329.5 s`）
 
 ## v0.1.0 (2026-12-07)
 

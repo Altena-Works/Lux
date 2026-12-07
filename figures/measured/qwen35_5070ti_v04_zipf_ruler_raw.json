@@ -1,0 +1,140 @@
+[
+  {
+    "group": "Zipf_FWE",
+    "id": "zipf_fwe_0",
+    "prompt_tokens": 26569,
+    "full_kv": {
+      "score": 66.66666666666667,
+      "answer": "mimifo\nkobotu\nwufeso",
+      "prompt_tokens": 26569.0,
+      "ttft_s": 8.287394300015876,
+      "decode_tok_s": 13.107862215273604,
+      "peak_vram_gb": 10.747820854187012,
+      "resident_kv_slots": 26580.0
+    },
+    "photon_r": {
+      "score": 66.66666666666667,
+      "answer": "mimifo\nkobotu\nwufeso",
+      "prompt_tokens": 26569.0,
+      "ttft_s": 9.639020600006916,
+      "decode_tok_s": 15.154784076099004,
+      "peak_vram_gb": 9.261836528778076,
+      "resident_kv_slots": 1160.5
+    }
+  },
+  {
+    "group": "Zipf_FWE",
+    "id": "zipf_fwe_1",
+    "prompt_tokens": 26665,
+    "full_kv": {
+      "score": 66.66666666666667,
+      "answer": "kimojo\npeleti\ndoqaxi",
+      "prompt_tokens": 26665.0,
+      "ttft_s": 6.802451999974437,
+      "decode_tok_s": 12.466520309934147,
+      "peak_vram_gb": 10.754585266113281,
+      "resident_kv_slots": 26676.0
+    },
+    "photon_r": {
+      "score": 100.0,
+      "answer": "peleti\nkimojo\ncesovi",
+      "prompt_tokens": 26665.0,
+      "ttft_s": 9.44973970000865,
+      "decode_tok_s": 18.105602738530013,
+      "peak_vram_gb": 9.296287536621094,
+      "resident_kv_slots": 1189.5
+    }
+  },
+  {
+    "group": "Zipf_FWE",
+    "id": "zipf_fwe_2",
+    "prompt_tokens": 27173,
+    "full_kv": {
+      "score": 33.333333333333336,
+      "answer": "fufuyo\nvocugu\nqegedu",
+      "prompt_tokens": 27173.0,
+      "ttft_s": 6.867429599980824,
+      "decode_tok_s": 14.723750056773966,
+      "peak_vram_gb": 10.797849655151367,
+      "resident_kv_slots": 27183.0
+    },
+    "photon_r": {
+      "score": 100.0,
+      "answer": "vocugu\nfafuyo\npowapo",
+      "prompt_tokens": 27173.0,
+      "ttft_s": 9.282786899973871,
+      "decode_tok_s": 17.30656238883772,
+      "peak_vram_gb": 9.234251022338867,
+      "resident_kv_slots": 1149.5
+    }
+  },
+  {
+    "group": "Clean_NIAH_MV",
+    "id": "clean_mv_0",
+    "prompt_tokens": 33032,
+    "full_kv": {
+      "score": 100.0,
+      "answer": "325994\n824021\n244996\n561126",
+      "prompt_tokens": 33032.0,
+      "ttft_s": 8.789313599991146,
+      "decode_tok_s": 12.885163178528792,
+      "peak_vram_gb": 11.290457248687744,
+      "resident_kv_slots": 33059.0
+    },
+    "photon_r": {
+      "score": 100.0,
+      "answer": "325994\n824021\n244996\n561126",
+      "prompt_tokens": 33032.0,
+      "ttft_s": 11.32061260001501,
+      "decode_tok_s": 21.84221089749701,
+      "peak_vram_gb": 9.234546661376953,
+      "resident_kv_slots": 829.0
+    }
+  },
+  {
+    "group": "Clean_NIAH_MV",
+    "id": "clean_mv_1",
+    "prompt_tokens": 33032,
+    "full_kv": {
+      "score": 100.0,
+      "answer": "519403\n204800\n787073\n190628",
+      "prompt_tokens": 33032.0,
+      "ttft_s": 8.754805600008694,
+      "decode_tok_s": 12.89475132046621,
+      "peak_vram_gb": 11.290457248687744,
+      "resident_kv_slots": 33059.0
+    },
+    "photon_r": {
+      "score": 100.0,
+      "answer": "519403\n204800\n787073\n190628",
+      "prompt_tokens": 33032.0,
+      "ttft_s": 11.052822900004685,
+      "decode_tok_s": 24.894945634544772,
+      "peak_vram_gb": 9.234546661376953,
+      "resident_kv_slots": 798.0
+    }
+  },
+  {
+    "group": "Clean_NIAH_MV",
+    "id": "clean_mv_2",
+    "prompt_tokens": 33032,
+    "full_kv": {
+      "score": 100.0,
+      "answer": "246578\n882949\n422430\n129781",
+      "prompt_tokens": 33032.0,
+      "ttft_s": 8.738124700001208,
+      "decode_tok_s": 12.96182502497777,
+      "peak_vram_gb": 11.290457248687744,
+      "resident_kv_slots": 33059.0
+    },
+    "photon_r": {
+      "score": 100.0,
+      "answer": "246578\n882949\n422430\n129781",
+      "prompt_tokens": 33032.0,
+      "ttft_s": 11.338229799992405,
+      "decode_tok_s": 23.382180440202763,
+      "peak_vram_gb": 9.234546661376953,
+      "resident_kv_slots": 829.0
+    }
+  }
+]

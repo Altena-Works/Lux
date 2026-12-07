@@ -1,14 +1,17 @@
-"""Non-destructive Hugging Face Attention Proxy for Qwen3.5-4B (hybrid) & Qwen3-4B (dense).
+"""Non-destructive Hugging Face Attention Proxy for Dense, Hybrid (GDN/SWA/QSA), Looped, and MoE models.
 
 Full PyTorch implementation supporting:
-- 100% Frozen Base Weights: never mutates base model parameters.
+- 100% Frozen Base Weights: never mutates base model parameters (MoE routers, routed/shared
+  experts, Gated Residual GR Read/Write, and N-gram PLE tables remain 100% untouched!).
 - Reversible `attach_photon_r(model)` / `detach_photon_r(handle)`.
-- Hybrid auto-detection: wraps ONLY global `full_attention` layers (skips Qwen3.5's 24
-  Gated DeltaNet `linear_attention` layers and any `sliding_attention` layers).
-- Auto-detects BOTH standard GQA (`q_proj: H -> H_q * D`) AND Qwen3.5 Gated Full Attention
-  (`q_proj: H -> 2 * H_q * D` producing `(query, gate)` with `attn_out * sigmoid(gate)`).
-- Short-prompt zero-overhead bypass (`total_len <= bypass_below_tokens`).
-- Optional middle-layer `TorchT2MLRBridge` hook at `[L_start, L_end]`.
+- Hybrid auto-detection: wraps ONLY global KV-producing layers (`full_attention`, `qsa_sparse`,
+  `mla_sparse`), automatically skipping Gated DeltaNet (`linear_attention`) and SWA (`sliding_attention`).
+- Looped Transformer Virtual-Layer Dispatch (e.g., `thinkingmachines/Inkling-2-Mini` `6 + 3x12 + 6`):
+  one physical wrapped attention module maintains isolated logical KV Arenas, DC centroids,
+  and adapters per `(physical_layer, loop_pass)` via `logical_layer_ids` + loop cursor!
+- Projection auto-detection: supports BOTH separated `(q_proj, k_proj, v_proj)` AND fused `qkv_proj`
+  (standard GQA or Qwen3.5/Qwen3.8 Gated Full Attention), plus `q_norm / k_norm / v_norm` & `qk_l2_clip`.
+- Short-prompt zero-overhead bypass, Phase E read-only `probe_only` mode, and Phase B CUDAGraph decode.
 """
 
 from __future__ import annotations
@@ -17,6 +20,7 @@ from dataclasses import dataclass, field
 from typing import Any
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 from photon_r.retrofit.config import EngineBudget, ModelProfile, RetrofitConfig, profile_from_hf_config
 from photon_r.torch_core.adapter import PhotonAdapterBundle
@@ -41,36 +45,52 @@ class PhotonRetrofitHandle:
     adapters: PhotonAdapterBundle | None = None
     t2mlr_bridge: TorchT2MLRBridge | None = None
     proxies: dict[int, PhotonAttentionProxy] = field(default_factory=dict)
+    logical_proxies: dict[int, PhotonAttentionProxy] = field(default_factory=dict)
     _originals: dict[int, tuple[Any, str, Any]] = field(default_factory=dict, repr=False)
     _hook_handles: list[Any] = field(default_factory=list, repr=False)
     active: bool = True
 
     def bind_cache(self, cache: TorchRaggedKVCache | None) -> None:
-        """Bind (or clear) the active TorchRaggedKVCache across all wrapped full_attention proxies."""
+        """Bind (or clear) the active TorchRaggedKVCache across all wrapped proxies."""
         for proxy in self.proxies.values():
             proxy.active_cache = cache
 
+    def set_probe_only(self, flag: bool) -> None:
+        """Toggle Phase E read-only Question Semantic Probe mode across all wrapped proxies."""
+        for proxy in self.proxies.values():
+            proxy.probe_only = bool(flag)
+
+    def reset_loop_cursors(self) -> None:
+        """Reset looped-layer visit cursors cleanly across all wrapped physical proxies."""
+        for proxy in self.proxies.values():
+            proxy.reset_loop_cursor()
+
     def collect_diagnostics(self) -> dict[int, AttentionDiagnostics]:
-        return {
-            lid: p.last_diagnostics
-            for lid, p in self.proxies.items()
-            if p.last_diagnostics is not None
-        }
+        out: dict[int, AttentionDiagnostics] = {}
+        for proxy in self.proxies.values():
+            if proxy.last_diagnostics_by_layer:
+                out.update(proxy.last_diagnostics_by_layer)
+            elif proxy.last_diagnostics is not None:
+                out[proxy.layer_id] = proxy.last_diagnostics
+        return out
 
     def collect_last_queries(self) -> dict[int, tuple[torch.Tensor, torch.Tensor]]:
-        return {
-            lid: p.last_query_pair
-            for lid, p in self.proxies.items()
-            if p.last_query_pair is not None
-        }
+        out: dict[int, tuple[torch.Tensor, torch.Tensor]] = {}
+        for proxy in self.proxies.values():
+            if proxy.last_query_pairs_by_layer:
+                out.update(proxy.last_query_pairs_by_layer)
+            elif proxy.last_query_pair is not None:
+                out[proxy.layer_id] = proxy.last_query_pair
+        return out
 
 
 def locate_decoder_layers(model: Any) -> Any:
-    """Locate the decoder layer ModuleList across Qwen3 / Qwen3.5 / VLM wrappers."""
+    """Locate the decoder layer ModuleList across Qwen3 / Qwen3.5 / Qwen3.8 / Inkling / VLM wrappers."""
     candidates = [
-        ("model", "language_model", "layers"),  # Qwen3.5 VLM wrapper
+        ("model", "language_model", "layers"),
         ("language_model", "model", "layers"),
-        ("model", "layers"),  # Standard HF CausalLM (Qwen3, Llama, Gemma)
+        ("model", "layers"),
+        ("transformer", "layers"),
         ("layers",),
     ]
     for path in candidates:
@@ -86,32 +106,36 @@ def locate_decoder_layers(model: Any) -> Any:
             return cur
     raise AttributeError(
         f"Could not locate decoder layers on model type {type(model).__name__}. "
-        "Expected one of: model.layers, model.language_model.layers, language_model.model.layers"
+        "Expected one of: model.layers, model.language_model.layers, language_model.model.layers, layers"
     )
 
 
 def _find_attn_attr(layer: Any) -> str:
-    for attr in ("self_attn", "attention", "attn"):
+    for attr in ("self_attn", "attn", "attention", "qsa_attn", "global_attn"):
         if hasattr(layer, attr):
             return attr
-    raise AttributeError(f"Decoder layer {type(layer).__name__} has no self_attn/attention attribute")
+    raise AttributeError(f"Decoder layer {type(layer).__name__} has no recognized attention attribute.")
 
 
 class PhotonAttentionProxy(nn.Module):
-    """Non-destructive PyTorch wrapper around an existing HF full_attention module."""
+    """Reversible Attention Proxy supporting Dense, Hybrid, Looped (multi-pass), and MoE models."""
 
     def __init__(
         self,
-        orig_attn: Any,
+        orig_attn: nn.Module,
         layer_id: int,
         profile: ModelProfile,
         retrofit_config: RetrofitConfig,
         budget: EngineBudget,
+        *,
+        logical_layer_ids: tuple[int, ...] | None = None,
     ) -> None:
         super().__init__()
-        # Store orig_attn without mutating its parameters; keep accessible for PyTorch traversal
         self.orig_attn = orig_attn
-        self.layer_id = int(layer_id)
+        self.layer_id = int(layer_id)  # physical layer ID
+        self.logical_layer_ids: tuple[int, ...] = (
+            tuple(int(x) for x in logical_layer_ids) if logical_layer_ids else (int(layer_id),)
+        )
         self.profile = profile
         self.retrofit_config = retrofit_config
         self.budget = budget
@@ -120,30 +144,64 @@ class PhotonAttentionProxy(nn.Module):
         self.force_photon: bool = False
         self.bypass_count: int = 0
         self.photon_count: int = 0
+        self._loop_cursor: int = 0
+
         self.last_diagnostics: AttentionDiagnostics | None = None
         self.last_query_pair: tuple[torch.Tensor, torch.Tensor] | None = None
-        # Optional Stage-1 calibration capture hook (stores detached CPU samples of Pre-RoPE Q, K, V)
+        self.last_diagnostics_by_layer: dict[int, AttentionDiagnostics] = {}
+        self.last_query_pairs_by_layer: dict[int, tuple[torch.Tensor, torch.Tensor]] = {}
+
+        # Stage-1 calibration capture hooks (supports both single-layer and per-loop-pass capture!)
         self.capture_buffer: list[tuple[torch.Tensor, torch.Tensor, torch.Tensor]] | None = None
-        # Optional zero-shot Real-Time PHOTON View hooks (causal Welford DC tracker + target adapter layer)
+        self.capture_buffers_by_layer: dict[int, list[tuple[torch.Tensor, torch.Tensor, torch.Tensor]]] | None = None
+
+        # Zero-shot Real-Time PHOTON View hooks (per logical layer for Looped models!)
         self.online_dc_tracker: Any = None
         self.adapter_layer: Any = None
-        # Optional Lux v0.3 Phase B CUDAGraph static single-token decode state (zero CPU sync!)
-        self.graph_decode_state: dict[str, Any] | None = None
+        self.online_dc_trackers: dict[int, Any] = {}
+        self.adapter_layers: dict[int, Any] = {}
+
+        # Optional Lux v0.3 Phase B CUDAGraph static single-token decode state
+        self.graph_decode_state: dict[int, dict[str, Any]] | dict[str, Any] | None = None
+        # Optional Lux v0.4 Phase E read-only Question Semantic Probe mode
+        self.probe_only: bool = False
+
+    def reset_loop_cursor(self) -> None:
+        self._loop_cursor = 0
+
+    def _resolve_active_layer_id(self, kwargs: dict[str, Any], *, advance: bool = True) -> int:
+        """Resolve active logical layer ID for looped models (or scalar layer_id for standard models)."""
+        if len(self.logical_layer_ids) == 1:
+            return self.logical_layer_ids[0]
+        explicit = kwargs.get("layer_idx", kwargs.get("logical_layer_idx", None))
+        if explicit is not None and int(explicit) in self.logical_layer_ids:
+            return int(explicit)
+        idx = self._loop_cursor % len(self.logical_layer_ids)
+        if advance:
+            self._loop_cursor = (idx + 1) % len(self.logical_layer_ids)
+        return self.logical_layer_ids[idx]
 
     def _has_qkv_projections(self) -> bool:
-        return all(
-            hasattr(self.orig_attn, name) for name in ("q_proj", "k_proj", "v_proj", "o_proj")
-        )
+        has_o = hasattr(self.orig_attn, "o_proj") or hasattr(self.orig_attn, "out_proj")
+        if not has_o:
+            return False
+        has_sep = all(hasattr(self.orig_attn, name) for name in ("q_proj", "k_proj", "v_proj"))
+        has_fused = hasattr(self.orig_attn, "qkv_proj") or hasattr(self.orig_attn, "c_attn")
+        return has_sep or has_fused
 
-    def _infer_seq_len(self, args: tuple[Any, ...], kwargs: dict[str, Any]) -> int:
+    def _run_o_proj(self, merged: torch.Tensor) -> torch.Tensor:
+        proj = getattr(self.orig_attn, "o_proj", None) or getattr(self.orig_attn, "out_proj")
+        return proj(merged)
+
+    def _infer_seq_len(self, args: tuple[Any, ...], kwargs: dict[str, Any], active_lid: int) -> int:
         past_len = 0
-        if self.active_cache is not None:
-            past_len = self.active_cache.get_seq_length(self.layer_id)
+        if self.active_cache is not None and active_lid in self.active_cache.layer_states:
+            past_len = self.active_cache.get_seq_length(active_lid)
         else:
             past = kwargs.get("past_key_value") or kwargs.get("past_key_values")
             if past is not None and hasattr(past, "get_seq_length"):
                 try:
-                    past_len = int(past.get_seq_length(self.layer_id))
+                    past_len = int(past.get_seq_length(active_lid))
                 except TypeError:
                     past_len = int(past.get_seq_length())
         hs = kwargs.get("hidden_states", args[0] if args else None)
@@ -154,32 +212,66 @@ class PhotonAttentionProxy(nn.Module):
         self,
         hidden_states: torch.Tensor,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor | None]:
-        """Run frozen base q/k/v projections (+ q_norm/k_norm + Qwen3.5 output gate if present)."""
+        """Run frozen base Q/K/V projections (separated OR fused qkv_proj) + QK/V-Norm + optional gate/clip."""
         bsz, seq_len, _ = hidden_states.shape
         h_q = self.profile.num_attention_heads
         h_kv = self.profile.num_key_value_heads
         d = self.profile.head_dim
 
-        q_raw = self.orig_attn.q_proj(hidden_states)
         gate: torch.Tensor | None = None
-        if q_raw.shape[-1] == 2 * h_q * d:
-            # Qwen3.5 Gated Full Attention: q_proj emits interleaved (query, gate) per head
-            q_and_g = q_raw.view(bsz, seq_len, h_q, 2 * d)
-            q_states, gate = torch.chunk(q_and_g, 2, dim=-1)
-            gate = gate.reshape(bsz, seq_len, h_q * d)
+        if all(hasattr(self.orig_attn, name) for name in ("q_proj", "k_proj", "v_proj")):
+            q_raw = self.orig_attn.q_proj(hidden_states)
+            if q_raw.shape[-1] == 2 * h_q * d:
+                q_and_g = q_raw.view(bsz, seq_len, h_q, 2 * d)
+                q_states, gate = torch.chunk(q_and_g, 2, dim=-1)
+                gate = gate.reshape(bsz, seq_len, h_q * d)
+            else:
+                q_states = q_raw.view(bsz, seq_len, h_q, d)
+            k_states = self.orig_attn.k_proj(hidden_states).view(bsz, seq_len, h_kv, d)
+            v_states = self.orig_attn.v_proj(hidden_states).view(bsz, seq_len, h_kv, d)
         else:
-            q_states = q_raw.view(bsz, seq_len, h_q, d)
+            qkv_mod = getattr(self.orig_attn, "qkv_proj", None) or getattr(self.orig_attn, "c_attn")
+            qkv = qkv_mod(hidden_states)
+            q_dim = h_q * d
+            kv_dim = h_kv * d
+            if qkv.shape[-1] == 2 * q_dim + 2 * kv_dim:
+                # Fused Gated QKV: (query+gate, key, value)
+                q_raw, k_raw, v_raw = torch.split(qkv, [2 * q_dim, kv_dim, kv_dim], dim=-1)
+                q_and_g = q_raw.view(bsz, seq_len, h_q, 2 * d)
+                q_states, gate = torch.chunk(q_and_g, 2, dim=-1)
+                gate = gate.reshape(bsz, seq_len, q_dim)
+            elif qkv.shape[-1] == q_dim + 2 * kv_dim:
+                q_raw, k_raw, v_raw = torch.split(qkv, [q_dim, kv_dim, kv_dim], dim=-1)
+                q_states = q_raw.view(bsz, seq_len, h_q, d)
+            else:
+                raise ValueError(
+                    f"Unsupported fused qkv_proj output dim {qkv.shape[-1]} "
+                    f"(expected {q_dim + 2 * kv_dim} or {2 * q_dim + 2 * kv_dim})."
+                )
+            k_states = k_raw.view(bsz, seq_len, h_kv, d)
+            v_states = v_raw.view(bsz, seq_len, h_kv, d)
 
-        k_states = self.orig_attn.k_proj(hidden_states).view(bsz, seq_len, h_kv, d)
-        v_states = self.orig_attn.v_proj(hidden_states).view(bsz, seq_len, h_kv, d)
-
-        # Apply Qwen3 / Qwen3.5 QK-RMSNorm BEFORE RoPE (matches HF Qwen3/Qwen3.5 exact order!)
+        # Apply QK-RMSNorm BEFORE RoPE (Qwen3 / Qwen3.5 / Qwen3.8 / Inkling)
         if hasattr(self.orig_attn, "q_norm") and self.orig_attn.q_norm is not None:
             q_states = self.orig_attn.q_norm(q_states)
         if hasattr(self.orig_attn, "k_norm") and self.orig_attn.k_norm is not None:
             k_states = self.orig_attn.k_norm(k_states)
 
-        # Transpose to (B, H, S, D)
+        # Optional Value RMSNorm (Inkling-2-Mini `use_value_norm_no_gamma` or explicit `v_norm`)
+        if hasattr(self.orig_attn, "v_norm") and self.orig_attn.v_norm is not None:
+            v_states = self.orig_attn.v_norm(v_states)
+        elif self.profile.use_value_norm:
+            v_f = v_states.float()
+            v_states = (v_f * torch.rsqrt((v_f * v_f).mean(dim=-1, keepdim=True) + 1e-6)).to(v_states.dtype)
+
+        # Optional QK L2 norm clipping (Inkling-2-Mini `qk_l2_clip_threshold`)
+        if self.profile.qk_l2_clip is not None and self.profile.qk_l2_clip > 0.0:
+            clip = float(self.profile.qk_l2_clip)
+            q_n = torch.linalg.norm(q_states.float(), dim=-1, keepdim=True).clamp(min=1e-6)
+            k_n = torch.linalg.norm(k_states.float(), dim=-1, keepdim=True).clamp(min=1e-6)
+            q_states = (q_states.float() * torch.clamp(clip / q_n, max=1.0)).to(q_states.dtype)
+            k_states = (k_states.float() * torch.clamp(clip / k_n, max=1.0)).to(k_states.dtype)
+
         return (
             q_states.transpose(1, 2),
             k_states.transpose(1, 2),
@@ -187,12 +279,21 @@ class PhotonAttentionProxy(nn.Module):
             gate,
         )
 
+    def _get_graph_state(self, active_lid: int) -> dict[str, Any] | None:
+        if self.graph_decode_state is None:
+            return None
+        if "arena" in self.graph_decode_state:
+            return self.graph_decode_state  # type: ignore[return-value]
+        return self.graph_decode_state.get(active_lid)  # type: ignore[union-attr]
+
     def forward(self, *args: Any, **kwargs: Any) -> Any:
+        active_lid = self._resolve_active_layer_id(kwargs, advance=True)
+
         # Lux v0.3 Phase B: Zero-host-sync CUDAGraph static single-token decode path
-        if self.graph_decode_state is not None:
+        gs = self._get_graph_state(active_lid)
+        if gs is not None:
             hs = kwargs["hidden_states"] if "hidden_states" in kwargs else args[0]
             bsz, seq_len, _ = hs.shape
-            gs = self.graph_decode_state
             arena = gs["arena"]
             slot_idx_t = gs["slot_idx_t"]
             zero_bias_1 = gs["zero_bias_1"]
@@ -209,33 +310,42 @@ class PhotonAttentionProxy(nn.Module):
             k_rot = apply_rope_partial_torch(k_pre.to(torch.float32), pos_f, spec, omega=omega).to(torch.bfloat16)
             arena.write_decode_slot_static(slot_idx_t, k_rot, v_states.to(torch.bfloat16), q_positions, zero_bias_1)
 
-            attn_out = torch.nn.functional.scaled_dot_product_attention(
+            k_g = arena.k.repeat_interleave(group, dim=1) if group > 1 else arena.k
+            v_g = arena.v.repeat_interleave(group, dim=1) if group > 1 else arena.v
+            attn_out = F.scaled_dot_product_attention(
                 q_rot,
-                arena.k,
-                arena.v,
+                k_g,
+                v_g,
                 attn_mask=arena.bias,
                 dropout_p=0.0,
                 is_causal=False,
-                enable_gqa=(group > 1),
             ).to(hs.dtype)
 
             merged = attn_out.transpose(1, 2).contiguous().reshape(bsz, seq_len, -1)
             if gate is not None:
                 merged = merged * torch.sigmoid(gate)
-            return self.orig_attn.o_proj(merged), None
+            return self._run_o_proj(merged), None
 
-        total_len = self._infer_seq_len(args, kwargs)
+        total_len = self._infer_seq_len(args, kwargs, active_lid)
         hs = kwargs.get("hidden_states", args[0] if args else None)
 
-        # Stage-1 Pre-RoPE calibration capture (non-intrusive)
-        if self.capture_buffer is not None and isinstance(hs, torch.Tensor) and self._has_qkv_projections():
+        # Stage-1 Pre-RoPE calibration capture (per logical layer for Looped Transformers!)
+        cap_buf = (
+            self.capture_buffers_by_layer.get(active_lid)
+            if self.capture_buffers_by_layer is not None
+            else self.capture_buffer
+        )
+        if cap_buf is not None and isinstance(hs, torch.Tensor) and self._has_qkv_projections():
             with torch.no_grad():
                 qp, kp, vp, _ = self._extract_pre_rope_qkv(hs)
-                self.capture_buffer.append((qp.detach().cpu(), kp.detach().cpu(), vp.detach().cpu()))
+                cap_buf.append((qp.detach().cpu(), kp.detach().cpu(), vp.detach().cpu()))
 
         # Short-prompt zero-overhead bypass (or if no TorchRaggedKVCache is bound)
         if (not self.force_photon and total_len <= self.retrofit_config.bypass_below_tokens) or (
-            self.active_cache is None or not isinstance(hs, torch.Tensor) or not self._has_qkv_projections()
+            self.active_cache is None
+            or active_lid not in self.active_cache.layer_states
+            or not isinstance(hs, torch.Tensor)
+            or not self._has_qkv_projections()
         ):
             if total_len <= self.retrofit_config.bypass_below_tokens and not self.force_photon:
                 self.bypass_count += 1
@@ -243,12 +353,12 @@ class PhotonAttentionProxy(nn.Module):
                 self.photon_count += 1
             return self.orig_attn(*args, **kwargs)
 
-        # Full PHOTON-R Ragged KV path (100% frozen base projections)
+        # Full PHOTON-R Ragged KV path (100% frozen base projections, isolated per logical layer!)
         self.photon_count += 1
         bsz, seq_len, _ = hs.shape
         q_pre, k_pre, v_states, gate = self._extract_pre_rope_qkv(hs)
 
-        layer_state = self.active_cache.layer_states[self.layer_id]
+        layer_state = self.active_cache.layer_states[active_lid]
         start_pos = layer_state.total_tokens
         cache_pos = kwargs.get("cache_position", None)
         pos_ids = kwargs.get("position_ids", None)
@@ -259,15 +369,35 @@ class PhotonAttentionProxy(nn.Module):
         else:
             q_positions = torch.arange(start_pos, start_pos + seq_len, device=hs.device, dtype=torch.long)
 
-        # Append Pre-RoPE K, V into 2D Ragged Page Table (always defer demotion until AFTER
-        # current query tokens attend, and after speculative rollback if active!)
-        if self.online_dc_tracker is not None and seq_len > 1:
-            mk, mv = self.online_dc_tracker.observe(k_pre, v_states)
-            if self.adapter_layer is not None:
-                self.adapter_layer.set_centroids(mk, mv)
+        if self.probe_only:
+            attn_sink = getattr(self.orig_attn, "attn_sink", None)
+            attn_out, diag = ragged_attention_forward(
+                q_pre,
+                q_positions,
+                layer_state,
+                causal=False,
+                attn_sink_logits=attn_sink if isinstance(attn_sink, torch.Tensor) else None,
+            )
+            self.last_diagnostics = diag
+            self.last_diagnostics_by_layer[active_lid] = diag
+            q_win = min(16, seq_len)
+            qp_pair = (q_pre[:, :, -q_win:, :].detach(), q_positions[-q_win:].detach())
+            self.last_query_pair = qp_pair
+            self.last_query_pairs_by_layer[active_lid] = qp_pair
+            merged = attn_out.transpose(1, 2).contiguous().reshape(bsz, seq_len, -1)
+            if gate is not None:
+                merged = merged * torch.sigmoid(gate)
+            return self._run_o_proj(merged), None
+
+        # Per-logical-layer OnlineDCTracker update (critical for Looped models where each pass has its own centroid!)
+        tracker = self.online_dc_trackers.get(active_lid, self.online_dc_tracker)
+        ad_layer = self.adapter_layers.get(active_lid, self.adapter_layer)
+        if tracker is not None and seq_len > 1:
+            mk, mv = tracker.observe(k_pre, v_states)
+            if ad_layer is not None:
+                ad_layer.set_centroids(mk, mv)
+
         defer = self.active_cache.defer_demote
-        # Always defer demotion until AFTER current chunk/token attends so intra-chunk causal attention
-        # sees 100% exact Raw KV (critical for Semigroup G=16/32 parents!) with zero extra peak VRAM.
         layer_state.append_kv(k_pre, v_states, q_positions, defer_demote=True)
 
         attn_sink = getattr(self.orig_attn, "attn_sink", None)
@@ -279,22 +409,21 @@ class PhotonAttentionProxy(nn.Module):
             attn_sink_logits=attn_sink if isinstance(attn_sink, torch.Tensor) else None,
         )
         self.last_diagnostics = diag
-        self.last_query_pair = (q_pre[:, :, -1:, :].detach(), q_positions[-1:].detach())
+        self.last_diagnostics_by_layer[active_lid] = diag
+        qp_pair = (q_pre[:, :, -1:, :].detach(), q_positions[-1:].detach())
+        self.last_query_pair = qp_pair
+        self.last_query_pairs_by_layer[active_lid] = qp_pair
 
         if not defer:
             layer_state.finalize_demotions()
 
-        # Circuit Breaker check during single-token decode
         if seq_len == 1 and diag.compressed_block_max_attn:
             layer_state.step_circuit_breaker(diag.compressed_block_max_attn, device=hs.device)
 
-        # Reshape (B, H_q, S, D) -> (B, S, H_q * D), apply Qwen3.5 sigmoid gate if present, then o_proj
         merged = attn_out.transpose(1, 2).contiguous().reshape(bsz, seq_len, -1)
         if gate is not None:
             merged = merged * torch.sigmoid(gate)
-        proj_out = self.orig_attn.o_proj(merged)
-
-        # Match HF Attention return signature: (attn_output, attn_weights)
+        proj_out = self._run_o_proj(merged)
         return proj_out, None
 
 
@@ -307,7 +436,12 @@ def attach_photon_r(
     budget: EngineBudget | None = None,
     freeze_base: bool = True,
 ) -> PhotonRetrofitHandle:
-    """Non-destructively wrap ONLY global `full_attention` layers of a frozen HF model."""
+    """Non-destructively wrap ONLY global KV-producing physical layers (supports Dense, Hybrid, Looped & MoE).
+
+    Never mutates MoE routers, routed/shared experts, Gated Residual gates, N-gram PLE tables,
+    DeltaNet layers, or SWA layers. On Looped models (e.g., Inkling-2-Mini), each wrapped physical
+    layer automatically dispatches across all its logical loop passes via `logical_layer_ids`.
+    """
     prof = profile if profile is not None else profile_from_hf_config(model.config)
     rcfg = retrofit_config if retrofit_config is not None else RetrofitConfig()
     bcfg = budget if budget is not None else EngineBudget()
@@ -317,27 +451,32 @@ def attach_photon_r(
             p.requires_grad_(False)
 
     layers = locate_decoder_layers(model)
+    p2l_map = prof.physical_to_logical_kv_map()
     originals: dict[int, tuple[Any, str, Any]] = {}
     proxies: dict[int, PhotonAttentionProxy] = {}
+    logical_proxies: dict[int, PhotonAttentionProxy] = {}
     wrapped_ids: list[int] = []
 
-    for lid in prof.kv_source_layers:
-        layer = layers[lid]
+    for phys_lid, log_ids in p2l_map.items():
+        layer = layers[phys_lid]
         attr = _find_attn_attr(layer)
         orig_attn = getattr(layer, attr)
         proxy = PhotonAttentionProxy(
             orig_attn=orig_attn,
-            layer_id=lid,
+            layer_id=phys_lid,
             profile=prof,
             retrofit_config=rcfg,
             budget=bcfg,
+            logical_layer_ids=log_ids,
         )
         setattr(layer, attr, proxy)
-        originals[lid] = (layer, attr, orig_attn)
-        proxies[lid] = proxy
-        wrapped_ids.append(lid)
+        originals[phys_lid] = (layer, attr, orig_attn)
+        proxies[phys_lid] = proxy
+        for lid in log_ids:
+            logical_proxies[lid] = proxy
+        wrapped_ids.append(phys_lid)
 
-    # Optional middle-layer T2MLR bridge hooked non-destructively via PyTorch forward hooks
+    # Optional middle-layer T2MLR bridge hooked non-destructively (uses physical index when looped!)
     t2mlr: TorchT2MLRBridge | None = None
     hook_handles: list[Any] = []
     if rcfg.enable_t2mlr_bridge and isinstance(model, nn.Module):
@@ -346,25 +485,30 @@ def attach_photon_r(
         if len(core_layers) >= 1:
             l_start = core_layers[0]
             l_end = core_layers[-1]
-            t2mlr = TorchT2MLRBridge(
-                hidden_size=prof.hidden_size,
-                num_streams=rcfg.t2mlr_streams,
-                h_min=rcfg.t2mlr_h_min,
-                h_max=rcfg.t2mlr_h_max,
+            phys_start = (
+                prof.loop_schedule.execution_order()[l_start]
+                if prof.loop_schedule is not None and l_start < prof.logical_num_layers
+                else l_start
             )
+            if phys_start < len(layers):
+                t2mlr = TorchT2MLRBridge(
+                    hidden_size=prof.hidden_size,
+                    num_streams=rcfg.t2mlr_streams,
+                    h_min=rcfg.t2mlr_h_min,
+                    h_max=rcfg.t2mlr_h_max,
+                )
 
-            def _pre_inject(_mod: nn.Module, inputs: tuple[Any, ...]) -> tuple[Any, ...]:
-                if not inputs or not isinstance(inputs[0], torch.Tensor):
-                    return inputs
-                assert t2mlr is not None
-                if t2mlr.state is None:
-                    return inputs
-                return (t2mlr.inject(inputs[0]), *inputs[1:])
+                def _pre_inject(_mod: nn.Module, inputs: tuple[Any, ...]) -> tuple[Any, ...]:
+                    if not inputs or not isinstance(inputs[0], torch.Tensor):
+                        return inputs
+                    assert t2mlr is not None
+                    if t2mlr.state is None:
+                        return inputs
+                    return (t2mlr.inject(inputs[0]), *inputs[1:])
 
-            hook_handles.append(layers[l_start].register_forward_pre_hook(_pre_inject))
-            # Store l_end reference for chunk-boundary updates by PhotonREngine
-            t2mlr.l_start_id = l_start  # type: ignore[attr-defined]
-            t2mlr.l_end_id = l_end  # type: ignore[attr-defined]
+                hook_handles.append(layers[phys_start].register_forward_pre_hook(_pre_inject))
+                t2mlr.l_start_id = l_start  # type: ignore[attr-defined]
+                t2mlr.l_end_id = l_end  # type: ignore[attr-defined]
 
     return PhotonRetrofitHandle(
         model=model,
@@ -375,6 +519,7 @@ def attach_photon_r(
         adapters=adapters,
         t2mlr_bridge=t2mlr,
         proxies=proxies,
+        logical_proxies=logical_proxies,
         _originals=originals,
         _hook_handles=hook_handles,
         active=True,
@@ -392,4 +537,5 @@ def detach_photon_r(handle: PhotonRetrofitHandle) -> None:
     handle._originals.clear()
     handle._hook_handles.clear()
     handle.proxies.clear()
+    handle.logical_proxies.clear()
     handle.active = False

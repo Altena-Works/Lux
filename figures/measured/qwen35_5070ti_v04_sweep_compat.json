@@ -1,0 +1,212 @@
+{
+  "model_id": "Qwen/Qwen3.5-4B",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti",
+  "arm_metrics": {
+    "photon_full": {
+      "single_needle": 100.0,
+      "multi_needle": 75.0,
+      "multi_hop": 100.0,
+      "global_summary": 80.0
+    },
+    "photon_comp": {
+      "single_needle": 0.0,
+      "multi_needle": 0.0,
+      "multi_hop": 0.0,
+      "global_summary": 0.0
+    },
+    "naive_16": {
+      "single_needle": 0.0,
+      "multi_needle": 0.0,
+      "multi_hop": 0.0,
+      "global_summary": 0.0
+    },
+    "orig_full": {
+      "single_needle": 100.0,
+      "multi_needle": 75.0,
+      "multi_hop": 100.0,
+      "global_summary": 100.0
+    }
+  },
+  "scaling_sweep": [
+    {
+      "ctx_target": 1164,
+      "arm": "Original Qwen3.5-4B (Full-KV)",
+      "oom": false,
+      "prompt_tokens": 1164.0,
+      "ttft_s": 1.4377494000073057,
+      "decode_tok_s": 20.81176010102209,
+      "peak_vram_gb": 8.852053165435791,
+      "resident_kv_slots": 1212.0
+    },
+    {
+      "ctx_target": 1164,
+      "arm": "Lux v0.4 (Fast Prefill + Sched A + CUDAGraph) + Qwen3.5-4B",
+      "oom": false,
+      "prompt_tokens": 1164.0,
+      "ttft_s": 0.4558050000050571,
+      "decode_tok_s": 60.049908981386686,
+      "peak_vram_gb": 9.15388822555542,
+      "resident_kv_slots": 398.75
+    },
+    {
+      "ctx_target": 4229,
+      "arm": "Original Qwen3.5-4B (Full-KV)",
+      "oom": false,
+      "prompt_tokens": 4229.0,
+      "ttft_s": 0.9567195999843534,
+      "decode_tok_s": 22.673152897043103,
+      "peak_vram_gb": 9.355192184448242,
+      "resident_kv_slots": 4275.0
+    },
+    {
+      "ctx_target": 4229,
+      "arm": "Lux v0.4 (Fast Prefill + Sched A + CUDAGraph) + Qwen3.5-4B",
+      "oom": false,
+      "prompt_tokens": 4229.0,
+      "ttft_s": 1.4995722999738064,
+      "decode_tok_s": 59.98240547347991,
+      "peak_vram_gb": 9.217710018157959,
+      "resident_kv_slots": 400.0
+    },
+    {
+      "ctx_target": 16517,
+      "arm": "Original Qwen3.5-4B (Full-KV)",
+      "oom": false,
+      "prompt_tokens": 16517.0,
+      "ttft_s": 3.7967400000197813,
+      "decode_tok_s": 19.03845157994956,
+      "peak_vram_gb": 9.907073974609375,
+      "resident_kv_slots": 16567.0
+    },
+    {
+      "ctx_target": 16517,
+      "arm": "Lux v0.4 (Fast Prefill + Sched A + CUDAGraph) + Qwen3.5-4B",
+      "oom": false,
+      "prompt_tokens": 16517.0,
+      "ttft_s": 4.722283599985531,
+      "decode_tok_s": 59.97434784690919,
+      "peak_vram_gb": 9.240331172943115,
+      "resident_kv_slots": 433.0
+    },
+    {
+      "ctx_target": 32951,
+      "arm": "Original Qwen3.5-4B (Full-KV)",
+      "oom": false,
+      "prompt_tokens": 32951.0,
+      "ttft_s": 8.756665199995041,
+      "decode_tok_s": 13.087023196784369,
+      "peak_vram_gb": 11.286560535430908,
+      "resident_kv_slots": 32999.0
+    },
+    {
+      "ctx_target": 65409,
+      "arm": "Original Qwen3.5-4B (Full-KV)",
+      "oom": true,
+      "prompt_tokens": 65409.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 65409.0
+    },
+    {
+      "ctx_target": 65409,
+      "arm": "Lux v0.4 (Fast Prefill + Sched A + CUDAGraph) + Qwen3.5-4B",
+      "oom": false,
+      "prompt_tokens": 65409.0,
+      "ttft_s": 18.59177239998826,
+      "decode_tok_s": 60.00805822615718,
+      "peak_vram_gb": 9.662422180175781,
+      "resident_kv_slots": 625.0
+    },
+    {
+      "ctx_target": 130966,
+      "arm": "Original Qwen3.5-4B (Full-KV)",
+      "oom": true,
+      "prompt_tokens": 130966.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 130966.0
+    },
+    {
+      "ctx_target": 130966,
+      "arm": "Lux v0.4 (Fast Prefill + Sched A + CUDAGraph) + Qwen3.5-4B",
+      "oom": false,
+      "prompt_tokens": 130966.0,
+      "ttft_s": 37.72960500000045,
+      "decode_tok_s": 59.91640351038517,
+      "peak_vram_gb": 9.673326969146729,
+      "resident_kv_slots": 792.0
+    },
+    {
+      "ctx_target": 262008,
+      "arm": "Original Qwen3.5-4B (Full-KV)",
+      "oom": true,
+      "prompt_tokens": 262008.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 262008.0
+    },
+    {
+      "ctx_target": 262008,
+      "arm": "Lux v0.4 (Fast Prefill + Sched A + CUDAGraph) + Qwen3.5-4B",
+      "oom": false,
+      "prompt_tokens": 262008.0,
+      "ttft_s": 74.22737239999697,
+      "decode_tok_s": 59.932482870263996,
+      "peak_vram_gb": 9.70170783996582,
+      "resident_kv_slots": 1144.0
+    },
+    {
+      "ctx_target": 523188,
+      "arm": "Original Qwen3.5-4B (Full-KV)",
+      "oom": true,
+      "prompt_tokens": 523188.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 523188.0
+    },
+    {
+      "ctx_target": 523188,
+      "arm": "Lux v0.4 (Fast Prefill + Sched A + CUDAGraph) + Qwen3.5-4B",
+      "oom": false,
+      "prompt_tokens": 523188.0,
+      "ttft_s": 148.66386659999262,
+      "decode_tok_s": 59.80802580540985,
+      "peak_vram_gb": 9.425373077392578,
+      "resident_kv_slots": 1845.25
+    },
+    {
+      "ctx_target": 1045458,
+      "arm": "Original Qwen3.5-4B (Full-KV)",
+      "oom": true,
+      "prompt_tokens": 1045458.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 1045458.0
+    },
+    {
+      "ctx_target": 32951,
+      "arm": "Lux v0.4 (Fast Prefill + Sched A + CUDAGraph) + Qwen3.5-4B",
+      "oom": false,
+      "prompt_tokens": 32951.0,
+      "ttft_s": 11.74488460001885,
+      "decode_tok_s": 60.16397261034839,
+      "peak_vram_gb": 9.478312492370605,
+      "resident_kv_slots": 567.0
+    },
+    {
+      "ctx_target": 1045458,
+      "arm": "Lux v0.4 (Fast Prefill + Sched A + CUDAGraph) + Qwen3.5-4B",
+      "oom": false,
+      "prompt_tokens": 1045458.0,
+      "ttft_s": 312.7138224999944,
+      "decode_tok_s": 57.07214882721941,
+      "peak_vram_gb": 9.585750102996826,
+      "resident_kv_slots": 3337.75
+    }
+  ]
+}

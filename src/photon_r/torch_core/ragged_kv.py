@@ -113,8 +113,9 @@ class _ContiguousKVArena:
             return
         if self.static_mode:
             raise RuntimeError(f"Static Arena capacity exceeded: needed={needed} > static_cap={self.cap}")
-        # Tight 1.25x growth avoids 2x VRAM over-allocation at 512K-1M context lengths!
-        new_cap = max(needed + 256, int(self.cap * 1.25) + 512)
+        # Tight 1.25x growth rounded to 256 avoids both 2x over-allocation and caching-allocator fragmentation!
+        raw_cap = max(needed + 256, int(self.cap * 1.25) + 512)
+        new_cap = ((raw_cap + 255) // 256) * 256
         keep = max(self.comp_end, self.active_end)
         new_k = torch.zeros((self.batch_size, self.num_kv_heads, new_cap, self.head_dim), device=self.device, dtype=torch.bfloat16)
         new_v = torch.zeros((self.batch_size, self.num_kv_heads, new_cap, self.head_dim), device=self.device, dtype=torch.bfloat16)
@@ -304,6 +305,8 @@ class _LayerRaggedState:
         self.backing_dtype = backing_dtype
         self.compact_group = max(1, int(compact_group))
         self.static_arena_cap = static_arena_cap
+        # Phase E reversible non-positive compressed background gate (strictly <= 0 -> preserves Zero-Breaker!)
+        self.compressed_bg_gate: float = 0.0
 
         self.sink_k: torch.Tensor | None = None  # (B, H_kv, S_sink, D)
         self.sink_v: torch.Tensor | None = None
@@ -532,11 +535,14 @@ class _LayerRaggedState:
 
             recent_blocks = max(1, self.recent_window_tokens // self.block_size)
             keep_raw_from = max(0, n_full - recent_blocks)
+            bp_starts = [int(bp_cpu_all[j * self.block_size].item()) for j in range(n_full)] if n_full <= 2 else [
+                int(v) for v in bp_cpu_all[:: self.block_size].tolist()
+            ]
             for j in range(n_full):
                 bid = len(self.descriptors)
                 s0 = j * self.block_size
                 s1 = s0 + self.block_size
-                start_p = int(bp_cpu_all[s0].item())
+                start_p = bp_starts[j]
                 p_bar_j = float(start_p) + 0.5 * float(self.block_size - 1)
                 self.raw_backing[bid] = _RawTorchBlock(
                     block_id=bid,
@@ -755,9 +761,11 @@ class _LayerRaggedState:
                     m2=pm2_store[:, :, idx] if pm2_store is not None else None,
                 )
             )
-            self._parent_gpu_k1.append(pk1[:, :, idx, :].detach().to(dtype=torch.bfloat16))
-            if pk2 is not None:
-                self._parent_gpu_k2.append(pk2[:, :, idx, :].detach().to(dtype=torch.bfloat16))
+            # Store compact parent keys on CPU (avoids pinning 64 MB CUDA caching-allocator segments with 2 KB
+            # permanent GPU tensors during 1M+ token streaming prefills; copied in <0.2ms on semantic query!).
+            self._parent_gpu_k1.append(pk1_store[:, :, idx, :].detach())
+            if pk2_store is not None:
+                self._parent_gpu_k2.append(pk2_store[:, :, idx, :].detach())
 
         # Vectorized permanent Arena append for all n_new parents (2 slots per parent!)
         if store_bf16 and self._arena_enabled and device.type == "cuda":
@@ -1035,6 +1043,24 @@ class _LayerRaggedState:
         )
         return n_sink + n_tail + n_raw + (n_active_parents + n_trailing_cold) * s_per
 
+    def set_compressed_background_gate(self, gate_bias: float) -> None:
+        """Apply a reversible non-positive logit damping (<= 0.0) to compressed Tier-2/Semigroup slots.
+
+        Strictly preserves Zero-Breaker 0.0000% (since gate_bias <= 0.0 only lowers compressed logits)
+        while preventing stale compressed background from drowning out Co-Refreshed Tier-0 spans.
+        """
+        g_new = min(0.0, float(gate_bias))
+        delta = g_new - self.compressed_bg_gate
+        if abs(delta) < 1e-9:
+            return
+        self.compressed_bg_gate = g_new
+        if self._arena is not None and self._arena.comp_end > 0:
+            # Shift only live (non-masked) compressed bias entries by delta
+            c_slice = self._arena.bias[:, :, :, : self._arena.comp_end]
+            live_mask = c_slice > (_ARENA_MASK_VAL * 0.5)
+            c_slice[live_mask] = (c_slice[live_mask].float() + delta).to(c_slice.dtype)
+            self._arena.active_dirty = True
+
     def verify_total_token_mass(self, device: torch.device | str = "cpu") -> float:
         """Verify exact Softmax token-mass conservation across Sink + Raw + Parents + Residuals + Tail."""
         n_sink = 0 if self.sink_pos is None else int(self.sink_pos.numel())
@@ -1119,35 +1145,58 @@ class _LayerRaggedState:
                 h_q = int(self.adapter.num_q_heads)
                 group = max(1, h_q // h_kv)
                 rk_parts, rv_parts, rb_parts, rp_parts = [], [], [], []
+                leaf_recs: list[CompressedTorchBlock] = []
                 for _, rec in res_records:
                     if isinstance(rec, SemigroupParentBlock):
                         kr, vv, bq, ep = parent_to_arena_slots(
                             rec, mu_k=mu_k, tier_bias_vec=tb_t2, spec=spec, omega=omega, device=device
                         )
+                        rk_parts.append(kr)
+                        rv_parts.append(vv)
+                        rb_parts.append(bq)
+                        rp_parts.append(ep)
                     else:
-                        # Single leaf CompressedTorchBlock
-                        use_d = self.dual_slot and (rec.k2_rel is not None) and (rec.v2 is not None) and (rec.m2 is not None)
-                        if use_d:
-                            k_rel = torch.stack([rec.k1_rel, rec.k2_rel], dim=2).to(device=device, dtype=torch.float32)  # type: ignore[list-item]
-                            vv = torch.stack([rec.v1, rec.v2], dim=2).to(device=device, dtype=torch.bfloat16)  # type: ignore[list-item]
-                            pc = torch.stack([rec.psi1_cos, rec.psi2_cos], dim=2).to(device=device, dtype=torch.float32)  # type: ignore[list-item]
-                            ps = torch.stack([rec.psi1_sin, rec.psi2_sin], dim=2).to(device=device, dtype=torch.float32)  # type: ignore[list-item]
-                            m_t = torch.stack([rec.m1, rec.m2], dim=2).to(device=device, dtype=torch.float32)  # type: ignore[list-item]
-                            s_n = 2
-                        else:
-                            k_rel = rec.k1_rel.unsqueeze(2).to(device=device, dtype=torch.float32)
-                            vv = rec.v1.unsqueeze(2).to(device=device, dtype=torch.bfloat16)
-                            pc = rec.psi1_cos.unsqueeze(2).to(device=device, dtype=torch.float32)
-                            ps = rec.psi1_sin.unsqueeze(2).to(device=device, dtype=torch.float32)
-                            m_t = rec.m1.unsqueeze(2).to(device=device, dtype=torch.float32)
-                            s_n = 1
-                        mu_f = apply_dc_filter_torch(mu_k.view(1, h_kv, 1, spec.head_dim), pc, ps, spec)
-                        p_t = torch.full((s_n,), float(rec.p_bar), device=device, dtype=torch.float32)
-                        kr = apply_rope_partial_torch(k_rel + mu_f, p_t, spec, omega=omega).to(torch.bfloat16)
-                        lm = torch.log(torch.clamp(m_t, min=1e-9))
-                        lm_q = (lm.repeat_interleave(group, dim=1) if group > 1 else lm).unsqueeze(2)
-                        bq = (lm_q + tb_t2.view(1, h_q, 1, 1)).to(torch.bfloat16)
-                        ep = torch.full((s_n,), int(rec.start_pos + rec.block_size - 1), device=device, dtype=torch.long)
+                        leaf_recs.append(rec)
+
+                # Vectorized batched GPU conversion for all trailing ungrouped cold leaves (15x faster than per-leaf loop!)
+                if leaf_recs:
+                    n_lf = len(leaf_recs)
+                    use_d = (
+                        self.dual_slot
+                        and all((r.k2_rel is not None and r.v2 is not None and r.m2 is not None) for r in leaf_recs)
+                    )
+                    if use_d:
+                        k1_l = torch.stack([r.k1_rel for r in leaf_recs], dim=2)
+                        k2_l = torch.stack([r.k2_rel for r in leaf_recs], dim=2)  # type: ignore[misc]
+                        v1_l = torch.stack([r.v1 for r in leaf_recs], dim=2)
+                        v2_l = torch.stack([r.v2 for r in leaf_recs], dim=2)  # type: ignore[misc]
+                        pc1_l = torch.stack([r.psi1_cos for r in leaf_recs], dim=2)
+                        pc2_l = torch.stack([r.psi2_cos for r in leaf_recs], dim=2)  # type: ignore[misc]
+                        ps1_l = torch.stack([r.psi1_sin for r in leaf_recs], dim=2)
+                        ps2_l = torch.stack([r.psi2_sin for r in leaf_recs], dim=2)  # type: ignore[misc]
+                        m1_l = torch.stack([r.m1 for r in leaf_recs], dim=2)
+                        m2_l = torch.stack([r.m2 for r in leaf_recs], dim=2)  # type: ignore[misc]
+                        # Interleave slot 1 & slot 2 per leaf: (B, H_kv, 2*n_lf, ...)
+                        k_rel = torch.stack([k1_l, k2_l], dim=3).reshape(batch_size, h_kv, 2 * n_lf, spec.head_dim).to(device=device, dtype=torch.float32)
+                        vv = torch.stack([v1_l, v2_l], dim=3).reshape(batch_size, h_kv, 2 * n_lf, spec.head_dim).to(device=device, dtype=torch.bfloat16)
+                        pc = torch.stack([pc1_l, pc2_l], dim=3).reshape(batch_size, h_kv, 2 * n_lf, -1).to(device=device, dtype=torch.float32)
+                        ps = torch.stack([ps1_l, ps2_l], dim=3).reshape(batch_size, h_kv, 2 * n_lf, -1).to(device=device, dtype=torch.float32)
+                        m_t = torch.stack([m1_l, m2_l], dim=3).reshape(batch_size, h_kv, 2 * n_lf).to(device=device, dtype=torch.float32)
+                        p_t = torch.tensor([float(r.p_bar) for r in leaf_recs], device=device, dtype=torch.float32).repeat_interleave(2)
+                        ep = torch.tensor([int(r.start_pos + r.block_size - 1) for r in leaf_recs], device=device, dtype=torch.long).repeat_interleave(2)
+                    else:
+                        k_rel = torch.stack([r.k1_rel for r in leaf_recs], dim=2).to(device=device, dtype=torch.float32)
+                        vv = torch.stack([r.v1 for r in leaf_recs], dim=2).to(device=device, dtype=torch.bfloat16)
+                        pc = torch.stack([r.psi1_cos for r in leaf_recs], dim=2).to(device=device, dtype=torch.float32)
+                        ps = torch.stack([r.psi1_sin for r in leaf_recs], dim=2).to(device=device, dtype=torch.float32)
+                        m_t = torch.stack([r.m1 for r in leaf_recs], dim=2).to(device=device, dtype=torch.float32)
+                        p_t = torch.tensor([float(r.p_bar) for r in leaf_recs], device=device, dtype=torch.float32)
+                        ep = torch.tensor([int(r.start_pos + r.block_size - 1) for r in leaf_recs], device=device, dtype=torch.long)
+                    mu_f = apply_dc_filter_torch(mu_k.view(1, h_kv, 1, spec.head_dim), pc, ps, spec)
+                    kr = apply_rope_partial_torch(k_rel + mu_f, p_t, spec, omega=omega).to(torch.bfloat16)
+                    lm = torch.log(torch.clamp(m_t, min=1e-9))
+                    lm_q = (lm.repeat_interleave(group, dim=1) if group > 1 else lm).unsqueeze(2)
+                    bq = (lm_q + tb_t2.view(1, h_q, 1, 1)).to(torch.bfloat16)
                     rk_parts.append(kr)
                     rv_parts.append(vv)
                     rb_parts.append(bq)
@@ -1155,6 +1204,8 @@ class _LayerRaggedState:
                 res_k_r = torch.cat(rk_parts, dim=2)
                 res_v_b = torch.cat(rv_parts, dim=2)
                 res_bias_q = torch.cat(rb_parts, dim=3)
+                if self.compressed_bg_gate != 0.0:
+                    res_bias_q = (res_bias_q.float() + self.compressed_bg_gate).to(res_bias_q.dtype)
                 res_pos_l = torch.cat(rp_parts, dim=0)
 
         rk_r = rv_b = rp_l = None
@@ -1500,23 +1551,29 @@ def ragged_attention_forward(
         arena = layer_state.get_synced_arena(device, batch_size=b_sz, num_q_heads=h_q)
         if arena is not None and arena.active_end > 0:
             n_tot = arena.active_end
-            k_view = arena.k[:, :, :n_tot, :]
-            v_view = arena.v[:, :, :n_tot, :]
-            b_view = arena.bias[:, :, :, :n_tot]
-            p_view = arena.pos[:n_tot]
+            # Quantize active slice length to multiples of 512 during prefill so PyTorch's CUDA
+            # caching allocator reuses a handful of fixed slabs (zero fragmentation across 1M+ tokens!).
+            # Slots in [n_tot : n_pad) are guaranteed to carry k=v=0 and bias=_ARENA_MASK_VAL.
+            n_pad = n_tot if q_len == 1 else min(arena.cap, ((n_tot + 511) // 512) * 512)
+            k_view = arena.k[:, :, :n_pad, :]
+            v_view = arena.v[:, :, :n_pad, :]
+            b_view = arena.bias[:, :, :, :n_pad]
+            p_view = arena.pos[:n_pad]
+            k_sdpa = k_view.repeat_interleave(group, dim=1) if group > 1 else k_view
+            v_sdpa = v_view.repeat_interleave(group, dim=1) if group > 1 else v_view
             if (not causal) or q_len == 1:
                 out_fast = F.scaled_dot_product_attention(
                     q_bf16,
-                    k_view,
-                    v_view,
+                    k_sdpa,
+                    v_sdpa,
                     attn_mask=b_view,
                     dropout_p=0.0,
                     is_causal=False,
-                    enable_gqa=(group > 1),
                 ).to(orig_dtype)
                 return out_fast, AttentionDiagnostics(mean_entropy=0.0, compressed_block_max_attn={})
-            # Adaptive Q-tile caps bias_tile <= ~128 MB even at 512K-1M context lengths!
-            q_tile = max(64, min(256, 4_194_304 // max(1, n_tot)))
+            # Adaptive Q-tile unlocks cuDNN/Cutlass fused SDPA (3.7x faster than enable_gqa=True on Blackwell!)
+            # while capping bias_tile <= ~32 MB BF16 even at 512K-1M context lengths.
+            q_tile = max(128, min(512, 4_194_304 // max(1, n_pad)))
             if q_len > q_tile:
                 out_chunks: list[torch.Tensor] = []
                 pos_row = p_view.view(1, 1, 1, -1)
@@ -1527,12 +1584,11 @@ def ragged_attention_forward(
                     out_chunks.append(
                         F.scaled_dot_product_attention(
                             q_bf16[:, :, q0:q1, :],
-                            k_view,
-                            v_view,
+                            k_sdpa,
+                            v_sdpa,
                             attn_mask=bias_tile,
                             dropout_p=0.0,
                             is_causal=False,
-                            enable_gqa=(group > 1),
                         )
                     )
                 out_fast = torch.cat(out_chunks, dim=2).to(orig_dtype)
@@ -1541,12 +1597,11 @@ def ragged_attention_forward(
                 attn_bias = b_view.expand(b_sz, h_q, q_len, -1).masked_fill(cmask, _ARENA_MASK_VAL)
                 out_fast = F.scaled_dot_product_attention(
                     q_bf16,
-                    k_view,
-                    v_view,
+                    k_sdpa,
+                    v_sdpa,
                     attn_mask=attn_bias,
                     dropout_p=0.0,
                     is_causal=False,
-                    enable_gqa=(group > 1),
                 ).to(orig_dtype)
             return out_fast, AttentionDiagnostics(mean_entropy=0.0, compressed_block_max_attn={})
 
@@ -1843,6 +1898,11 @@ class TorchRaggedKVCache:
         lid = self.profile.kv_source_layers[0] if layer_id is None else layer_id
         return self.layer_states[lid].total_tokens
 
+    def set_compressed_background_gate(self, gate_bias: float) -> None:
+        """Apply reversible non-positive compressed background gate (<= 0.0) across all KV layers."""
+        for st in self.layer_states.values():
+            st.set_compressed_background_gate(gate_bias)
+
     def rebalance_global_budget(
         self,
         *,
@@ -1907,6 +1967,7 @@ class TorchRaggedKVCache:
                 if 0 <= bid < n_blocks:
                     engram_scores[bid] = sc
         self.last_engram_hit_count = engram_hits
+        self.last_is_flat_query = is_flat_query
 
         # Turn 3B fallback: ONLY trigger global-frequency boost on zero-hit or genuinely flat/diffuse queries!
         freq_scores = np.zeros((n_blocks,), dtype=np.float64)
@@ -1918,16 +1979,49 @@ class TorchRaggedKVCache:
                 freq_scores = freq_scores / float(freq_scores.max())
 
         score_mat = np.zeros((len(lids), n_blocks), dtype=np.float64)
+        sem_layers = np.zeros((len(lids), n_blocks), dtype=np.float64)
         for row, lid in enumerate(lids):
             if lid in queries_by_layer:
                 q_pre, q_pos = queries_by_layer[lid]
                 sem = self.layer_states[lid].score_blocks_semantic(q_pre, q_pos)[:n_blocks]
             else:
                 sem = np.zeros((n_blocks,), dtype=np.float64)
-            score_mat[row] = w_sem * sem + w_engram * engram_scores + w_freq_fallback * freq_scores
+            sem_layers[row] = sem
+
+        # Phase E Semantic-Seeded 2-Hop Bridge: when strong Question-conditioned semantic queries are
+        # supplied (w_sem >= 1.5), normalize per-layer semantic z-scores and also seed 2-hop expansion
+        # with the top-2 semantic-peak blocks so paraphrased Hop-1 passages bridge cleanly to Hop-2!
+        sem_mean = sem_layers.mean(axis=0)
+        if use_dispersed_quota and enable_2hop_bridge and (not is_flat_query) and w_sem >= 1.5 and float(sem_mean.std()) > 1e-6:
+            z_sem = np.clip((sem_mean - float(sem_mean.mean())) / float(sem_mean.std()), 0.0, 6.0)
+            top_sem_bids = [int(b) for b in np.argsort(-z_sem)[:2] if z_sem[int(b)] >= 1.5]
+            if top_sem_bids and self.byte_engram.num_blocks > 0:
+                max_eng = float(engram_scores.max()) if float(engram_scores.max()) > 0.0 else 1.0
+                sem_seed_map = {b: 0.45 * max_eng for b in top_sem_bids}
+                sem_hop2 = self.byte_engram.expand_2hop_scores(
+                    sem_seed_map, top_seed_blocks=2, max_bridge_df_frac=0.06, discount=0.35
+                )
+                for bid, sc in sem_hop2.items():
+                    if 0 <= bid < n_blocks:
+                        engram_scores[bid] = max(engram_scores[bid], sc)
+            # Scale normalized semantic boost commensurately so strong semantic hits can surface even
+            # when surface lexical overlap is zero (e.g. paraphrased QA / LB-v2)!
+            sem_boost_scale = max(1.0, 0.22 * float(engram_scores.max()) / max(1e-6, float(z_sem.max()))) if float(z_sem.max()) > 0 else 1.0
+            for row in range(len(lids)):
+                z_row = np.clip(
+                    (sem_layers[row] - float(sem_layers[row].mean())) / max(1e-6, float(sem_layers[row].std())),
+                    0.0,
+                    6.0,
+                )
+                score_mat[row] = (
+                    w_sem * sem_boost_scale * z_row + w_engram * engram_scores + w_freq_fallback * freq_scores
+                )
+        else:
+            for row in range(len(lids)):
+                score_mat[row] = w_sem * sem_layers[row] + w_engram * engram_scores + w_freq_fallback * freq_scores
 
         self.last_score_mat = score_mat
-        denom_depth = float(max(1, self.profile.num_hidden_layers - 1))
+        denom_depth = float(max(1, self.profile.logical_num_layers - 1))
         promoted_map: dict[int, list[int]] = {}
 
         if use_dispersed_quota:

@@ -1,6 +1,7 @@
 """PyTorch implementations of PHOTON-R mathematically audited modules."""
 
 from photon_r.torch_core.adapter import PhotonAdapterBundle, PhotonLayerAdapter
+from photon_r.torch_core.fast_deltanet import FastDeltaNetPrefillEngine, fast_deltanet_prefill
 from photon_r.torch_core.phrase_drafter import FrozenTargetPhraseDrafter, PhraseTreeBatch
 from photon_r.torch_core.ragged_kv import (
     TorchRaggedKVCache,
@@ -36,4 +37,6 @@ __all__ = [
     "TorchT2MLRBridge",
     "FrozenTargetPhraseDrafter",
     "PhraseTreeBatch",
+    "FastDeltaNetPrefillEngine",
+    "fast_deltanet_prefill",
 ]

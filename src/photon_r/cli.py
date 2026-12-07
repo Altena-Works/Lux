@@ -23,8 +23,10 @@ from photon_r.retrofit.calibration import WSDConfig
 from photon_r.retrofit.config import (
     RetrofitConfig,
     deepseek_v41_profile,
+    inkling_2_mini_profile,
     qwen3_4b_profile,
     qwen35_4b_profile,
+    qwen38_fn_profile,
 )
 from photon_r.retrofit.trainer import PhotonCalibrator
 from photon_r.torch_core.phrase_drafter import FrozenTargetPhraseDrafter
@@ -40,12 +42,23 @@ def _guard_device(device: str, confirm_gpu: bool) -> str:
 
 
 def cmd_info(_args: argparse.Namespace) -> int:
-    profiles = [qwen35_4b_profile(), qwen3_4b_profile(), deepseek_v41_profile()]
+    profiles = [
+        qwen35_4b_profile(),
+        qwen38_fn_profile(),
+        inkling_2_mini_profile(),
+        qwen3_4b_profile(),
+        deepseek_v41_profile(),
+    ]
     payload = [
         {
             "name": p.name,
-            "layers": p.num_hidden_layers,
+            "physical_layers": p.num_hidden_layers,
+            "logical_layers": p.logical_num_layers,
+            "is_looped": p.is_looped,
+            "is_moe": p.is_moe,
+            "moe_experts": f"{p.moe.num_experts} (top-{p.moe.num_experts_per_tok})" if p.moe else None,
             "kv_source_layers": list(p.kv_source_layers),
+            "physical_kv_source_layers": list(p.physical_kv_source_layers),
             "heads_q_kv": f"{p.num_attention_heads}/{p.num_key_value_heads}",
             "head_dim": p.head_dim,
             "rotary_dim": p.rotary_dim,

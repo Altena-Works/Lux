@@ -195,6 +195,7 @@ class StaticDeltaNetCacheWrapper:
 class PhotonCUDAGraphDecoder:
     """Single-Graph 32-Layer Static Decoder for Lux v0.3 (1K..1M flat decode on RTX 5070 Ti)."""
 
+    @torch.no_grad()
     def __init__(
         self,
         *,
@@ -269,11 +270,17 @@ class PhotonCUDAGraphDecoder:
         self._zero_bias_1 = torch.zeros((1, h_q, 1, 1), device=device, dtype=torch.bfloat16)
         self._static_mask_dict = {"full_attention": None, "linear_attention": None}
 
-        # 4. Bind graph_decode_state on all 8 PhotonAttentionProxy instances
+        # 4. Bind graph_decode_state on all PhotonAttentionProxy instances (supports both flat & Looped!)
         group = max(1, h_q // h_kv)
+        phys_map = self.profile.physical_to_logical_kv_map()
+        lid_to_phys = {lid: pid for pid, lids in phys_map.items() for lid in lids}
+        for p in self.handle.proxies.values():
+            p.graph_decode_state = None
         for idx, lid in enumerate(self.lids):
             st = cache.layer_states[lid]
-            self.handle.proxies[lid].graph_decode_state = {
+            pid = lid_to_phys.get(lid, lid)
+            proxy = self.handle.proxies[pid]
+            gstate = {
                 "arena": self.static_arenas[lid],
                 "slot_idx_t": self.slot_idx_vec[idx : idx + 1],
                 "zero_bias_1": self._zero_bias_1,
@@ -281,6 +288,12 @@ class PhotonCUDAGraphDecoder:
                 "omega": st.adapter.omega.to(device=device),
                 "group": group,
             }
+            if len(proxy.logical_layer_ids) > 1:
+                if not isinstance(proxy.graph_decode_state, dict) or "arena" in proxy.graph_decode_state:
+                    proxy.graph_decode_state = {}
+                proxy.graph_decode_state[lid] = gstate
+            else:
+                proxy.graph_decode_state = gstate
 
         # 5. Snapshot exact post-prefill state -> Warmup (2x) -> Capture 1 CUDAGraph -> Restore snapshot!
         self.graph = torch.cuda.CUDAGraph()
@@ -401,5 +414,5 @@ class PhotonCUDAGraphDecoder:
 
     def close(self) -> None:
         """Unbind graph_decode_state from proxies so eager execution can resume cleanly."""
-        for lid in self.lids:
-            self.handle.proxies[lid].graph_decode_state = None
+        for proxy in self.handle.proxies.values():
+            proxy.graph_decode_state = None

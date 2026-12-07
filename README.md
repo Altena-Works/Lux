@@ -2,15 +2,15 @@
 
 **v0.1.0** · Python 3.10+ / PyTorch · MIT License · [変更履歴](CHANGELOG.md)
 
-**Lux**（内部エンジン名 **PHOTON-R**）は、既存の凍結済み Transformer / GGUF モデルに対し、ベース重みを一切改変せず（100% 凍結）に階層型 KV 圧縮と動的 Raw 復元を導入する長文推論エンジンである。富士通の階層型アーキテクチャ PHOTON（`arXiv:2512.20687`）および `kmizu/photon-plugin` の設計を出発点とし、Dual-Slot Min-Entropy 分割・Partial-RoPE 相対位相圧縮・分離 DC 合成（$\Delta_{\text{DC}} \equiv 0$）・Post-RoPE 凸包 Zero-Breaker 保証・64-bit UTF-8 Byte-Engram・KKT 水入れ法による VRAM 予算配分を統合している。
+**Lux**（内部エンジン名 **PHOTON-R**）は、既存の凍結済み Transformer / GGUF モデルに対し、ベース重みを一切改変せず（100% 凍結）に階層型 KV 圧縮と動的 Raw 復元を導入する長文推論エンジンです。富士通の階層型アーキテクチャ PHOTON（`arXiv:2512.20687`）および `kmizu/photon-plugin` の設計を出発点とし、Dual-Slot Min-Entropy 分割・Partial-RoPE 相対位相圧縮・分離 DC 合成（$\Delta_{\text{DC}} \equiv 0$）・Post-RoPE 凸包 Zero-Breaker 保証・64-bit UTF-8 Byte-Engram・KKT 水入れ法による VRAM 予算配分を統合しています。
 
-- **v0.1.0 の提供範囲**：PyTorch ベースの非破壊推論エンジン本体、校正ツール、GGUF デュアルモード（Mode 1 リアルタイム View / Mode 2 サイドカー・単体更新 GGUF 変換）、および RTX 5070 Ti (16 GB) 上での `Qwen/Qwen3.5-4B` 実測スクリプト群を収録する。
-- **v0.1.0 の内容と状態**：完了した機能に加えて、実装中および計画中の項目を「主な機能」に明記する。実装中・計画中の項目は現時点では利用できない。
+- **v0.1.0 の提供範囲**：PyTorch ベースの非破壊推論エンジン本体、校正ツール、GGUF デュアルモード（Mode 1 リアルタイム View / Mode 2 サイドカー・単体更新 GGUF 変換）、および RTX 5070 Ti (16 GB) 上での `Qwen/Qwen3.5-4B` 実測スクリプト群を収録しています。
+- **v0.1.0 の内容と状態**：完了した機能に加えて、実装中および計画中の項目を「主な機能」に明記しています。実装中・計画中の項目は現時点では利用できません。
 
 ## 導入と利用方法
 
 > [!WARNING]
-> CLI の既定デバイスは **CPU** である。GPU を使用するベンチマークスクリプトを実行する際は、他タスクと GPU が競合しないよう `CUDA_VISIBLE_DEVICES` で対象デバイスを明示すること。
+> CLI の既定デバイスは **CPU** です。GPU を使用するベンチマークスクリプトを実行する際は、他タスクと GPU が競合しないよう `CUDA_VISIBLE_DEVICES` で対象デバイスを明示してください。
 
 ### 1. ソースからのインストール
 
@@ -30,7 +30,7 @@ pip install -e ".[gpu,dev]"
 
 ### 2. CLI の基本操作
 
-インストール後は `lux`（別名 `photon-r`）コマンドが利用できる。
+インストール後は `lux`（別名 `photon-r`）コマンドを利用できます。
 
 ```sh
 # 対応モデルプロファイル一覧を表示
@@ -69,18 +69,18 @@ detach_photon_r(handle)
 
 ## 主な機能
 
-状態の表記：印のない項目は現行のコードに入っている。**［実装中］**は一部接続が残っている状態、**［計画］**は未着手である。
+状態の表記：印のない項目は現行のコードに入っています。**［実装中］**は一部接続が残っている状態、**［計画］**は未着手です。
 
-- **ベース重み 100% 凍結の非破壊プロキシ (`retrofit/hf_proxy.py`)**：`q_proj / k_proj / v_proj / o_proj` を持つ標準 GQA/MHA モデルおよび `Qwen3.5` の Gated Full Attention（`q_proj -> (query, gate)` + `q_norm / k_norm` + 24 層 Gated DeltaNet 自動スキップ）を自動判別し、Global Full-Attention 層のみを可逆ラップする。
-- **Dual-Slot Min-Entropy 分割と Zero-Breaker 保証 (`core/dual_slot.py`, `core/convex_guard.py`)**：1 ブロックを 2 スロットへ相補質量保存（$m_1 + m_2 = C_b$）で圧縮し、Post-RoPE 凸包制約により圧縮キーが元の生キーの最大ロジットを超過する Breaker Spike を理論上 0% に抑える。
-- **Partial-RoPE / YaRN 相対位相圧縮と分離 DC 合成 (`core/rope_dc.py`, `torch_core/rope_ops.py`)**：高周波エイリアシング帯域をブロック中心相対位相で圧縮し、静的 DC 成分 $\mu_K$ に正確な回転平均フィルタ $\Psi_b$ を適用することで DC 誤差を厳密ゼロ（$\Delta_{\text{DC}} \equiv 0$）とする。
-- **2D Ragged KV ページテーブルと動的復元 (`torch_core/ragged_kv.py`, `core/byte_engram.py`, `core/water_filling.py`)**：64-bit Page Descriptor で Tier-0 (Raw) / Tier-2 (Dual-Slot 圧縮) / BF16 CPU 退避を管理し、64-bit UTF-8 Byte-Engram と Semantic MaxSim の 2 経路スコアから KKT 水入れ法で必要ブロックのみを Tier-0 へ動的昇格する。
-- **Stage-1 / Stage-2 軽量校正 (`retrofit/trainer.py`)**：Pre-RoPE 統計収集と WSD スケジュールにより、111,944 FP32 パラメータ（約 528 KB）の軽量アダプタを `safetensors` 形式で保存・読込できる。
-- **GGUF デュアルモード変換・解析基盤 (`gguf/codec.py`, `gguf/engine.py`)**：依存ゼロの GGUF v2/v3 リーダ／ライタを備え、Mode 1（リアルタイム PHOTON View + 因果 Welford `OnlineDCTracker`）および Mode 2（`.photon-r.gguf` サイドカー／元量子化重み保持の単体更新 `.gguf`）の両方に対応する。実物 `Qwen3.8-27B-UD-Q4_K_M.gguf` および `DeepSeek-V4.1-Flash-1017-abliterated-Mix-256G`（7 分割）での自動解析とマニフェスト生成を確認済み。
-- **T2MLR 中間層ブリッジと投機的デコード (`core/t2mlr.py`, `torch_core/t2mlr_torch.py`, `torch_core/phrase_drafter.py`)**：Sinkhorn-Knopp 二重確率行列による中間層ブリッジおよびロールバック対応フレーズドラフタを実装し、CPU 単体・結合テストを通過している（GPU 長文ベンチでは KV 圧縮単独の効果を切り分けるため既定オフ）。
-- **単一 GGUF のワンコマンド直接推論 CLI (`lux gguf-run`) ［実装中］**：Python API（`PhotonGGUFEngine.load_hf_gguf_engine`）は実装済みだが、CLI サブコマンド化および実物 GGUF での実推論検証は未完了である。
-- **DeepSeek-V4.1 MLA 射影プロキシと `llama.cpp` 量子化カーネル直結 ［計画］**：64-head 同時 Zero-Breaker (`convex_guard.py`)・`index_topk` 包除原理合成 (`inclusion_exclusion.py`)・4-plane KV 自動検出（`kv_source_layers=[2, 8, 14, 20]`、128K KV `0.562 GB -> 0.037 GB`）とマニフェスト出力（[deepseek_v41_photon_manifest.json](artifacts/deepseek_v41_photon_manifest.json)）までは完了している。`kv_a_proj_with_mqa` / `kv_b_proj` の HF 射影フックおよび `llama.cpp` C++ 側 KV キャッシュ差し替えパッチは未着手である。
-- **融合 QKV (`qkv_proj`)・非標準 Attention 層への拡張 ［計画］**：現在は分離 4 射影（`q_proj, k_proj, v_proj, o_proj`）を前提としている。
+- **ベース重み 100% 凍結の非破壊プロキシ (`retrofit/hf_proxy.py`)**：`q_proj / k_proj / v_proj / o_proj` を持つ標準 GQA/MHA モデルおよび `Qwen3.5` の Gated Full Attention（`q_proj -> (query, gate)` + `q_norm / k_norm` + 24 層 Gated DeltaNet 自動スキップ）を自動判別し、Global Full-Attention 層のみを可逆ラップします。
+- **Dual-Slot Min-Entropy 分割と Zero-Breaker 保証 (`core/dual_slot.py`, `core/convex_guard.py`)**：1 ブロックを 2 スロットへ相補質量保存（$m_1 + m_2 = C_b$）で圧縮し、Post-RoPE 凸包制約により圧縮キーが元の生キーの最大ロジットを超過する Breaker Spike を理論上 0% に抑えます。
+- **Partial-RoPE / YaRN 相対位相圧縮と分離 DC 合成 (`core/rope_dc.py`, `torch_core/rope_ops.py`)**：高周波エイリアシング帯域をブロック中心相対位相で圧縮し、静的 DC 成分 $\mu_K$ に正確な回転平均フィルタ $\Psi_b$ を適用することで DC 誤差を厳密ゼロ（$\Delta_{\text{DC}} \equiv 0$）とします。
+- **2D Ragged KV ページテーブルと動的復元 (`torch_core/ragged_kv.py`, `core/byte_engram.py`, `core/water_filling.py`)**：64-bit Page Descriptor で Tier-0 (Raw) / Tier-2 (Dual-Slot 圧縮) / BF16 CPU 退避を管理し、64-bit UTF-8 Byte-Engram と Semantic MaxSim の 2 経路スコアから KKT 水入れ法で必要ブロックのみを Tier-0 へ動的昇格します。
+- **Stage-1 / Stage-2 軽量校正 (`retrofit/trainer.py`)**：Pre-RoPE 統計収集と WSD スケジュールにより、111,944 FP32 パラメータ（約 528 KB）の軽量アダプタを `safetensors` 形式で保存・読込できます。
+- **GGUF デュアルモード変換・解析基盤 (`gguf/codec.py`, `gguf/engine.py`)**：依存ゼロの GGUF v2/v3 リーダ／ライタを備え、Mode 1（リアルタイム PHOTON View + 因果 Welford `OnlineDCTracker`）および Mode 2（`.photon-r.gguf` サイドカー／元量子化重み保持の単体更新 `.gguf`）の両方に対応します。実物 `Qwen3.8-27B-UD-Q4_K_M.gguf` および `DeepSeek-V4.1-Flash-1017-abliterated-Mix-256G`（7 分割）での自動解析とマニフェスト生成を確認済みです。
+- **T2MLR 中間層ブリッジと投機的デコード (`core/t2mlr.py`, `torch_core/t2mlr_torch.py`, `torch_core/phrase_drafter.py`)**：Sinkhorn-Knopp 二重確率行列による中間層ブリッジおよびロールバック対応フレーズドラフタを実装し、CPU 単体・結合テストを通過しています（GPU 長文ベンチでは KV 圧縮単独の効果を切り分けるため既定オフにしています）。
+- **単一 GGUF のワンコマンド直接推論 CLI (`lux gguf-run`) ［実装中］**：Python API（`PhotonGGUFEngine.load_hf_gguf_engine`）は実装済みですが、CLI サブコマンド化および実物 GGUF での実推論検証は未完了です。
+- **DeepSeek-V4.1 MLA 射影プロキシと `llama.cpp` 量子化カーネル直結 ［計画］**：64-head 同時 Zero-Breaker (`convex_guard.py`)・`index_topk` 包除原理合成 (`inclusion_exclusion.py`)・4-plane KV 自動検出（`kv_source_layers=[2, 8, 14, 20]`、128K KV `0.562 GB -> 0.037 GB`）とマニフェスト出力（[deepseek_v41_photon_manifest.json](artifacts/deepseek_v41_photon_manifest.json)）までは完了しています。`kv_a_proj_with_mqa` / `kv_b_proj` の HF 射影フックおよび `llama.cpp` C++ 側 KV キャッシュ差し替えパッチは未着手です。
+- **融合 QKV (`qkv_proj`)・非標準 Attention 層への拡張 ［計画］**：現在は分離 4 射影（`q_proj, k_proj, v_proj, o_proj`）を前提としています。
 
 > [!NOTE]
 > **モデル対応状況の概要**
@@ -90,7 +90,7 @@ detach_photon_r(handle)
 
 ## 実測ベンチマーク（RTX 5070 Ti 16 GB / Qwen3.5-4B）
 
-2026-12-07 に **NVIDIA GeForce RTX 5070 Ti (16 GB)** 上で、`Qwen/Qwen3.5-4B`（BF16、ベース重み `9.08 GB`・100% 凍結、校正済みアダプタ [photon_r_qwen35_4b.safetensors](artifacts/photon_r_qwen35_4b.safetensors)）を用いて、Original Full-KV と Lux (PHOTON-R) を同一ハードウェア上で実測比較した。
+2026-12-07 に **NVIDIA GeForce RTX 5070 Ti (16 GB)** 上で、`Qwen/Qwen3.5-4B`（BF16、ベース重み `9.08 GB`・100% 凍結、校正済みアダプタ [photon_r_qwen35_4b.safetensors](artifacts/photon_r_qwen35_4b.safetensors)）を用いて、Original Full-KV と Lux (PHOTON-R) を同一ハードウェア上で実測比較しました。
 
 - **健全性検証**：Raw PHOTON-R vs Original `Qwen3.5-4B` — `top1_match = True`、`max_logit_diff = 0.375`（BF16）。
 - **Zero-Breaker 実アクティベーション監査**（8,192 回チェック）：**Breaker Spike 違反率 = `0.0000%`**（違反 0 件、`max_excess = -0.150049`）。
@@ -138,14 +138,14 @@ detach_photon_r(handle)
 | **512K** (523,189 tok) | OOM (0.0%) | **100.0%** (2/2) | 12.83 GB | 33,134 (15.79x) |
 
 **測定結果を読む際の注意点（限界）**
-- **評価タスクの範囲**：上記の 128K〜512K における `100.0%` は、長文内の先頭 20%（英語）および 65%（日本語）に埋め込んだ固有値 2 件を完全一致抽出する合成 NIAH 課題での結果であり、自由記述の深い読解や実データ長文ベンチマークの総合精度と同義ではない。LongBench v1 / LongBench v2 / NVIDIA RULER 32K を含む主流ベンチマークの評価スクリプトは [run_qwen35_mainstream_bench_5070ti.py](scripts/run_qwen35_mainstream_bench_5070ti.py) として同梱しており、実測結果は次版以降で追記する。
-- **16K〜64K と 128K〜512K の計測条件差**：16K〜64K スイープは初期実装（`block_size=16`、デコード毎のパックキャッシュ再構築あり）で取得した値であり、128K〜512K は `block_size=32`（True 1/16 Dual-Slot）および $O(1)$ デコードキャッシュ・Q-tiled SDPA・`logits_to_keep=1` 最適化後の実測値である。
-- **Prefill / TTFT の律速**：Windows 環境で `causal-conv1d` / `flash-linear-attention` が無効なため、`Qwen3.5-4B` の 24 層の Gated DeltaNet が純 PyTorch フォールバックで動作している。このため 16K〜64K 帯の Prefill / TTFT では DeltaNet 層と Python 側のプロキシ処理が支配的であり、ネイティブ CUDA/C++ カーネル実装時の理論速度とは乖離する。
-- **実測対象モデル**：v0.1.0 時点で GPU 実測が完了しているモデルは `Qwen/Qwen3.5-4B` のみである。
+- **評価タスクの範囲**：上記の 128K〜512K における `100.0%` は、長文内の先頭 20%（英語）および 65%（日本語）に埋め込んだ固有値 2 件を完全一致抽出する合成 NIAH 課題での結果であり、自由記述の深い読解や実データ長文ベンチマークの総合精度と同義ではありません。LongBench v1 / LongBench v2 / NVIDIA RULER 32K を含む主流ベンチマークの評価スクリプトは [run_qwen35_mainstream_bench_5070ti.py](scripts/run_qwen35_mainstream_bench_5070ti.py) として同梱しています。
+- **16K〜64K と 128K〜512K の計測条件差**：16K〜64K スイープは初期実装（`block_size=16`、デコード毎のパックキャッシュ再構築あり）で取得した値であり、128K〜512K は `block_size=32`（True 1/16 Dual-Slot）および $O(1)$ デコードキャッシュ・Q-tiled SDPA・`logits_to_keep=1` 最適化後の実測値です。
+- **Prefill / TTFT の律速**：Windows 環境で `causal-conv1d` / `flash-linear-attention` が無効なため、`Qwen3.5-4B` の 24 層の Gated DeltaNet が純 PyTorch フォールバックで動作しています。このため 16K〜64K 帯の Prefill / TTFT では DeltaNet 層と Python 側のプロキシ処理が支配的であり、ネイティブ CUDA/C++ カーネル実装時の理論速度とは乖離します。
+- **実測対象モデル**：v0.1.0 時点で GPU 実測が完了しているモデルは `Qwen/Qwen3.5-4B` のみです。
 
 ## 開発と検証
 
-CPU のみで全 23 件の単体・結合テスト（数理不変量、Zero-Breaker、T2MLR、投機的ロールバック、GGUF 変換ラウンドトリップ、ライトモードグラフ生成）を実行できる。
+CPU のみで全 23 件の単体・結合テスト（数理不変量、Zero-Breaker、T2MLR、投機的ロールバック、GGUF 変換ラウンドトリップ、ライトモードグラフ生成）を実行できます。
 
 ```sh
 # Windows PowerShell (GPU に一切触れずに検証)
@@ -155,17 +155,17 @@ pytest tests -q
 
 ## 取り入れた研究と参考文献
 
-Lux が設計に取り入れた論文・公開実装を、実装状態ごとに示す。
+Lux が設計に取り入れた論文・公開実装を、実装状態ごとに示します。
 
 <details>
 <summary><strong>実装済み</strong></summary>
 
-- **階層型トークン／KV 圧縮と非破壊レトロフィット**：既存の学習済み Transformer に対し、凍結重みを維持したまま階層圧縮と動的復元を導入する枠組み。
+- **階層型トークン／KV 圧縮と非破壊レトロフィット**：既存の学習済み Transformer に対し、凍結重みを維持したまま階層圧縮と動的復元を導入する枠組みです。
   - 出典：Fujitsu PHOTON（`arXiv:2512.20687`）、[kmizu/photon-plugin](https://github.com/kmizu/photon-plugin)
-- **Dual-Slot Min-Entropy 分割・Post-RoPE 凸包 Zero-Breaker・分離 DC 合成**：圧縮ブロックによる過大アテンション（Breaker Spike）を凸包条件で厳密遮断し、Partial-RoPE / YaRN 周波数帯域の DC 歪みをゼロ化する数理構造。
-- **64-bit UTF-8 Byte-Engram + KKT 水入れ法**：トークナイザ分割に依存しない UTF-8 ローリングハッシュ索引と、セマンティック MaxSim を KKT 双対問題で統合して Tier-0 Raw ブロックを動的配分する機構。
-- **Sinkhorn-Knopp 二重確率行列による T2MLR 中間層ブリッジ**：スペクトルノルム $\|M_t\|_2 \le 1$ を保つ安定した複数ストリーム中間層接続。
-- **Sparse `index_topk` と PHOTON 背景の包除原理合成**：DeepSeek-V4.1 の疎インデクサと圧縮背景の二重計上を防ぐ $O(r_b)$ 減算および `attn_sink` 統合。
+- **Dual-Slot Min-Entropy 分割・Post-RoPE 凸包 Zero-Breaker・分離 DC 合成**：圧縮ブロックによる過大アテンション（Breaker Spike）を凸包条件で厳密遮断し、Partial-RoPE / YaRN 周波数帯域の DC 歪みをゼロ化する数理構造です。
+- **64-bit UTF-8 Byte-Engram + KKT 水入れ法**：トークナイザ分割に依存しない UTF-8 ローリングハッシュ索引と、セマンティック MaxSim を KKT 双対問題で統合して Tier-0 Raw ブロックを動的配分する機構です。
+- **Sinkhorn-Knopp 二重確率行列による T2MLR 中間層ブリッジ**：スペクトルノルム $\|M_t\|_2 \le 1$ を保つ安定した複数ストリーム中間層接続です。
+- **Sparse `index_topk` と PHOTON 背景の包除原理合成**：DeepSeek-V4.1 の疎インデクサと圧縮背景の二重計上を防ぐ $O(r_b)$ 減算および `attn_sink` 統合です。
 
 </details>
 
@@ -180,4 +180,4 @@ Lux が設計に取り入れた論文・公開実装を、実装状態ごとに�
 
 ## ライセンス
 
-[MIT License](LICENSE) で公開する。
+[MIT License](LICENSE) で公開しています。

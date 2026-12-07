@@ -454,7 +454,7 @@ def render_light_scaling_grid_png(
 
     # Panel A: KV Cache Resident Slots (log scale)
     ax_a = axes[0, 0]
-    _style_ax(ax_a, "A. KVキャッシュ常駐スロット数（対数スケール・低いほど省メモリ）", "常駐 KV スロット / 層")
+    _style_ax(ax_a, "A. KVキャッシュ常駐スロット数", "常駐 KV スロット / 層")
     tf_sl = [p.tf_slots for p in pts]
     ph_sl = [p.ph_slots for p in pts]
     bars_tf_a = ax_a.bar(x - off, tf_sl, width=w, color=COLOR_TRANSFORMER, label="Original Transformer (Full-KV)")
@@ -489,7 +489,7 @@ def render_light_scaling_grid_png(
 
     # Panel B: Peak VRAM Footprint vs 16 GB Ceiling
     ax_b = axes[0, 1]
-    _style_ax(ax_b, "B. Peak VRAM 使用量（RTX 5070 Ti 16 GB 枠との比較）", "Peak VRAM (GB)")
+    _style_ax(ax_b, "B. Peak VRAM 使用量", "Peak VRAM (GB)")
     tf_vr = [p.tf_vram_gb for p in pts]
     ph_vr = [p.ph_vram_gb for p in pts]
     bars_tf_b = ax_b.bar(x - off, tf_vr, width=w, color=COLOR_TRANSFORMER, label="Original Transformer")
@@ -510,7 +510,7 @@ def render_light_scaling_grid_png(
 
     # Panel C: Decode Speed (tok/s)
     ax_c = axes[1, 0]
-    _style_ax(ax_c, "C. Decode 生成速度（最初のトークン以降・高いほど高速）", "生成速度 (tok/s)")
+    _style_ax(ax_c, "C. Decode 生成速度", "生成速度 (tok/s)")
     tf_dec = [p.tf_decode_tps for p in pts]
     ph_dec = [p.ph_decode_tps for p in pts]
     ax_c.bar(x - off, tf_dec, width=w, color=COLOR_TRANSFORMER, label="Original Transformer")
@@ -527,7 +527,7 @@ def render_light_scaling_grid_png(
 
     # Panel D: Effective Prefill Throughput (tok/s) with TTFT annotation
     ax_d = axes[1, 1]
-    _style_ax(ax_d, "D. Prefill 実効速度（入力トークン / TTFT・下段は TTFT 秒）", "実効 Prefill (tok/s)")
+    _style_ax(ax_d, "D. Prefill 実効速度", "実効 Prefill (tok/s)")
     tf_pf = [p.tf_prefill_tps for p in pts]
     ph_pf = [p.ph_prefill_tps for p in pts]
     ax_d.bar(x - off, tf_pf, width=w, color=COLOR_TRANSFORMER, label="Original Transformer")
@@ -561,7 +561,7 @@ def render_light_scaling_grid_png(
     fig.text(
         0.035,
         0.935,
-        f"実測環境: {spec.hardware_label} (16 GB, BF16) · {spec.model_label}（重み 100% 凍結） · {oom_note}",
+        f"{spec.hardware_label} (16 GB, BF16) · {spec.model_label}",
         ha="left",
         fontsize=9.6,
         color=TEXT_MUTED,

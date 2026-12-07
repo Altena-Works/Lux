@@ -8,6 +8,10 @@
 - **1K〜1M 全域 `53〜56.6 tok/s` のフラットデコード**：Windows Zero-Triton 環境で全 32 層（24 Gated DeltaNet + 8 Full Attention）と `lm_head` を単一 `torch.cuda.CUDAGraph` へ取り込み、インプレース cuBLAS DeltaNet ステップと静的 BF16 GPU Arena により、512K で **`56.42 tok/s`**（v0.2 比 **5.06x**、Original Full-KV Eager 32K 比 **4.32x**）、1M で **`53.06 tok/s`** を達成しています。
 - **長文読解の崩壊抑止（Phase D）と Zero-Breaker `0.0000%` 保証**：Dual-Slot Min-Entropy 分割・分離 DC 合成（$\Delta_{\text{DC}} \equiv 0$）・Post-RoPE 凸包 Zero-Breaker 制約（実アクティベーション 575,680 回監査で **違反 0 件**）に加え、2次 IDF 固有表現重み・非置換 2-Hop 拡張・Hybrid DeltaNet Co-Refresh を備えています。公式 `THUDM/LongBench` v1・v2 を含む 57 問評価で、**総合スコア `53.27`（Original Full-KV `54.58` の 97.6%、0/57 OOM）**、`LongBench-v2 Ultra`（80K〜144K、Original は 6/6 OOM）で **`66.7%`（KV `111.5x` 圧縮・`9.26 GB`）** を達成しました。
 
+## アーキテクチャ概要
+
+![Lux v0.3 アーキテクチャ概要](figures/measured/lux_v03_architecture.png)
+
 ## バージョン進化サマリー（RTX 5070 Ti 16 GB / Qwen3.5-4B）
 
 | マイルストーン | 512K KV 圧縮率（常駐スロット/層） | 512K Peak VRAM | 512K Decode 速度 | 1M 完走・KV 圧縮率 | 主流 57 問 総合スコア |

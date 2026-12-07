@@ -35,7 +35,7 @@
 
 ![2. 推論速度の向上率（Decode / Prefill）— Lux v0.3.0 → v0.4](figures/measured/lux_v04_vs_v03_delta_2_speed.png)
 
-![3. メモリ・品質保証・テストの変化率 — Lux v0.3.0 → v0.4](figures/measured/lux_v04_vs_v03_delta_3_memory_quality.png)
+![3. メモリ使用量の変化率 — Lux v0.3.0 → v0.4](figures/measured/lux_v04_vs_v03_delta_3_memory_quality.png)
 
 ## 導入と利用方法
 

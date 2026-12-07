@@ -214,7 +214,7 @@ def render_chart_2_speed(out_path: Path, dpi: int = 300) -> Path:
 
 
 def render_chart_3_memory_quality(out_path: Path, dpi: int = 300) -> Path:
-    """Chart 3: Memory overhead, Peak VRAM, Zero-Breaker, and CPU test coverage % delta."""
+    """Chart 3: Memory overhead and Peak VRAM % delta (v0.3.0 -> v0.4)."""
     v03_cg = json.loads((FIG_DIR / "qwen35_5070ti_v03_cudagraph_raw.json").read_text(encoding="utf-8"))["rows"]
     v04_sc = _load_v04_scaling_rows()
 
@@ -231,12 +231,10 @@ def render_chart_3_memory_quality(out_path: Path, dpi: int = 300) -> Path:
     ov3_1m, ov4_1m = v3_1m - base_gb, v4_1m - base_gb
 
     items = [
-        ("512K KV・推論オーバーヘッド", ((ov4_512 - ov3_512) / ov3_512) * 100.0, f"{ov3_512:.2f} → {ov4_512:.2f} GB", TEAL),
         ("1M KV・推論オーバーヘッド", ((ov4_1m - ov3_1m) / ov3_1m) * 100.0, f"{ov3_1m:.2f} → {ov4_1m:.2f} GB", TEAL),
-        ("512K Peak VRAM 総量", ((v4_512 - v3_512) / v3_512) * 100.0, f"{v3_512:.2f} → {v4_512:.2f} GB", CYAN),
+        ("512K KV・推論オーバーヘッド", ((ov4_512 - ov3_512) / ov3_512) * 100.0, f"{ov3_512:.2f} → {ov4_512:.2f} GB", TEAL),
         ("1M Peak VRAM 総量", ((v4_1m - v3_1m) / v3_1m) * 100.0, f"{v3_1m:.2f} → {v4_1m:.2f} GB", CYAN),
-        ("Zero-Breaker 違反率 (575,680 回)", 0.0, "0.0000% 維持 (違反 0 件)", SLATE),
-        ("CPU 自動テスト件数 (全 PASS)", ((36.0 - 30.0) / 30.0) * 100.0, "30 → 36 件", BLUE),
+        ("512K Peak VRAM 総量", ((v4_512 - v3_512) / v3_512) * 100.0, f"{v3_512:.2f} → {v4_512:.2f} GB", CYAN),
     ]
 
     labels = [it[0] for it in items]
@@ -244,34 +242,37 @@ def render_chart_3_memory_quality(out_path: Path, dpi: int = 300) -> Path:
     details = [it[2] for it in items]
     colors = [it[3] for it in items]
 
-    fig, ax = plt.subplots(figsize=(11.4, 5.1), dpi=dpi)
+    fig, ax = plt.subplots(figsize=(11.0, 4.3), dpi=dpi)
     fig.patch.set_facecolor(BG_WHITE)
     _style_clean(ax)
 
     y = np.arange(len(items))
-    ax.barh(y, pcts, height=0.58, color=colors, edgecolor="none", zorder=3)
+    ax.barh(y, pcts, height=0.55, color=colors, edgecolor="none", zorder=3)
     ax.axvline(0.0, color=INK, linewidth=1.1, zorder=4)
     ax.grid(axis="x", linestyle="--", color=GRID, alpha=0.55, zorder=1)
     ax.set_axisbelow(True)
 
     ax.set_yticks(y)
-    ax.set_yticklabels(labels, fontsize=9.6, color=INK)
+    ax.set_yticklabels(labels, fontsize=9.8, color=INK)
     ax.invert_yaxis()
-    ax.set_xlim(-30, 48)
+    ax.set_xlim(-31, 24)
     ax.set_xlabel("v0.3.0 比 相対変化率 (%)", fontsize=10.0, color=BODY, labelpad=6)
 
     for i, (p, det, col) in enumerate(zip(pcts, details, colors)):
-        if p < -0.05:
-            # Place negative-bar label cleanly to the right of x=0 so it never collides with the Y-axis!
-            ax.text(1.2, i, f"{p:.1f}%  ({det})", va="center", ha="left", fontsize=8.8, fontweight="bold", color="#0f766e" if col == TEAL else "#0369a1")
-        elif p > 0.05:
-            ax.text(p + 1.2, i, f"+{p:.1f}%  ({det})", va="center", ha="left", fontsize=8.8, fontweight="bold", color=BLUE_DARK)
-        else:
-            ax.text(1.2, i, f"±0.0%  ({det})", va="center", ha="left", fontsize=8.6, fontweight="bold", color=MUTED)
+        ax.text(
+            0.9,
+            i,
+            f"{p:.1f}%  ({det})",
+            va="center",
+            ha="left",
+            fontsize=9.0,
+            fontweight="bold",
+            color="#0f766e" if col == TEAL else "#0369a1",
+        )
 
-    fig.suptitle("3. メモリ・品質保証・テストの変化率 — Lux v0.3.0 → v0.4", x=0.03, y=0.968, ha="left", fontsize=13.2, fontweight="bold", color=INK)
-    fig.text(0.03, 0.888, "RTX 5070 Ti (16 GB, BF16) · Qwen/Qwen3.5-4B（ベース重み 9.08 GB 固定・100% 凍結）", ha="left", fontsize=9.2, color=MUTED)
-    fig.tight_layout(rect=[0.01, 0.01, 0.99, 0.84])
+    fig.suptitle("3. メモリ使用量の変化率 — Lux v0.3.0 → v0.4", x=0.03, y=0.96, ha="left", fontsize=13.2, fontweight="bold", color=INK)
+    fig.text(0.03, 0.875, "RTX 5070 Ti (16 GB, BF16) · Qwen/Qwen3.5-4B（ベース重み 9.08 GB 固定・100% 凍結）", ha="left", fontsize=9.2, color=MUTED)
+    fig.tight_layout(rect=[0.01, 0.01, 0.99, 0.82])
     fig.savefig(out_path, dpi=dpi, facecolor=BG_WHITE)
     plt.close(fig)
     return out_path

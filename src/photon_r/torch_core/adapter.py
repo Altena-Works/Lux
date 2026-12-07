@@ -136,11 +136,13 @@ class PhotonLayerAdapter(nn.Module):
 
         # Per-Query-Head tier bias delta_{l, h_q}(tier) for tiers {1, 2, 3} (tier 0 is strictly 0.0!)
         self.delta_tier_123 = nn.Parameter(torch.zeros(num_q_heads, 3, dtype=torch.float32))
+        self.constrain_non_positive_tier_bias: bool = False
 
     def get_full_tier_bias(self) -> torch.Tensor:
         """Return (num_q_heads, 4) tier bias with Tier 0 strictly pinned to 0.0."""
         zeros = torch.zeros(self.num_q_heads, 1, device=self.delta_tier_123.device, dtype=torch.float32)
-        return torch.cat([zeros, self.delta_tier_123], dim=-1)
+        d123 = -F.softplus(self.delta_tier_123) if self.constrain_non_positive_tier_bias else self.delta_tier_123
+        return torch.cat([zeros, d123], dim=-1)
 
     @torch.no_grad()
     def set_centroids(self, mu_k: torch.Tensor, mu_v: torch.Tensor) -> None:

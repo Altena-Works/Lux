@@ -221,3 +221,100 @@ def solve_water_filling(
         total_cost=total_cost,
         total_utility=total_util,
     )
+
+
+def select_dispersed_quota_blocks(
+    scores: np.ndarray,
+    *,
+    k_raw: int,
+    recent_start: int | None = None,
+    delta_sep: int = 4,
+    lambda_1: float = 0.20,
+    lambda_1_opp: float = 0.08,
+    lambda_2: float = 0.05,
+    lambda_3: float = 0.025,
+    min_score: float = 1e-6,
+    max_cores: int | None = None,
+) -> list[int]:
+    """Submodular Dispersed Quota Water-Filling (Turn 3A exact greedy NMS + diminishing returns).
+
+    Extracts disjoint span cores separated by `>= delta_sep` blocks via greedy Non-Maximum
+    Suppression (immune to dense positive semantic background floors!), then selects blocks
+    in unified submodular marginal-gain order:
+      - Ring-0 span core b_m*:           priority = u_m
+      - Ring-1 primary neighbor:         priority = lambda_1 * u_m      (0.20 * u_m)
+      - Ring-1 opposite neighbor:        priority = lambda_1_opp * u_m  (0.08 * u_m)
+      - Ring-2 outer flanks (core +- 2): priority = lambda_2 * u_m      (0.05 * u_m)
+
+    Guarantees:
+      1. Multi-span dispersion (e.g., all 4 NIAH-MV cores with u_m >= 0.20 * u_max beat any flank).
+      2. Full straddling-sentence flanking on genuine peaks instead of wasting budget on noise floors.
+    """
+    s = np.asarray(scores, dtype=np.float64)
+    limit = int(s.size if recent_start is None else min(s.size, max(0, recent_start)))
+    if limit <= 0 or k_raw <= 0:
+        return []
+
+    cand = np.flatnonzero(s[:limit] > min_score)
+    if cand.size == 0:
+        return []
+
+    # 1. Greedy Non-Maximum Suppression (NMS) into disjoint span cores separated by >= delta_sep
+    #    (immune to dense positive background floors where every block has sem > 0!).
+    #    Cap distinct cores to <= k_raw // 3 (min 4, max 8) so top anchors ALWAYS receive coherent
+    #    Ring-1 (+-1 = 96 tok) sentence/paragraph flanking instead of fragmenting into 24 isolated
+    #    32-token shards on long multi-document prompts.
+    order = cand[np.argsort(-s[cand], kind="mergesort")]
+    cores: list[int] = []
+    core_cap = (
+        int(max_cores)
+        if max_cores is not None
+        else (max(4, min(8, k_raw // 3)) if k_raw >= 12 else max(4, k_raw // 2))
+    )
+    for b_np in order:
+        b = int(b_np)
+        if all(abs(b - c) >= delta_sep for c in cores):
+            cores.append(b)
+            if len(cores) >= core_cap:
+                break
+
+    # 2. Emit exact submodular marginal-gain proposals per disjoint span core
+    proposals: list[tuple[float, int, int]] = []
+    for core in cores:
+        u_m = float(s[core])
+        proposals.append((u_m, 0, core))
+
+        left1 = core - 1
+        right1 = core + 1
+        s_l1 = float(s[left1]) if 0 <= left1 < limit else -1.0
+        s_r1 = float(s[right1]) if 0 <= right1 < limit else -1.0
+        if s_r1 >= s_l1:
+            if 0 <= right1 < limit:
+                proposals.append((lambda_1 * u_m, 1, right1))
+            if 0 <= left1 < limit:
+                proposals.append((lambda_1_opp * u_m, 1, left1))
+        else:
+            if 0 <= left1 < limit:
+                proposals.append((lambda_1 * u_m, 1, left1))
+            if 0 <= right1 < limit:
+                proposals.append((lambda_1_opp * u_m, 1, right1))
+
+        for b2 in (core - 2, core + 2):
+            if 0 <= b2 < limit:
+                proposals.append((lambda_2 * u_m, 2, b2))
+        for b3 in (core - 3, core + 3):
+            if 0 <= b3 < limit:
+                proposals.append((lambda_3 * u_m, 3, b3))
+
+    # 3. Unified exact greedy selection by descending submodular marginal gain
+    proposals.sort(key=lambda x: (-x[0], x[1], x[2]))
+    selected: list[int] = []
+    seen: set[int] = set()
+    for _, _, bid in proposals:
+        if len(selected) >= k_raw:
+            break
+        if bid not in seen:
+            seen.add(bid)
+            selected.append(bid)
+
+    return sorted(selected)

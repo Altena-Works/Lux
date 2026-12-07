@@ -11,7 +11,7 @@ import torch.nn.functional as F
 
 from photon_r.core.byte_engram import ByteEngramIndex
 from photon_r.core.rope_dc import RoPESpec
-from photon_r.core.water_filling import solve_water_filling
+from photon_r.core.water_filling import select_dispersed_quota_blocks, solve_water_filling
 from photon_r.engine.page_table import (
     FLAG_CIRCUIT_PROMOTED,
     FLAG_DUAL_SLOT,
@@ -30,6 +30,15 @@ from photon_r.torch_core.rope_ops import (
     reconstruct_separated_dc_dot_torch,
     yarn_frequencies_torch,
 )
+from photon_r.torch_core.semigroup_compactor import (
+    SemigroupParentBlock,
+    compose_semigroup_parent_batch,
+    compose_semigroup_parents_vectorized,
+    default_sched_a_groups,
+    parent_to_arena_slots,
+)
+
+_ARENA_MASK_VAL = -1e9
 
 
 @dataclass
@@ -49,6 +58,222 @@ class AttentionDiagnostics:
     compressed_block_max_attn: dict[int, float]
 
 
+class _ContiguousKVArena:
+    """Single-copy pre-allocated contiguous GPU/CPU KV arena for O(1) zero-copy decode & flat VRAM.
+
+    Layout in `[0 .. active_end)`:
+      - `[0 .. comp_end)`        : Permanent pre-rotated BF16 compressed blocks (appended in-place!).
+                                   Promoted blocks are masked to `-inf` in O(1) without compaction.
+      - `[comp_end .. active_end)`: Ephemeral active region [Pinned Sink, Raw Tier-0 blocks, Tail].
+                                   Single-token decode writes directly into `active_end` in-place
+                                   with ZERO `torch.cat`, ZERO `malloc`, and ZERO history memcpy!
+    """
+
+    def __init__(
+        self,
+        *,
+        batch_size: int,
+        num_kv_heads: int,
+        num_q_heads: int,
+        head_dim: int,
+        slots_per_block: int,
+        device: torch.device,
+        initial_cap: int = 2048,
+        static_cap: int | None = None,
+    ) -> None:
+        self.batch_size = batch_size
+        self.num_kv_heads = num_kv_heads
+        self.num_q_heads = num_q_heads
+        self.head_dim = head_dim
+        self.slots_per_block = slots_per_block
+        self.device = device
+        self.static_mode = static_cap is not None
+        self.cap = max(512, int(static_cap if static_cap is not None else initial_cap))
+
+        # Strictly torch.zeros for K/V and finite -1e9 for bias (guards CUDAGraph 0*NaN leak!)
+        self.k = torch.zeros((batch_size, num_kv_heads, self.cap, head_dim), device=device, dtype=torch.bfloat16)
+        self.v = torch.zeros((batch_size, num_kv_heads, self.cap, head_dim), device=device, dtype=torch.bfloat16)
+        self.bias = torch.full(
+            (batch_size, num_q_heads, 1, self.cap), _ARENA_MASK_VAL, device=device, dtype=torch.bfloat16
+        )
+        self.pos = torch.zeros((self.cap,), device=device, dtype=torch.long)
+
+        # Compact saved bias for compressed slots so O(1) promote (-1e9) / demote (restore) never copies K/V
+        self.comp_cap = max(512, int(static_cap if static_cap is not None else initial_cap))
+        self.saved_comp_bias = torch.full(
+            (batch_size, num_q_heads, 1, self.comp_cap), _ARENA_MASK_VAL, device=device, dtype=torch.bfloat16
+        )
+
+        self.comp_end = 0
+        self.active_end = 0
+        self.active_dirty = True
+
+    def _ensure_cap(self, needed: int) -> None:
+        if needed <= self.cap:
+            return
+        if self.static_mode:
+            raise RuntimeError(f"Static Arena capacity exceeded: needed={needed} > static_cap={self.cap}")
+        # Tight 1.25x growth avoids 2x VRAM over-allocation at 512K-1M context lengths!
+        new_cap = max(needed + 256, int(self.cap * 1.25) + 512)
+        keep = max(self.comp_end, self.active_end)
+        new_k = torch.zeros((self.batch_size, self.num_kv_heads, new_cap, self.head_dim), device=self.device, dtype=torch.bfloat16)
+        new_v = torch.zeros((self.batch_size, self.num_kv_heads, new_cap, self.head_dim), device=self.device, dtype=torch.bfloat16)
+        new_b = torch.full((self.batch_size, self.num_q_heads, 1, new_cap), _ARENA_MASK_VAL, device=self.device, dtype=torch.bfloat16)
+        new_p = torch.zeros((new_cap,), device=self.device, dtype=torch.long)
+        if keep > 0:
+            new_k[:, :, :keep, :].copy_(self.k[:, :, :keep, :])
+            new_v[:, :, :keep, :].copy_(self.v[:, :, :keep, :])
+            new_b[:, :, :, :keep].copy_(self.bias[:, :, :, :keep])
+            new_p[:keep].copy_(self.pos[:keep])
+        self.k, self.v, self.bias, self.pos = new_k, new_v, new_b, new_p
+        self.cap = new_cap
+
+    def _ensure_comp_cap(self, needed_comp: int) -> None:
+        if needed_comp <= self.comp_cap:
+            return
+        new_cap = max(needed_comp + 256, int(self.comp_cap * 1.25) + 512)
+        new_sb = torch.full(
+            (self.batch_size, self.num_q_heads, 1, new_cap), _ARENA_MASK_VAL, device=self.device, dtype=torch.bfloat16
+        )
+        if self.comp_end > 0:
+            new_sb[:, :, :, : self.comp_end].copy_(self.saved_comp_bias[:, :, :, : self.comp_end])
+        self.saved_comp_bias = new_sb
+        self.comp_cap = new_cap
+
+    def append_compressed_batch(
+        self,
+        k_rot: torch.Tensor,     # (B, H_kv, N_slots, D) bf16
+        v_comp: torch.Tensor,    # (B, H_kv, N_slots, D) bf16
+        bias_q: torch.Tensor,    # (B, H_q, 1, N_slots) bf16 (pre-fused log_m + tier_bias)
+        end_pos: torch.Tensor,   # (N_slots,) int64
+        *,
+        start_masked: bool = True,
+    ) -> None:
+        n_sl = int(k_rot.shape[2])
+        new_comp_end = self.comp_end + n_sl
+        self._ensure_cap(new_comp_end + 512)
+        self._ensure_comp_cap(new_comp_end)
+        s0, s1 = self.comp_end, new_comp_end
+        self.k[:, :, s0:s1, :].copy_(k_rot)
+        self.v[:, :, s0:s1, :].copy_(v_comp)
+        self.saved_comp_bias[:, :, :, s0:s1].copy_(bias_q)
+        if start_masked:
+            self.bias[:, :, :, s0:s1].fill_(_ARENA_MASK_VAL)
+        else:
+            self.bias[:, :, :, s0:s1].copy_(bias_q)
+        self.pos[s0:s1].copy_(end_pos)
+        self.comp_end = new_comp_end
+        self.active_dirty = True
+
+    def mask_block_compressed(self, block_id: int) -> None:
+        s0 = block_id * self.slots_per_block
+        s1 = s0 + self.slots_per_block
+        if s1 <= self.comp_end:
+            self.bias[:, :, :, s0:s1].fill_(_ARENA_MASK_VAL)
+            self.active_dirty = True
+
+    def unmask_block_compressed(self, block_id: int) -> None:
+        s0 = block_id * self.slots_per_block
+        s1 = s0 + self.slots_per_block
+        if s1 <= self.comp_end:
+            self.bias[:, :, :, s0:s1].copy_(self.saved_comp_bias[:, :, :, s0:s1])
+            self.active_dirty = True
+
+    def truncate_compressed(self, num_blocks: int) -> None:
+        new_end = min(self.comp_end, num_blocks * self.slots_per_block)
+        if new_end < self.comp_end:
+            self.bias[:, :, :, new_end : self.comp_end].fill_(_ARENA_MASK_VAL)
+        self.comp_end = new_end
+        self.active_dirty = True
+
+    def append_tail_token_inplace(
+        self,
+        k_rot_1: torch.Tensor,  # (B, H_kv, 1, D) bf16
+        v_1: torch.Tensor,      # (B, H_kv, 1, D) bf16
+        pos_1: torch.Tensor,    # (1,) int64
+    ) -> None:
+        """O(1) zero-copy in-place append for single-token decode (ZERO torch.cat / memcpy!)."""
+        idx = self.active_end
+        self._ensure_cap(idx + 1)
+        self.k[:, :, idx : idx + 1, :].copy_(k_rot_1)
+        self.v[:, :, idx : idx + 1, :].copy_(v_1)
+        self.bias[:, :, :, idx : idx + 1].zero_()
+        self.pos[idx : idx + 1].copy_(pos_1)
+        self.active_end = idx + 1
+
+    def write_decode_slot_static(
+        self,
+        slot_idx_t: torch.Tensor,  # (1,) int64 tensor on GPU (CUDAGraph-safe!)
+        k_rot_1: torch.Tensor,     # (B, H_kv, 1, D) bf16
+        v_1: torch.Tensor,         # (B, H_kv, 1, D) bf16
+        pos_1: torch.Tensor,       # (1,) int64
+        zero_bias_1: torch.Tensor, # (B, H_q, 1, 1) bf16 zeros
+    ) -> None:
+        """CUDAGraph-capturable in-place single-token KV write (zero host sync, static data_ptr)."""
+        self.k.index_copy_(2, slot_idx_t, k_rot_1)
+        self.v.index_copy_(2, slot_idx_t, v_1)
+        self.bias.index_copy_(3, slot_idx_t, zero_bias_1)
+        self.pos.index_copy_(0, slot_idx_t, pos_1)
+
+    def sync_active_region(
+        self,
+        *,
+        sink_k_rot: torch.Tensor | None,
+        sink_v: torch.Tensor | None,
+        sink_pos: torch.Tensor | None,
+        res_k_rot: torch.Tensor | None = None,
+        res_v: torch.Tensor | None = None,
+        res_bias: torch.Tensor | None = None,
+        res_pos: torch.Tensor | None = None,
+        raw_k_rot: torch.Tensor | None,
+        raw_v: torch.Tensor | None,
+        raw_pos: torch.Tensor | None,
+        tail_k_rot: torch.Tensor | None,
+        tail_v: torch.Tensor | None,
+        tail_pos: torch.Tensor | None,
+    ) -> None:
+        """Pack ONLY the small active region [sink, residual_comp, raw_tier0, tail] right after `comp_end`."""
+        prev_active = self.active_end
+        n_act = (
+            (0 if sink_pos is None else int(sink_pos.numel()))
+            + (0 if res_pos is None else int(res_pos.numel()))
+            + (0 if raw_pos is None else int(raw_pos.numel()))
+            + (0 if tail_pos is None else int(tail_pos.numel()))
+        )
+        self._ensure_cap(self.comp_end + n_act + 64)
+        cur = self.comp_end
+        if sink_k_rot is not None and sink_v is not None and sink_pos is not None and sink_pos.numel() > 0:
+            n = int(sink_pos.numel())
+            self.k[:, :, cur : cur + n, :].copy_(sink_k_rot)
+            self.v[:, :, cur : cur + n, :].copy_(sink_v)
+            self.bias[:, :, :, cur : cur + n].zero_()
+            self.pos[cur : cur + n].copy_(sink_pos)
+            cur += n
+        if res_k_rot is not None and res_v is not None and res_bias is not None and res_pos is not None and res_pos.numel() > 0:
+            n = int(res_pos.numel())
+            self.k[:, :, cur : cur + n, :].copy_(res_k_rot)
+            self.v[:, :, cur : cur + n, :].copy_(res_v)
+            self.bias[:, :, :, cur : cur + n].copy_(res_bias)
+            self.pos[cur : cur + n].copy_(res_pos)
+            cur += n
+        for kr, vv, pp in ((raw_k_rot, raw_v, raw_pos), (tail_k_rot, tail_v, tail_pos)):
+            if kr is None or vv is None or pp is None or pp.numel() == 0:
+                continue
+            n = int(pp.numel())
+            self.k[:, :, cur : cur + n, :].copy_(kr)
+            self.v[:, :, cur : cur + n, :].copy_(vv)
+            self.bias[:, :, :, cur : cur + n].zero_()
+            self.pos[cur : cur + n].copy_(pp)
+            cur += n
+        # Mask any leftover previously-active slots back to -1e9 (critical for static CUDAGraph attention!)
+        if prev_active > cur:
+            self.bias[:, :, :, cur:prev_active].fill_(_ARENA_MASK_VAL)
+            self.k[:, :, cur:prev_active, :].zero_()
+            self.v[:, :, cur:prev_active, :].zero_()
+        self.active_end = cur
+        self.active_dirty = False
+
+
 class _LayerRaggedState:
     """Single global KV layer's 2D Ragged Page Table + Staging Tail + CPU Backing Store."""
 
@@ -64,6 +289,8 @@ class _LayerRaggedState:
         breaker_thresh: float,
         breaker_consecutive: int,
         backing_dtype: torch.dtype = torch.float32,
+        compact_group: int = 1,
+        static_arena_cap: int | None = None,
     ) -> None:
         self.layer_id = layer_id
         self.adapter = adapter
@@ -75,6 +302,8 @@ class _LayerRaggedState:
         self.breaker_thresh = breaker_thresh
         self.breaker_consecutive = breaker_consecutive
         self.backing_dtype = backing_dtype
+        self.compact_group = max(1, int(compact_group))
+        self.static_arena_cap = static_arena_cap
 
         self.sink_k: torch.Tensor | None = None  # (B, H_kv, S_sink, D)
         self.sink_v: torch.Tensor | None = None
@@ -90,9 +319,15 @@ class _LayerRaggedState:
         self.compressed_t1: dict[int, CompressedTorchBlock] = {}
         self.compressed_t2: dict[int, CompressedTorchBlock] = {}
         self._raw_bids: set[int] = set()
-        # Pre-rotated BF16 compressed slots per block (built once at block close for O(1) prefill/decode)
-        self._comp_fast_t2: dict[int, tuple[torch.Tensor, torch.Tensor, torch.Tensor, int]] = {}
+        # Lux v0.3 Hierarchical Semigroup Parent state (when compact_group > 1)
+        self.parents: list[SemigroupParentBlock] = []
+        self._parent_gpu_k1: list[torch.Tensor] = []  # each (B, H_kv, D) bf16 for <0.3ms Stage-1 scan
+        self._parent_gpu_k2: list[torch.Tensor] = []
+        self._staging_gpu_leaves: dict[int, CompressedTorchBlock] = {}
+        # Single-copy zero-copy contiguous GPU KV arena (replaces duplicate dict + packed + cat copies!)
+        self._arena: _ContiguousKVArena | None = None
         self._comp_fast_mu_sig: float | None = None
+        self._arena_enabled: bool = True
 
         self._promoted_step: dict[int, int] = {}
         self._high_attn_streak: dict[int, int] = {}
@@ -213,28 +448,25 @@ class _LayerRaggedState:
             )
 
             offload_dtype = torch.bfloat16 if store_bf16 else self.backing_dtype
-            bk_cpu_all = bk_all.detach().to(device="cpu", dtype=offload_dtype)
-            bv_cpu_all = bv_all.detach().to(device="cpu", dtype=offload_dtype)
-            bp_cpu_all = bp_all.detach().to(device="cpu")
+            bk_cpu_all = bk_all.detach().to(device="cpu", dtype=offload_dtype, non_blocking=(device.type == "cuda"))
+            bv_cpu_all = bv_all.detach().to(device="cpu", dtype=offload_dtype, non_blocking=(device.type == "cuda"))
+            bp_cpu_all = bp_all.detach().to(device="cpu", non_blocking=(device.type == "cuda"))
 
-            # Pre-rotate & fuse separated DC for all n_full blocks in ONE batched GPU op (O(N) 512K prefill!)
-            pre_k_fast: torch.Tensor | None = None
-            pre_v_fast: torch.Tensor | None = None
-            pre_lm_fast: torch.Tensor | None = None
-            if store_bf16:
+            # Single-copy Contiguous GPU Arena write (leaf mode when compact_group == 1 or naive_mode)
+            use_semigroup = (self.compact_group > 1) and (not self.naive_mode)
+            if (not use_semigroup) and store_bf16 and self._arena_enabled and device.type == "cuda":
                 spec = self.adapter.spec
                 omega = self.adapter.omega.to(device=device)
                 mu_k = self.adapter.mu_k.to(device=device, dtype=torch.float32).view(1, h_kv, 1, d)
                 self._comp_fast_mu_sig = float(self.adapter.mu_k.detach().float().sum().item())
-                p_bars_all = (
-                    bp_all.view(n_full, self.block_size)[:, 0].to(device=device, dtype=torch.float32)
-                    + 0.5 * float(self.block_size - 1)
-                )  # (n_full,)
+                p_starts_gpu = bp_all.view(n_full, self.block_size)[:, 0].to(device=device)
+                p_bars_all = p_starts_gpu.to(torch.float32) + 0.5 * float(self.block_size - 1)
                 use_dual = (not self.naive_mode) and comp_batched.dual_slot and (comp_batched.k2_rel is not None)
+                s_per = 2 if use_dual else 1
                 if use_dual:
                     ck_cat = torch.stack(
                         [comp_batched.k1_rel, comp_batched.k2_rel], dim=2  # type: ignore[list-item]
-                    ).to(torch.float32)  # (B*n_full, H_kv, 2, D)
+                    ).to(torch.float32)
                     cv_cat = torch.stack(
                         [comp_batched.v1, comp_batched.v2], dim=2  # type: ignore[list-item]
                     ).to(torch.bfloat16)
@@ -270,6 +502,36 @@ class _LayerRaggedState:
                         pre_lm_fast = torch.log(torch.clamp(comp_batched.m1.unsqueeze(2).to(torch.float32), min=1e-9))
                     pre_v_fast = cv_cat
 
+                h_q = int(self.adapter.num_q_heads)
+                group = max(1, h_q // h_kv)
+                if self._arena is None:
+                    self._arena = _ContiguousKVArena(
+                        batch_size=bsz,
+                        num_kv_heads=h_kv,
+                        num_q_heads=h_q,
+                        head_dim=d,
+                        slots_per_block=s_per,
+                        device=device,
+                        static_cap=self.static_arena_cap,
+                    )
+                # (B*n_full, H_kv, s_per, D) -> (B, H_kv, n_full*s_per, D)
+                k_slab = pre_k_fast.view(bsz, n_full, h_kv, s_per, d).permute(0, 2, 1, 3, 4).reshape(
+                    bsz, h_kv, n_full * s_per, d
+                )
+                v_slab = pre_v_fast.view(bsz, n_full, h_kv, s_per, d).permute(0, 2, 1, 3, 4).reshape(
+                    bsz, h_kv, n_full * s_per, d
+                )
+                lm_slab = pre_lm_fast.view(bsz, n_full, h_kv, s_per).permute(0, 2, 1, 3).reshape(
+                    bsz, h_kv, n_full * s_per
+                )
+                lm_q = (lm_slab.repeat_interleave(group, dim=1) if group > 1 else lm_slab).unsqueeze(2)
+                tb_t2 = self.adapter.get_full_tier_bias().to(device=device)[:, TIER_COARSE_16].view(1, h_q, 1, 1)
+                bias_q = (lm_q + tb_t2).to(torch.bfloat16)
+                end_pos_slab = (p_starts_gpu + self.block_size - 1).repeat_interleave(s_per)
+                self._arena.append_compressed_batch(k_slab, v_slab, bias_q, end_pos_slab)
+
+            recent_blocks = max(1, self.recent_window_tokens // self.block_size)
+            keep_raw_from = max(0, n_full - recent_blocks)
             for j in range(n_full):
                 bid = len(self.descriptors)
                 s0 = j * self.block_size
@@ -283,17 +545,18 @@ class _LayerRaggedState:
                     values_cpu=bv_cpu_all[:, :, s0:s1, :],
                     positions=bp_cpu_all[s0:s1],
                 )
-                self.raw_resident[bid] = (bk_all[:, :, s0:s1, :], bv_all[:, :, s0:s1, :], bp_all[s0:s1])
+                # Clone only the few recent blocks that survive demotion so the 2048-tok bk_all frees immediately
+                if j >= keep_raw_from:
+                    self.raw_resident[bid] = (
+                        bk_all[:, :, s0:s1, :].clone(),
+                        bv_all[:, :, s0:s1, :].clone(),
+                        bp_all[s0:s1].clone(),
+                    )
+                else:
+                    self.raw_resident[bid] = (bk_all[:, :, s0:s1, :], bv_all[:, :, s0:s1, :], bp_all[s0:s1])
                 self._raw_bids.add(bid)
                 sl = slice(j * bsz, (j + 1) * bsz)
-                if pre_k_fast is not None and pre_v_fast is not None and pre_lm_fast is not None:
-                    self._comp_fast_t2[bid] = (
-                        pre_k_fast[sl],
-                        pre_v_fast[sl],
-                        pre_lm_fast[sl],
-                        start_p + self.block_size - 1,
-                    )
-                self.compressed_t2[bid] = CompressedTorchBlock(
+                leaf_rec = CompressedTorchBlock(
                     block_id=bid,
                     start_pos=start_p,
                     block_size=self.block_size,
@@ -310,10 +573,33 @@ class _LayerRaggedState:
                     psi2_sin=psi2_s_b[sl] if psi2_s_b is not None else None,
                     m2=m2_b[sl] if m2_b is not None else None,
                 )
+                self.compressed_t2[bid] = leaf_rec
+                if use_semigroup and device.type == "cuda":
+                    # Stage GPU tensors for zero-copy vectorized semigroup parent formation
+                    self._staging_gpu_leaves[bid] = CompressedTorchBlock(
+                        block_id=bid,
+                        start_pos=start_p,
+                        block_size=self.block_size,
+                        p_bar=p_bar_j,
+                        dual_slot=comp_batched.dual_slot,
+                        k1_rel=comp_batched.k1_rel[sl].detach(),
+                        v1=comp_batched.v1[sl].detach(),
+                        psi1_cos=comp_batched.psi1_cos[sl].detach(),
+                        psi1_sin=comp_batched.psi1_sin[sl].detach(),
+                        m1=comp_batched.m1[sl].detach(),
+                        k2_rel=comp_batched.k2_rel[sl].detach() if comp_batched.k2_rel is not None else None,
+                        v2=comp_batched.v2[sl].detach() if comp_batched.v2 is not None else None,
+                        psi2_cos=comp_batched.psi2_cos[sl].detach() if comp_batched.psi2_cos is not None else None,
+                        psi2_sin=comp_batched.psi2_sin[sl].detach() if comp_batched.psi2_sin is not None else None,
+                        m2=comp_batched.m2[sl].detach() if comp_batched.m2 is not None else None,
+                    )
                 self.descriptors.append(
                     pack_page_descriptor(phys_page_id=bid, tier=TIER_RAW, slot_count=self.block_size)
                 )
                 newly_closed.append(bid)
+
+            if use_semigroup:
+                self._flush_semigroup_parents(device=device, batch_size=bsz, store_bf16=store_bf16)
 
             rem = int(self.tail_k.shape[2]) - use_len
             if rem == 0:
@@ -322,6 +608,14 @@ class _LayerRaggedState:
                 self.tail_k = self.tail_k[:, :, use_len:, :]
                 self.tail_v = self.tail_v[:, :, use_len:, :]
                 self.tail_pos = self.tail_pos[use_len:]
+        elif self._arena is not None and (not self._arena.active_dirty) and cursor == 0 and length == 1:
+            # ZERO-COPY O(1) IN-PLACE DECODE APPEND (no torch.cat, no memcpy of compressed history!)
+            spec = self.adapter.spec
+            omega = self.adapter.omega.to(device=device)
+            rk_rot = apply_rope_partial_torch(rk.to(torch.float32), rp.to(torch.float32), spec, omega=omega).to(torch.bfloat16)
+            self._arena.append_tail_token_inplace(rk_rot, rv.to(torch.bfloat16), rp)
+        elif self._arena is not None:
+            self._arena.active_dirty = True
 
         demoted = False
         if not defer_demote:
@@ -329,6 +623,272 @@ class _LayerRaggedState:
         if n_full > 0 or demoted:
             self._invalidate_packed_cache()
         return newly_closed
+
+    def _flush_semigroup_parents(
+        self,
+        *,
+        device: torch.device,
+        batch_size: int,
+        store_bf16: bool,
+    ) -> None:
+        """Compose newly completed groups of G consecutive leaves into exact Semigroup parents on GPU."""
+        g_sz = self.compact_group
+        n_total_parents = len(self.descriptors) // g_sz
+        n_existing = len(self.parents)
+        if n_total_parents <= n_existing:
+            return
+        n_new = n_total_parents - n_existing
+        h_kv = self.adapter.num_kv_heads
+        d = self.adapter.spec.head_dim
+        spec = self.adapter.spec
+        omega = self.adapter.omega.to(device=device)
+
+        first_bid = n_existing * g_sz
+        last_bid = n_total_parents * g_sz
+        leaves = [self._staging_gpu_leaves.pop(b, None) or self.compressed_t2[b] for b in range(first_bid, last_bid)]
+        use_dual = (not self.naive_mode) and self.dual_slot and (leaves[0].k2_rel is not None)
+        s_per = 2 if use_dual else 1
+
+        # Stack (B, H_kv, n_new * G, ...) -> (B, H_kv, n_new, G, ...)
+        k1_s = torch.stack([lf.k1_rel.to(device=device, dtype=torch.float32) for lf in leaves], dim=2).view(
+            batch_size, h_kv, n_new, g_sz, d
+        )
+        v1_s = torch.stack([lf.v1.to(device=device, dtype=torch.float32) for lf in leaves], dim=2).view(
+            batch_size, h_kv, n_new, g_sz, d
+        )
+        pc1_s = torch.stack([lf.psi1_cos.to(device=device, dtype=torch.float32) for lf in leaves], dim=2).view(
+            batch_size, h_kv, n_new, g_sz, spec.num_pairs
+        )
+        ps1_s = torch.stack([lf.psi1_sin.to(device=device, dtype=torch.float32) for lf in leaves], dim=2).view(
+            batch_size, h_kv, n_new, g_sz, spec.num_pairs
+        )
+        m1_s = torch.stack([lf.m1.to(device=device, dtype=torch.float32) for lf in leaves], dim=2).view(
+            batch_size, h_kv, n_new, g_sz
+        )
+        if use_dual:
+            k2_s = torch.stack([lf.k2_rel.to(device=device, dtype=torch.float32) for lf in leaves], dim=2).view(  # type: ignore[union-attr]
+                batch_size, h_kv, n_new, g_sz, d
+            )
+            v2_s = torch.stack([lf.v2.to(device=device, dtype=torch.float32) for lf in leaves], dim=2).view(  # type: ignore[union-attr]
+                batch_size, h_kv, n_new, g_sz, d
+            )
+            pc2_s = torch.stack([lf.psi2_cos.to(device=device, dtype=torch.float32) for lf in leaves], dim=2).view(  # type: ignore[union-attr]
+                batch_size, h_kv, n_new, g_sz, spec.num_pairs
+            )
+            ps2_s = torch.stack([lf.psi2_sin.to(device=device, dtype=torch.float32) for lf in leaves], dim=2).view(  # type: ignore[union-attr]
+                batch_size, h_kv, n_new, g_sz, spec.num_pairs
+            )
+            m2_s = torch.stack([lf.m2.to(device=device, dtype=torch.float32) for lf in leaves], dim=2).view(  # type: ignore[union-attr]
+                batch_size, h_kv, n_new, g_sz
+            )
+        else:
+            k2_s = v2_s = pc2_s = ps2_s = m2_s = None
+
+        child_pbars = torch.tensor([lf.p_bar for lf in leaves], device=device, dtype=torch.float32).view(n_new, g_sz)
+        merged = compose_semigroup_parents_vectorized(
+            k1_rel=k1_s,
+            v1=v1_s,
+            psi1_cos=pc1_s,
+            psi1_sin=ps1_s,
+            m1=m1_s,
+            k2_rel=k2_s,
+            v2=v2_s,
+            psi2_cos=pc2_s,
+            psi2_sin=ps2_s,
+            m2=m2_s,
+            child_pbars=child_pbars,
+            spec=spec,
+            omega=omega,
+        )
+        p_pbars = merged["parent_pbars"]
+        pk1 = merged["k1_rel"]
+        pv1 = merged["v1"]
+        ppc1 = merged["psi1_cos"]
+        pps1 = merged["psi1_sin"]
+        pm1 = merged["m1"]
+        pk2 = merged["k2_rel"]
+        pv2 = merged["v2"]
+        ppc2 = merged["psi2_cos"]
+        pps2 = merged["psi2_sin"]
+        pm2 = merged["m2"]
+        assert p_pbars is not None and pk1 is not None and pv1 is not None
+        assert ppc1 is not None and pps1 is not None and pm1 is not None
+
+        offload_cpu = store_bf16 and (device.type == "cuda")
+        p_dev = torch.device("cpu") if offload_cpu else device
+        pk1_store = pk1.to(device=p_dev, dtype=torch.bfloat16) if store_bf16 else pk1
+        pv1_store = pv1.to(device=p_dev, dtype=torch.bfloat16) if store_bf16 else pv1
+        ppc1_store = ppc1.to(device=p_dev) if offload_cpu else ppc1
+        pps1_store = pps1.to(device=p_dev) if offload_cpu else pps1
+        pm1_store = pm1.to(device=p_dev) if offload_cpu else pm1
+        pk2_store = (pk2.to(device=p_dev, dtype=torch.bfloat16) if store_bf16 else pk2) if pk2 is not None else None
+        pv2_store = (pv2.to(device=p_dev, dtype=torch.bfloat16) if store_bf16 else pv2) if pv2 is not None else None
+        ppc2_store = (ppc2.to(device=p_dev) if offload_cpu else ppc2) if ppc2 is not None else None
+        pps2_store = (pps2.to(device=p_dev) if offload_cpu else pps2) if pps2 is not None else None
+        pm2_store = (pm2.to(device=p_dev) if offload_cpu else pm2) if pm2 is not None else None
+
+        end_positions: list[int] = []
+        for idx in range(n_new):
+            pid = n_existing + idx
+            c0 = pid * g_sz
+            c1 = c0 + g_sz
+            st_pos = leaves[idx * g_sz].start_pos
+            en_pos = leaves[(idx + 1) * g_sz - 1].start_pos + self.block_size - 1
+            end_positions.append(en_pos)
+            self.parents.append(
+                SemigroupParentBlock(
+                    parent_id=pid,
+                    child_start_bid=c0,
+                    child_end_bid=c1,
+                    start_pos=st_pos,
+                    end_pos=en_pos,
+                    p_bar=float(p_pbars[idx].item()),
+                    k1_rel=pk1_store[:, :, idx, :],
+                    v1=pv1_store[:, :, idx, :],
+                    psi1_cos=ppc1_store[:, :, idx, :],
+                    psi1_sin=pps1_store[:, :, idx, :],
+                    m1=pm1_store[:, :, idx],
+                    k2_rel=pk2_store[:, :, idx, :] if pk2_store is not None else None,
+                    v2=pv2_store[:, :, idx, :] if pv2_store is not None else None,
+                    psi2_cos=ppc2_store[:, :, idx, :] if ppc2_store is not None else None,
+                    psi2_sin=pps2_store[:, :, idx, :] if pps2_store is not None else None,
+                    m2=pm2_store[:, :, idx] if pm2_store is not None else None,
+                )
+            )
+            self._parent_gpu_k1.append(pk1[:, :, idx, :].detach().to(dtype=torch.bfloat16))
+            if pk2 is not None:
+                self._parent_gpu_k2.append(pk2[:, :, idx, :].detach().to(dtype=torch.bfloat16))
+
+        # Vectorized permanent Arena append for all n_new parents (2 slots per parent!)
+        if store_bf16 and self._arena_enabled and device.type == "cuda":
+            mu_k = self.adapter.mu_k.to(device=device, dtype=torch.float32).view(1, h_kv, 1, d)
+            self._comp_fast_mu_sig = float(self.adapter.mu_k.detach().float().sum().item())
+            h_q = int(self.adapter.num_q_heads)
+            group = max(1, h_q // h_kv)
+            if self._arena is None:
+                self._arena = _ContiguousKVArena(
+                    batch_size=batch_size,
+                    num_kv_heads=h_kv,
+                    num_q_heads=h_q,
+                    head_dim=d,
+                    slots_per_block=s_per,
+                    device=device,
+                    static_cap=self.static_arena_cap,
+                )
+            if use_dual and pk2 is not None and pv2 is not None and ppc2 is not None and pps2 is not None and pm2 is not None:
+                k_cat = torch.stack([pk1, pk2], dim=3).reshape(batch_size, h_kv, n_new * 2, d)
+                v_cat = torch.stack([pv1, pv2], dim=3).reshape(batch_size, h_kv, n_new * 2, d).to(torch.bfloat16)
+                pc_cat = torch.stack([ppc1, ppc2], dim=3).reshape(batch_size, h_kv, n_new * 2, spec.num_pairs)
+                ps_cat = torch.stack([pps1, pps2], dim=3).reshape(batch_size, h_kv, n_new * 2, spec.num_pairs)
+                m_cat = torch.stack([pm1, pm2], dim=3).reshape(batch_size, h_kv, n_new * 2)
+                p_rep = p_pbars.repeat_interleave(2)
+            else:
+                k_cat = pk1
+                v_cat = pv1.to(torch.bfloat16)
+                pc_cat = ppc1
+                ps_cat = pps1
+                m_cat = pm1
+                p_rep = p_pbars
+            mu_f = apply_dc_filter_torch(mu_k, pc_cat, ps_cat, spec)
+            k_slab = apply_rope_partial_torch(k_cat + mu_f, p_rep, spec, omega=omega).to(torch.bfloat16)
+            lm_slab = torch.log(torch.clamp(m_cat, min=1e-9))
+            lm_q = (lm_slab.repeat_interleave(group, dim=1) if group > 1 else lm_slab).unsqueeze(2)
+            tb_t2 = self.adapter.get_full_tier_bias().to(device=device)[:, TIER_COARSE_16].view(1, h_q, 1, 1)
+            bias_q = (lm_q + tb_t2).to(torch.bfloat16)
+            end_pos_slab = torch.tensor(end_positions, device=device, dtype=torch.long).repeat_interleave(s_per)
+            self._arena.append_compressed_batch(k_slab, v_cat, bias_q, end_pos_slab, start_masked=True)
+
+    def _parent_raw_count(self, parent_id: int) -> int:
+        g_sz = self.compact_group
+        c0 = parent_id * g_sz
+        c1 = c0 + g_sz
+        return sum(1 for b in range(c0, c1) if b in self._raw_bids)
+
+    def _update_parent_arena_mask(self, parent_id: int) -> None:
+        if self._arena is None or parent_id >= len(self.parents):
+            return
+        if self._parent_raw_count(parent_id) == 0:
+            self._arena.unmask_block_compressed(parent_id)
+        else:
+            self._arena.mask_block_compressed(parent_id)
+
+    def _collect_residual_and_trailing_cold_records(
+        self, device: torch.device | str
+    ) -> list[tuple[int, CompressedTorchBlock | SemigroupParentBlock]]:
+        """Build exact residual parent records (all 4 edge cases) + trailing ungrouped cold leaves.
+
+        Guarantees exact mass conservation and Bug #1 exact `p_bar_res` recomposition!
+        """
+        g_sz = self.compact_group
+        out: list[tuple[int, CompressedTorchBlock | SemigroupParentBlock]] = []
+        spec = self.adapter.spec
+        omega = self.adapter.omega.to(device=device)
+
+        # 1. Partially promoted parents (1 <= k_p < G)
+        touched_pids = sorted({b // g_sz for b in self._raw_bids if (b // g_sz) < len(self.parents)})
+        for pid in touched_pids:
+            c0 = pid * g_sz
+            c1 = c0 + g_sz
+            cold_bids = [b for b in range(c0, c1) if b not in self._raw_bids]
+            n_cold = len(cold_bids)
+            if n_cold == 0:
+                # Edge case k_p == G: all leaves in Raw -> 0 residual slots!
+                continue
+            if n_cold == 1:
+                # Edge case k_p == G - 1: single remaining cold leaf -> exact leaf block (2 slots)
+                b = cold_bids[0]
+                out.append((b, self.compressed_t2[b]))
+                continue
+            # Edge case 1 <= k_p < G - 1: exact residual parent recomposition into 2 slots using exact p_bar_res!
+            leaves = [self.compressed_t2[b] for b in cold_bids]
+            use_dual = (not self.naive_mode) and self.dual_slot and (leaves[0].k2_rel is not None)
+            res_parent = compose_semigroup_parent_batch(
+                k1_rel=torch.stack([lf.k1_rel.to(device=device, dtype=torch.float32) for lf in leaves], dim=2),
+                v1=torch.stack([lf.v1.to(device=device, dtype=torch.float32) for lf in leaves], dim=2),
+                psi1_cos=torch.stack([lf.psi1_cos.to(device=device, dtype=torch.float32) for lf in leaves], dim=2),
+                psi1_sin=torch.stack([lf.psi1_sin.to(device=device, dtype=torch.float32) for lf in leaves], dim=2),
+                m1=torch.stack([lf.m1.to(device=device, dtype=torch.float32) for lf in leaves], dim=2),
+                k2_rel=(
+                    torch.stack([lf.k2_rel.to(device=device, dtype=torch.float32) for lf in leaves], dim=2)  # type: ignore[union-attr]
+                    if use_dual
+                    else None
+                ),
+                v2=(
+                    torch.stack([lf.v2.to(device=device, dtype=torch.float32) for lf in leaves], dim=2)  # type: ignore[union-attr]
+                    if use_dual
+                    else None
+                ),
+                psi2_cos=(
+                    torch.stack([lf.psi2_cos.to(device=device, dtype=torch.float32) for lf in leaves], dim=2)  # type: ignore[union-attr]
+                    if use_dual
+                    else None
+                ),
+                psi2_sin=(
+                    torch.stack([lf.psi2_sin.to(device=device, dtype=torch.float32) for lf in leaves], dim=2)  # type: ignore[union-attr]
+                    if use_dual
+                    else None
+                ),
+                m2=(
+                    torch.stack([lf.m2.to(device=device, dtype=torch.float32) for lf in leaves], dim=2)  # type: ignore[union-attr]
+                    if use_dual
+                    else None
+                ),
+                child_pbars=torch.tensor([lf.p_bar for lf in leaves], device=device, dtype=torch.float32),
+                parent_id=pid,
+                child_start_bid=cold_bids[0],
+                child_end_bid=cold_bids[-1] + 1,
+                start_pos=leaves[0].start_pos,
+                end_pos=leaves[-1].start_pos + self.block_size - 1,
+                spec=spec,
+                omega=omega,
+            )
+            out.append((cold_bids[0], res_parent))
+
+        # 2. Trailing ungrouped cold leaves (< G leaves after last complete parent)
+        for bid in range(len(self.parents) * g_sz, len(self.descriptors)):
+            if bid not in self._raw_bids:
+                out.append((bid, self.compressed_t2[bid]))
+        return out
 
     def finalize_demotions(self) -> None:
         """Apply deferred demotions after attention + speculative rollback complete."""
@@ -359,8 +919,8 @@ class _LayerRaggedState:
             raw = self.raw_backing.pop(bid)
             res = self.raw_resident.pop(bid, None)
             self._raw_bids.discard(bid)
-            self._comp_fast_t2.pop(bid, None)
             self.compressed_t2.pop(bid, None)
+            self._staging_gpu_leaves.pop(bid, None)
             self._promoted_step.pop(bid, None)
             if rem >= self.block_size:
                 rem -= self.block_size
@@ -374,6 +934,18 @@ class _LayerRaggedState:
             self.tail_v = bv[:, :, :keep, :]
             self.tail_pos = bp[:keep]
             rem = 0
+        if self.compact_group > 1:
+            valid_p = len(self.descriptors) // self.compact_group
+            while len(self.parents) > valid_p:
+                self.parents.pop()
+                if self._parent_gpu_k1:
+                    self._parent_gpu_k1.pop()
+                if self._parent_gpu_k2:
+                    self._parent_gpu_k2.pop()
+            if self._arena is not None:
+                self._arena.truncate_compressed(len(self.parents))
+        elif self._arena is not None:
+            self._arena.truncate_compressed(len(self.descriptors))
         self._invalidate_packed_cache()
 
     def _demote_old_blocks(self) -> bool:
@@ -408,6 +980,14 @@ class _LayerRaggedState:
         )
         self._raw_bids.add(block_id)
         self._promoted_step[block_id] = self._step
+        if self._arena is not None:
+            if self.compact_group > 1 and not self.naive_mode:
+                pid = block_id // self.compact_group
+                if pid < len(self.parents):
+                    self._update_parent_arena_mask(pid)
+                self._arena.active_dirty = True
+            else:
+                self._arena.mask_block_compressed(block_id)
         self._invalidate_packed_cache()
 
     def demote_to_tier2(self, block_id: int, *, force: bool = False) -> bool:
@@ -421,97 +1001,209 @@ class _LayerRaggedState:
         self.descriptors[block_id] = pack_page_descriptor(
             phys_page_id=block_id, tier=TIER_COARSE_16, slot_count=slots, flags=flags
         )
+        if self._arena is not None:
+            if self.compact_group > 1 and not self.naive_mode:
+                pid = block_id // self.compact_group
+                if pid < len(self.parents):
+                    self._update_parent_arena_mask(pid)
+                self._arena.active_dirty = True
+            else:
+                self._arena.unmask_block_compressed(block_id)
         self._invalidate_packed_cache()
         return True
 
+    def resident_slot_count(self) -> int:
+        """Exact count of active resident KV slots (Sink + Tier-0 Raw + Semigroup Parents/Residuals + Tail)."""
+        n_sink = 0 if self.sink_pos is None else int(self.sink_pos.numel())
+        n_tail = 0 if self.tail_pos is None else int(self.tail_pos.numel())
+        n_raw = len(self._raw_bids) * self.block_size
+        s_per = 2 if (self.dual_slot and not self.naive_mode) else 1
+        if self.compact_group <= 1 or self.naive_mode:
+            n_comp_blocks = max(0, len(self.descriptors) - len(self._raw_bids))
+            return n_sink + n_tail + n_raw + n_comp_blocks * s_per
+
+        # Semigroup mode: each parent contributes s_per slots (either intact or 1 exact residual),
+        # EXCEPT when all G leaves are promoted to Raw (k_p == G -> 0 parent slots!).
+        g_sz = self.compact_group
+        full_raw_parents = 0
+        for pid in {b // g_sz for b in self._raw_bids if (b // g_sz) < len(self.parents)}:
+            if self._parent_raw_count(pid) == g_sz:
+                full_raw_parents += 1
+        n_active_parents = len(self.parents) - full_raw_parents
+        n_trailing_cold = sum(
+            1 for b in range(len(self.parents) * g_sz, len(self.descriptors)) if b not in self._raw_bids
+        )
+        return n_sink + n_tail + n_raw + (n_active_parents + n_trailing_cold) * s_per
+
+    def verify_total_token_mass(self, device: torch.device | str = "cpu") -> float:
+        """Verify exact Softmax token-mass conservation across Sink + Raw + Parents + Residuals + Tail."""
+        n_sink = 0 if self.sink_pos is None else int(self.sink_pos.numel())
+        n_tail = 0 if self.tail_pos is None else int(self.tail_pos.numel())
+        mass = float(n_sink + n_tail + len(self._raw_bids) * self.block_size)
+        if self.compact_group <= 1 or self.naive_mode:
+            for bid in range(len(self.descriptors)):
+                if bid not in self._raw_bids:
+                    rec = self.compressed_t2[bid]
+                    m_b = float(rec.m1.float().mean().item())
+                    if rec.m2 is not None and self.dual_slot and not self.naive_mode:
+                        m_b += float(rec.m2.float().mean().item())
+                    mass += m_b
+            return mass
+
+        for pid, parent in enumerate(self.parents):
+            if self._parent_raw_count(pid) == 0:
+                m_p = float(parent.m1.float().mean().item())
+                if parent.m2 is not None:
+                    m_p += float(parent.m2.float().mean().item())
+                mass += m_p
+        for _, rec in self._collect_residual_and_trailing_cold_records(device):
+            m_r = float(rec.m1.float().mean().item())
+            if rec.m2 is not None:
+                m_r += float(rec.m2.float().mean().item())
+            mass += m_r
+        return mass
+
+    def get_synced_arena(
+        self,
+        device: torch.device,
+        *,
+        batch_size: int,
+        num_q_heads: int,
+    ) -> _ContiguousKVArena | None:
+        """Return zero-copy synced Contiguous GPU KV Arena (O(1) no-op on decode steps!)."""
+        if not self._arena_enabled or torch.is_grad_enabled() or device.type != "cuda":
+            return None
+        # Check if OnlineDCTracker changed mu_k since compressed slab was built
+        if self._arena is not None and self._comp_fast_mu_sig is not None:
+            if abs(float(self.adapter.mu_k.detach().float().sum().item()) - self._comp_fast_mu_sig) >= 1e-5:
+                return None
+        use_semigroup = (self.compact_group > 1) and (not self.naive_mode)
+        if self._arena is None:
+            has_unwritten = (len(self.parents) > 0) if use_semigroup else (len(self.descriptors) > 0)
+            if has_unwritten:
+                return None
+            s_per = 2 if (self.dual_slot and not self.naive_mode) else 1
+            self._arena = _ContiguousKVArena(
+                batch_size=batch_size,
+                num_kv_heads=self.adapter.num_kv_heads,
+                num_q_heads=num_q_heads,
+                head_dim=self.adapter.spec.head_dim,
+                slots_per_block=s_per,
+                device=device,
+                static_cap=self.static_arena_cap,
+            )
+        if not self._arena.active_dirty:
+            return self._arena
+
+        spec = self.adapter.spec
+        omega = self.adapter.omega.to(device=device)
+        sk_r = sv_b = sp_l = None
+        if self.sink_k is not None and self.sink_v is not None and self.sink_pos is not None:
+            sk_r = apply_rope_partial_torch(
+                self.sink_k.to(device=device, dtype=torch.float32),
+                self.sink_pos.to(device=device, dtype=torch.float32),
+                spec,
+                omega=omega,
+            ).to(torch.bfloat16)
+            sv_b = self.sink_v.to(device=device, dtype=torch.bfloat16)
+            sp_l = self.sink_pos.to(device=device, dtype=torch.long)
+
+        # Residual parent recompositions + trailing ungrouped cold leaves (Semigroup mode only)
+        res_k_r = res_v_b = res_bias_q = res_pos_l = None
+        if use_semigroup:
+            res_records = self._collect_residual_and_trailing_cold_records(device)
+            if res_records:
+                tb_t2 = self.adapter.get_full_tier_bias().to(device=device)[:, TIER_COARSE_16]
+                mu_k = self.adapter.mu_k.to(device=device, dtype=torch.float32)
+                h_kv = self.adapter.num_kv_heads
+                h_q = int(self.adapter.num_q_heads)
+                group = max(1, h_q // h_kv)
+                rk_parts, rv_parts, rb_parts, rp_parts = [], [], [], []
+                for _, rec in res_records:
+                    if isinstance(rec, SemigroupParentBlock):
+                        kr, vv, bq, ep = parent_to_arena_slots(
+                            rec, mu_k=mu_k, tier_bias_vec=tb_t2, spec=spec, omega=omega, device=device
+                        )
+                    else:
+                        # Single leaf CompressedTorchBlock
+                        use_d = self.dual_slot and (rec.k2_rel is not None) and (rec.v2 is not None) and (rec.m2 is not None)
+                        if use_d:
+                            k_rel = torch.stack([rec.k1_rel, rec.k2_rel], dim=2).to(device=device, dtype=torch.float32)  # type: ignore[list-item]
+                            vv = torch.stack([rec.v1, rec.v2], dim=2).to(device=device, dtype=torch.bfloat16)  # type: ignore[list-item]
+                            pc = torch.stack([rec.psi1_cos, rec.psi2_cos], dim=2).to(device=device, dtype=torch.float32)  # type: ignore[list-item]
+                            ps = torch.stack([rec.psi1_sin, rec.psi2_sin], dim=2).to(device=device, dtype=torch.float32)  # type: ignore[list-item]
+                            m_t = torch.stack([rec.m1, rec.m2], dim=2).to(device=device, dtype=torch.float32)  # type: ignore[list-item]
+                            s_n = 2
+                        else:
+                            k_rel = rec.k1_rel.unsqueeze(2).to(device=device, dtype=torch.float32)
+                            vv = rec.v1.unsqueeze(2).to(device=device, dtype=torch.bfloat16)
+                            pc = rec.psi1_cos.unsqueeze(2).to(device=device, dtype=torch.float32)
+                            ps = rec.psi1_sin.unsqueeze(2).to(device=device, dtype=torch.float32)
+                            m_t = rec.m1.unsqueeze(2).to(device=device, dtype=torch.float32)
+                            s_n = 1
+                        mu_f = apply_dc_filter_torch(mu_k.view(1, h_kv, 1, spec.head_dim), pc, ps, spec)
+                        p_t = torch.full((s_n,), float(rec.p_bar), device=device, dtype=torch.float32)
+                        kr = apply_rope_partial_torch(k_rel + mu_f, p_t, spec, omega=omega).to(torch.bfloat16)
+                        lm = torch.log(torch.clamp(m_t, min=1e-9))
+                        lm_q = (lm.repeat_interleave(group, dim=1) if group > 1 else lm).unsqueeze(2)
+                        bq = (lm_q + tb_t2.view(1, h_q, 1, 1)).to(torch.bfloat16)
+                        ep = torch.full((s_n,), int(rec.start_pos + rec.block_size - 1), device=device, dtype=torch.long)
+                    rk_parts.append(kr)
+                    rv_parts.append(vv)
+                    rb_parts.append(bq)
+                    rp_parts.append(ep)
+                res_k_r = torch.cat(rk_parts, dim=2)
+                res_v_b = torch.cat(rv_parts, dim=2)
+                res_bias_q = torch.cat(rb_parts, dim=3)
+                res_pos_l = torch.cat(rp_parts, dim=0)
+
+        rk_r = rv_b = rp_l = None
+        if self._raw_bids:
+            rk_l, rv_l, rp_lst = [], [], []
+            for bid in sorted(self._raw_bids):
+                rk, rv, rp = self.raw_resident[bid]
+                rk_l.append(rk.to(device=device, dtype=torch.float32))
+                rv_l.append(rv.to(device=device, dtype=torch.bfloat16))
+                rp_lst.append(rp.to(device=device, dtype=torch.long))
+            rk_all = torch.cat(rk_l, dim=2)
+            rp_l = torch.cat(rp_lst, dim=0)
+            rk_r = apply_rope_partial_torch(rk_all, rp_l.to(torch.float32), spec, omega=omega).to(torch.bfloat16)
+            rv_b = torch.cat(rv_l, dim=2)
+
+        tk_r = tv_b = tp_l = None
+        if self.tail_k is not None and self.tail_v is not None and self.tail_pos is not None:
+            tk_r = apply_rope_partial_torch(
+                self.tail_k.to(device=device, dtype=torch.float32),
+                self.tail_pos.to(device=device, dtype=torch.float32),
+                spec,
+                omega=omega,
+            ).to(torch.bfloat16)
+            tv_b = self.tail_v.to(device=device, dtype=torch.bfloat16)
+            tp_l = self.tail_pos.to(device=device, dtype=torch.long)
+
+        self._arena.sync_active_region(
+            sink_k_rot=sk_r,
+            sink_v=sv_b,
+            sink_pos=sp_l,
+            res_k_rot=res_k_r,
+            res_v=res_v_b,
+            res_bias=res_bias_q,
+            res_pos=res_pos_l,
+            raw_k_rot=rk_r,
+            raw_v=rv_b,
+            raw_pos=rp_l,
+            tail_k_rot=tk_r,
+            tail_v=tv_b,
+            tail_pos=tp_l,
+        )
+        return self._arena
+
     def get_packed_views(self, device: torch.device | str, *, cache_result: bool = True) -> dict[str, object]:
-        """Lazily build contiguous batched tensors for all Raw and Compressed blocks (O(1) per decode step)."""
+        """Lazily build contiguous batched tensors for all Raw and Compressed blocks (leaf or Semigroup)."""
         if not self._cache_dirty and self._packed_cache is not None and self._packed_cache["device"] == str(device):
             return self._packed_cache
 
-        # Fast CUDA inference path: use pre-rotated BF16 compressed blocks built once at block close!
-        if (
-            not torch.is_grad_enabled()
-            and torch.device(device).type == "cuda"
-            and self._comp_fast_mu_sig is not None
-            and len(self._comp_fast_t2) == len(self.descriptors)
-            and abs(float(self.adapter.mu_k.detach().float().sum().item()) - self._comp_fast_mu_sig) < 1e-5
-        ):
-            spec = self.adapter.spec
-            omega = self.adapter.omega.to(device=device)
-            h_kv = self.adapter.num_kv_heads
-            k_parts: list[torch.Tensor] = []
-            v_parts: list[torch.Tensor] = []
-            pos_parts: list[torch.Tensor] = []
-            lm_parts: list[torch.Tensor] = []
-            t_parts: list[torch.Tensor] = []
-
-            raw_k_list: list[torch.Tensor] = []
-            raw_v_list: list[torch.Tensor] = []
-            raw_p_list: list[torch.Tensor] = []
-            rp_all_ref: torch.Tensor | None = None
-            comp_pos_ref: torch.Tensor | None = None
-            for bid in sorted(self._raw_bids):
-                rk, rv, rp = self.raw_resident[bid]
-                raw_k_list.append(rk.to(device=device, dtype=torch.float32))
-                raw_v_list.append(rv.to(device=device, dtype=torch.float32))
-                raw_p_list.append(rp.to(device=device, dtype=torch.long))
-            if raw_k_list:
-                rk_all = torch.cat(raw_k_list, dim=2)
-                rv_all = torch.cat(raw_v_list, dim=2)
-                rp_all = torch.cat(raw_p_list, dim=0)
-                rp_all_ref = rp_all
-                k_parts.append(apply_rope_partial_torch(rk_all, rp_all.to(torch.float32), spec, omega=omega).to(torch.bfloat16))
-                v_parts.append(rv_all.to(torch.bfloat16))
-                pos_parts.append(rp_all)
-                lm_parts.append(torch.zeros((rk_all.shape[0], h_kv, rk_all.shape[2]), device=device, dtype=torch.float32))
-                t_parts.append(torch.zeros((rp_all.numel(),), device=device, dtype=torch.long))
-
-            fk_list: list[torch.Tensor] = []
-            fv_list: list[torch.Tensor] = []
-            flm_list: list[torch.Tensor] = []
-            fpos_list: list[int] = []
-            ftier_list: list[int] = []
-            raw_set = self._raw_bids
-            for bid in range(len(self.descriptors)):
-                if bid in raw_set:
-                    continue
-                fk, fv, flm, end_p = self._comp_fast_t2[bid]
-                fk_list.append(fk)
-                fv_list.append(fv)
-                flm_list.append(flm)
-                n_sl = fk.shape[2]
-                if n_sl == 2:
-                    fpos_list.extend((end_p, end_p))
-                    ftier_list.extend((TIER_COARSE_16, TIER_COARSE_16))
-                else:
-                    fpos_list.append(end_p)
-                    ftier_list.append(TIER_COARSE_16)
-            if fk_list:
-                comp_pos_ref = torch.tensor(fpos_list, device=device, dtype=torch.long)
-                k_parts.append(torch.cat(fk_list, dim=2).to(device=device))
-                v_parts.append(torch.cat(fv_list, dim=2).to(device=device))
-                pos_parts.append(comp_pos_ref)
-                lm_parts.append(torch.cat(flm_list, dim=2).to(device=device))
-                t_parts.append(torch.tensor(ftier_list, device=device, dtype=torch.long))
-
-            packed_fast: dict[str, object] = {
-                "device": str(device),
-                "raw_p": rp_all_ref,
-                "comp_pbar": comp_pos_ref,
-                "fast_k_rot": torch.cat(k_parts, dim=2) if k_parts else None,
-                "fast_v": torch.cat(v_parts, dim=2) if v_parts else None,
-                "fast_end_pos": torch.cat(pos_parts, dim=0) if pos_parts else None,
-                "fast_log_m": torch.cat(lm_parts, dim=2) if lm_parts else None,
-                "fast_tier": torch.cat(t_parts, dim=0) if t_parts else None,
-                "comp_bid_ranges": [],
-            }
-            if cache_result:
-                self._packed_cache = packed_fast
-                self._cache_dirty = False
-            return packed_fast
-
-        raw_k_list = []
+        raw_k_list: list[torch.Tensor] = []
         raw_v_list: list[torch.Tensor] = []
         raw_p_list: list[torch.Tensor] = []
 
@@ -526,44 +1218,60 @@ class _LayerRaggedState:
         comp_bid_ranges: list[tuple[int, int, int]] = []
         c_cursor = 0
 
-        for bid, desc in enumerate(self.descriptors):
-            phys_id, tier, _, _ = unpack_page_descriptor(desc)
-            if tier == TIER_RAW:
-                rk, rv, rp = self.raw_resident[phys_id]
+        def _append_comp_record(rep_bid: int, rec: CompressedTorchBlock | SemigroupParentBlock, tier: int) -> None:
+            nonlocal c_cursor
+            block_end = rec.end_pos if isinstance(rec, SemigroupParentBlock) else (rec.start_pos + rec.block_size - 1)
+            has_dual = (
+                (not self.naive_mode)
+                and self.dual_slot
+                and rec.k2_rel is not None
+                and rec.v2 is not None
+                and rec.m2 is not None
+            )
+            if has_dual:
+                comp_k_list.extend([rec.k1_rel.to(device=device, dtype=torch.float32), rec.k2_rel.to(device=device, dtype=torch.float32)])  # type: ignore[union-attr]
+                comp_v_list.extend([rec.v1.to(device=device, dtype=torch.float32), rec.v2.to(device=device, dtype=torch.float32)])  # type: ignore[union-attr]
+                comp_pc_list.extend([rec.psi1_cos.to(device=device, dtype=torch.float32), rec.psi2_cos.to(device=device, dtype=torch.float32)])  # type: ignore[union-attr]
+                comp_ps_list.extend([rec.psi1_sin.to(device=device, dtype=torch.float32), rec.psi2_sin.to(device=device, dtype=torch.float32)])  # type: ignore[union-attr]
+                comp_m_list.extend([rec.m1.to(device=device, dtype=torch.float32), rec.m2.to(device=device, dtype=torch.float32)])  # type: ignore[union-attr]
+                comp_pbar_list.extend([rec.p_bar, rec.p_bar])
+                comp_end_list.extend([block_end, block_end])
+                comp_tier_list.extend([tier, tier])
+                comp_bid_ranges.append((rep_bid, c_cursor, c_cursor + 2))
+                c_cursor += 2
+            else:
+                comp_k_list.append(rec.k1_rel.to(device=device, dtype=torch.float32))
+                comp_v_list.append(rec.v1.to(device=device, dtype=torch.float32))
+                comp_pc_list.append(rec.psi1_cos.to(device=device, dtype=torch.float32))
+                comp_ps_list.append(rec.psi1_sin.to(device=device, dtype=torch.float32))
+                comp_m_list.append(rec.m1.to(device=device, dtype=torch.float32))
+                comp_pbar_list.append(rec.p_bar)
+                comp_end_list.append(block_end)
+                comp_tier_list.append(tier)
+                comp_bid_ranges.append((rep_bid, c_cursor, c_cursor + 1))
+                c_cursor += 1
+
+        if self.compact_group > 1 and not self.naive_mode:
+            for bid in sorted(self._raw_bids):
+                rk, rv, rp = self.raw_resident[bid]
                 raw_k_list.append(rk.to(device=device, dtype=torch.float32))
                 raw_v_list.append(rv.to(device=device, dtype=torch.float32))
                 raw_p_list.append(rp.to(device=device, dtype=torch.long))
-            else:
-                rec = self.compressed_t2[phys_id]
-                block_end = rec.start_pos + rec.block_size - 1
-                if (
-                    (not self.naive_mode)
-                    and rec.dual_slot
-                    and rec.k2_rel is not None
-                    and rec.v2 is not None
-                    and rec.m2 is not None
-                ):
-                    comp_k_list.extend([rec.k1_rel, rec.k2_rel])
-                    comp_v_list.extend([rec.v1, rec.v2])
-                    comp_pc_list.extend([rec.psi1_cos, rec.psi2_cos])  # type: ignore[list-item]
-                    comp_ps_list.extend([rec.psi1_sin, rec.psi2_sin])  # type: ignore[list-item]
-                    comp_m_list.extend([rec.m1, rec.m2])
-                    comp_pbar_list.extend([rec.p_bar, rec.p_bar])
-                    comp_end_list.extend([block_end, block_end])
-                    comp_tier_list.extend([tier, tier])
-                    comp_bid_ranges.append((bid, c_cursor, c_cursor + 2))
-                    c_cursor += 2
+            for pid, parent in enumerate(self.parents):
+                if self._parent_raw_count(pid) == 0:
+                    _append_comp_record(parent.child_start_bid, parent, TIER_COARSE_16)
+            for rep_bid, rec in self._collect_residual_and_trailing_cold_records(device):
+                _append_comp_record(rep_bid, rec, TIER_COARSE_16)
+        else:
+            for bid, desc in enumerate(self.descriptors):
+                phys_id, tier, _, _ = unpack_page_descriptor(desc)
+                if tier == TIER_RAW:
+                    rk, rv, rp = self.raw_resident[phys_id]
+                    raw_k_list.append(rk.to(device=device, dtype=torch.float32))
+                    raw_v_list.append(rv.to(device=device, dtype=torch.float32))
+                    raw_p_list.append(rp.to(device=device, dtype=torch.long))
                 else:
-                    comp_k_list.append(rec.k1_rel)
-                    comp_v_list.append(rec.v1)
-                    comp_pc_list.append(rec.psi1_cos)
-                    comp_ps_list.append(rec.psi1_sin)
-                    comp_m_list.append(rec.m1)
-                    comp_pbar_list.append(rec.p_bar)
-                    comp_end_list.append(block_end)
-                    comp_tier_list.append(tier)
-                    comp_bid_ranges.append((bid, c_cursor, c_cursor + 1))
-                    c_cursor += 1
+                    _append_comp_record(bid, self.compressed_t2[phys_id], tier)
 
         # Pre-rotate & fuse separated DC into BF16 cached keys once during inference (10x faster decode!)
         raw_k_t = torch.cat(raw_k_list, dim=2) if raw_k_list else None
@@ -641,8 +1349,14 @@ class _LayerRaggedState:
         self._cache_dirty = False
         return packed
 
-    def score_blocks_semantic(self, q_pre: torch.Tensor, q_pos: torch.Tensor) -> np.ndarray:
-        """Path A: Vectorized DC-stripped MaxSim semantic relevance over all closed blocks."""
+    def score_blocks_semantic(
+        self,
+        q_pre: torch.Tensor,
+        q_pos: torch.Tensor,
+        *,
+        top_parents: int = 32,
+    ) -> np.ndarray:
+        """Path A: Vectorized DC-stripped MaxSim (2-Stage Parent->Leaf <1ms when Semigroup active!)."""
         n_blocks = len(self.descriptors)
         if n_blocks == 0:
             return np.zeros((0,), dtype=np.float64)
@@ -659,6 +1373,48 @@ class _LayerRaggedState:
         with torch.no_grad():
             scores_out = np.zeros((n_blocks,), dtype=np.float64)
             has_k2 = self.dual_slot and (not self.naive_mode) and (self.compressed_t2[0].k2_rel is not None)
+
+            # 2-Stage Hierarchical Semantic Scoring: GPU parent scan -> Top-32 parents -> leaf MaxSim (<1ms @ 1M!)
+            if self.compact_group > 1 and len(self.parents) > top_parents and self._parent_gpu_k1:
+                n_p = len(self.parents)
+                pk1 = torch.stack(self._parent_gpu_k1, dim=2).to(device=device, dtype=torch.float32)
+                p_pbars = torch.tensor([p.p_bar for p in self.parents], device=device, dtype=torch.float32)
+                p_rel = pos_val - p_pbars
+                pk1_rot = apply_rope_partial_torch(pk1, p_rel, self.adapter.spec, omega=omega)
+                p_best = torch.einsum("bhd,bhnd->bhn", q_grouped, pk1_rot) * inv_sqrt_d
+                if has_k2 and len(self._parent_gpu_k2) == n_p:
+                    pk2 = torch.stack(self._parent_gpu_k2, dim=2).to(device=device, dtype=torch.float32)
+                    pk2_rot = apply_rope_partial_torch(pk2, p_rel, self.adapter.spec, omega=omega)
+                    p_best = torch.maximum(p_best, torch.einsum("bhd,bhnd->bhn", q_grouped, pk2_rot) * inv_sqrt_d)
+                p_scores = torch.clamp(p_best.amax(dim=(0, 1)), min=0.0)
+                k_sel = min(top_parents, n_p)
+                top_pids = torch.topk(p_scores, k=k_sel).indices.tolist()
+                cand_bids: list[int] = []
+                g_sz = self.compact_group
+                for pid in top_pids:
+                    cand_bids.extend(range(pid * g_sz, (pid + 1) * g_sz))
+                cand_bids.extend(range(n_p * g_sz, n_blocks))
+                if cand_bids:
+                    k1_c = torch.stack([self.compressed_t2[b].k1_rel for b in cand_bids], dim=2).to(
+                        device=device, dtype=torch.float32
+                    )
+                    pb_c = torch.tensor(
+                        [self.compressed_t2[b].p_bar for b in cand_bids], device=device, dtype=torch.float32
+                    )
+                    rel_c = pos_val - pb_c
+                    k1_rot = apply_rope_partial_torch(k1_c, rel_c, self.adapter.spec, omega=omega)
+                    best_c = torch.einsum("bhd,bhnd->bhn", q_grouped, k1_rot) * inv_sqrt_d
+                    if has_k2:
+                        k2_c = torch.stack(
+                            [self.compressed_t2[b].k2_rel for b in cand_bids], dim=2  # type: ignore[misc]
+                        ).to(device=device, dtype=torch.float32)
+                        k2_rot = apply_rope_partial_torch(k2_c, rel_c, self.adapter.spec, omega=omega)
+                        best_c = torch.maximum(best_c, torch.einsum("bhd,bhnd->bhn", q_grouped, k2_rot) * inv_sqrt_d)
+                    vals = torch.clamp(best_c.amax(dim=(0, 1)), min=0.0).detach().cpu().numpy().astype(np.float64)
+                    for b, v in zip(cand_bids, vals):
+                        scores_out[b] = float(v)
+                return scores_out
+
             chunk_n = 4096
             for s0 in range(0, n_blocks, chunk_n):
                 s1 = min(n_blocks, s0 + chunk_n)
@@ -737,12 +1493,65 @@ def ragged_attention_forward(
     q32 = q_pre.to(torch.float32)
     q_pos = q_positions.to(device=device, dtype=torch.long)
     q_rot = apply_rope_partial_torch(q32, q_pos.to(torch.float32), spec, omega=omega)  # (B, H_q, Q, D)
-    tier_bias = adapter.get_full_tier_bias().to(device=device)  # (H_q, 4)
 
-    # Fast fused SDPA inference path (uses pre-rotated BF16 cached keys + additive log(m)+delta bias!)
+    # Fast fused SDPA inference path: ZERO-COPY Contiguous GPU Arena (single KV copy + 0 decode memcpy!)
     if (not torch.is_grad_enabled()) and attn_sink_logits is None and q_pre.device.type == "cuda":
-        # Cache packed concatenated views ONLY during decode (q_len == 1); during chunked prefill,
-        # avoid holding 8 simultaneous duplicate layer copies in VRAM so 512K fits easily on 16 GB!
+        q_bf16 = q_rot.to(torch.bfloat16)
+        arena = layer_state.get_synced_arena(device, batch_size=b_sz, num_q_heads=h_q)
+        if arena is not None and arena.active_end > 0:
+            n_tot = arena.active_end
+            k_view = arena.k[:, :, :n_tot, :]
+            v_view = arena.v[:, :, :n_tot, :]
+            b_view = arena.bias[:, :, :, :n_tot]
+            p_view = arena.pos[:n_tot]
+            if (not causal) or q_len == 1:
+                out_fast = F.scaled_dot_product_attention(
+                    q_bf16,
+                    k_view,
+                    v_view,
+                    attn_mask=b_view,
+                    dropout_p=0.0,
+                    is_causal=False,
+                    enable_gqa=(group > 1),
+                ).to(orig_dtype)
+                return out_fast, AttentionDiagnostics(mean_entropy=0.0, compressed_block_max_attn={})
+            # Adaptive Q-tile caps bias_tile <= ~128 MB even at 512K-1M context lengths!
+            q_tile = max(64, min(256, 4_194_304 // max(1, n_tot)))
+            if q_len > q_tile:
+                out_chunks: list[torch.Tensor] = []
+                pos_row = p_view.view(1, 1, 1, -1)
+                for q0 in range(0, q_len, q_tile):
+                    q1 = min(q_len, q0 + q_tile)
+                    cmask = pos_row > q_pos[q0:q1].view(1, 1, -1, 1)
+                    bias_tile = b_view.expand(b_sz, h_q, q1 - q0, -1).masked_fill(cmask, _ARENA_MASK_VAL)
+                    out_chunks.append(
+                        F.scaled_dot_product_attention(
+                            q_bf16[:, :, q0:q1, :],
+                            k_view,
+                            v_view,
+                            attn_mask=bias_tile,
+                            dropout_p=0.0,
+                            is_causal=False,
+                            enable_gqa=(group > 1),
+                        )
+                    )
+                out_fast = torch.cat(out_chunks, dim=2).to(orig_dtype)
+            else:
+                cmask = p_view.view(1, 1, 1, -1) > q_pos.view(1, 1, -1, 1)
+                attn_bias = b_view.expand(b_sz, h_q, q_len, -1).masked_fill(cmask, _ARENA_MASK_VAL)
+                out_fast = F.scaled_dot_product_attention(
+                    q_bf16,
+                    k_view,
+                    v_view,
+                    attn_mask=attn_bias,
+                    dropout_p=0.0,
+                    is_causal=False,
+                    enable_gqa=(group > 1),
+                ).to(orig_dtype)
+            return out_fast, AttentionDiagnostics(mean_entropy=0.0, compressed_block_max_attn={})
+
+        # Fallback packed CUDA path (e.g. if OnlineDCTracker updated mu_k mid-prefill)
+        tier_bias = adapter.get_full_tier_bias().to(device=device)  # (H_q, 4)
         packed = layer_state.get_packed_views(device, cache_result=(q_len == 1))
         k_parts_f, v_parts_f, pos_parts_f, lm_parts_f, tier_parts_f = [], [], [], [], []
         if layer_state.sink_k is not None and layer_state.sink_v is not None and layer_state.sink_pos is not None:
@@ -780,7 +1589,6 @@ def ragged_attention_forward(
         lm_exp = (lm_cat.repeat_interleave(group, dim=1) if group > 1 else lm_cat).unsqueeze(2)  # (B, H_q, 1, S_tot)
         t_bias = tier_bias[:, tier_cat].unsqueeze(0).unsqueeze(2)  # (1, H_q, 1, S_tot)
         add_bias = (lm_exp + t_bias).to(torch.bfloat16)  # (B, H_q, 1, S_tot)
-        q_bf16 = q_rot.to(torch.bfloat16)
 
         if causal and q_len > 256:
             q_tile = 256
@@ -818,6 +1626,8 @@ def ragged_attention_forward(
                 enable_gqa=(group > 1),
             ).to(orig_dtype)
         return out_fast, AttentionDiagnostics(mean_entropy=0.0, compressed_block_max_attn={})
+
+    tier_bias = adapter.get_full_tier_bias().to(device=device)  # (H_q, 4)
 
     # Collect logit chunks (B, H_q, Q, S_i), value chunks (B, H_q, S_i, D), and compressed block ranges
     logit_chunks: list[torch.Tensor] = []
@@ -973,7 +1783,7 @@ def merge_sparse_inclusion_exclusion_torch(
 
 
 class TorchRaggedKVCache:
-    """Multi-layer PHOTON-R KV Engine with Dual-Path Router & KKT Water-Filling Rebalancer."""
+    """Multi-layer PHOTON-R KV Engine with Dual-Path Router, Semigroup Compaction & Dispersed Quota."""
 
     def __init__(
         self,
@@ -981,23 +1791,38 @@ class TorchRaggedKVCache:
         adapters: PhotonAdapterBundle,
         retrofit_config: RetrofitConfig | None = None,
         budget: EngineBudget | None = None,
+        *,
+        compact_groups: dict[int, int] | None = None,
+        use_sched_a: bool = False,
+        static_arena_cap: int | None = None,
+        promote_min_depth: float = 0.0,
     ) -> None:
         self.profile = profile
         self.adapters = adapters
         self.rcfg = retrofit_config if retrofit_config is not None else RetrofitConfig()
         self.budget = budget if budget is not None else EngineBudget()
+        self.promote_min_depth = float(promote_min_depth)
+
+        if compact_groups is not None:
+            grp_map = dict(compact_groups)
+        elif use_sched_a:
+            grp_map = default_sched_a_groups(profile)
+        else:
+            grp_map = {lid: 1 for lid in profile.kv_source_layers}
 
         self.layer_states: dict[int, _LayerRaggedState] = {
             lid: _LayerRaggedState(
                 layer_id=lid,
                 adapter=adapters.get_layer(lid),
-                block_size=self.rcfg.tier2_block_size if not self.rcfg.tier2_dual_slot else 16,
+                block_size=self.rcfg.tier2_block_size,
                 sink_tokens=self.rcfg.sink_tokens,
                 recent_window_tokens=self.rcfg.recent_window_tokens,
                 dual_slot=self.rcfg.tier2_dual_slot,
                 hysteresis_ttl=self.budget.hysteresis_ttl_steps,
                 breaker_thresh=self.budget.breaker_attention_threshold,
                 breaker_consecutive=self.budget.breaker_consecutive_steps,
+                compact_group=grp_map.get(lid, 1),
+                static_arena_cap=static_arena_cap,
             )
             for lid in profile.kv_source_layers
         }
@@ -1007,6 +1832,9 @@ class TorchRaggedKVCache:
         )
         self.entropy_history: list[float] = []
         self.defer_demote: bool = False
+        # Pinned prompt query text (Bug #3 guard: rolling decode queries NEVER drop original prompt anchors!)
+        self._pinned_query_text: str | bytes | None = None
+        self.last_engram_hit_count: int = 0
 
     def index_block_text(self, block_id: int, text_or_bytes: str | bytes) -> None:
         self.byte_engram.add_block(block_id, text_or_bytes)
@@ -1025,22 +1853,69 @@ class TorchRaggedKVCache:
         w_engram: float = 2.0,
         neighbor_radius: int = 1,
         device: torch.device | str = "cpu",
+        use_dispersed_quota: bool = False,
+        k_raw_per_layer: int | None = None,
+        delta_sep: int = 4,
+        w_freq_fallback: float = 1.5,
+        enable_2hop_bridge: bool = True,
     ) -> dict[int, list[int]]:
-        """Run Dual-Path Router (Semantic MaxSim + Byte-Engram) + KKT Water-Filling across all layers.
+        """Run Dual-Path Router (Semantic MaxSim + Byte-Engram) + Water-Filling / Dispersed Quota.
 
-        `budget_tier0_blocks` is the extra Tier-0 promotion budget on top of the baseline Tier-2
-        compressed floor so promotions work reliably at ANY context length (16K through 512K+).
+        Guards Carbon's Bug #3 by pinning the initial prompt query text and always unioning it
+        with rolling decode queries. When `use_dispersed_quota=True` (Lux v0.3):
+          - Uses Turn 3A Submodular Dispersed Quota (`select_dispersed_quota_blocks`) so multi-span
+            targets (NIAH-MV / HotpotQA / RepoBench-P) all receive Ring-0 cores before flanking.
+          - Applies Policy 2 Upper-6 depth gating (`d_l >= self.promote_min_depth`).
+          - Triggers Turn 3B zero-transfer `prompt_frequency_boost_scores` fallback when Byte-Engram
+            finds zero exact hits (e.g., RULER-FWE).
         """
         lids = list(self.profile.kv_source_layers)
         n_blocks = min(len(self.layer_states[lid].descriptors) for lid in lids)
         if n_blocks == 0:
             return {lid: [] for lid in lids}
 
+        if query_text is not None and self._pinned_query_text is None:
+            self._pinned_query_text = query_text
+
         engram_scores = np.zeros((n_blocks,), dtype=np.float64)
-        if query_text is not None and self.byte_engram.num_blocks > 0:
-            for bid, sc in self.byte_engram.query_scores(query_text).items():
+        engram_hits = 0
+        is_flat_query = True
+        if self.byte_engram.num_blocks > 0:
+            combined_hits: dict[int, float] = {}
+            if self._pinned_query_text is not None:
+                for bid, sc in self.byte_engram.query_scores(self._pinned_query_text).items():
+                    if 0 <= bid < n_blocks:
+                        combined_hits[bid] = max(combined_hits.get(bid, 0.0), sc)
+            if query_text is not None and query_text != self._pinned_query_text:
+                for bid, sc in self.byte_engram.query_scores(query_text).items():
+                    if 0 <= bid < n_blocks:
+                        combined_hits[bid] = combined_hits.get(bid, 0.0) + 0.5 * sc
+            engram_hits = len(combined_hits)
+            # Detect flat/diffuse boilerplate query (e.g., RULER-FWE where top-16 hits share ~equal score)
+            # vs. sharp entity query (HotpotQA / 2WikiMQA / RepoBench-P / Needle)!
+            is_flat_query = engram_hits == 0
+            if engram_hits >= 16:
+                top16_vals = sorted(combined_hits.values(), reverse=True)[:16]
+                if top16_vals[0] <= 1.25 * max(1e-9, top16_vals[-1]):
+                    is_flat_query = True
+            # Phase D Iterative 2-Hop Bridge Entity Expansion on sharp entity queries
+            if use_dispersed_quota and enable_2hop_bridge and (not is_flat_query) and engram_hits > 0:
+                combined_hits = self.byte_engram.expand_2hop_scores(
+                    combined_hits, top_seed_blocks=6, max_bridge_df_frac=0.06, discount=0.35
+                )
+            for bid, sc in combined_hits.items():
                 if 0 <= bid < n_blocks:
                     engram_scores[bid] = sc
+        self.last_engram_hit_count = engram_hits
+
+        # Turn 3B fallback: ONLY trigger global-frequency boost on zero-hit or genuinely flat/diffuse queries!
+        freq_scores = np.zeros((n_blocks,), dtype=np.float64)
+        if use_dispersed_quota and is_flat_query and self.byte_engram.num_blocks >= 3:
+            for bid, sc in self.byte_engram.prompt_frequency_boost_scores().items():
+                if 0 <= bid < n_blocks:
+                    freq_scores[bid] = sc
+            if float(freq_scores.max()) > 0.0:
+                freq_scores = freq_scores / float(freq_scores.max())
 
         score_mat = np.zeros((len(lids), n_blocks), dtype=np.float64)
         for row, lid in enumerate(lids):
@@ -1049,11 +1924,45 @@ class TorchRaggedKVCache:
                 sem = self.layer_states[lid].score_blocks_semantic(q_pre, q_pos)[:n_blocks]
             else:
                 sem = np.zeros((n_blocks,), dtype=np.float64)
-            score_mat[row] = w_sem * sem + w_engram * engram_scores
+            score_mat[row] = w_sem * sem + w_engram * engram_scores + w_freq_fallback * freq_scores
 
-        # Total HBM budget = true minimum-tier floor for all entries + exact Tier-0 promotion budget!
-        # Using c_min = min(tier_costs) guarantees at most `budget_tier0_blocks` Tier-0 promotions
-        # regardless of context length (16K through 512K+ — zero O(N) budget leak!).
+        self.last_score_mat = score_mat
+        denom_depth = float(max(1, self.profile.num_hidden_layers - 1))
+        promoted_map: dict[int, list[int]] = {}
+
+        if use_dispersed_quota:
+            active_lids = [lid for lid in lids if (float(lid) / denom_depth) >= self.promote_min_depth]
+            n_active = max(1, len(active_lids))
+            per_layer_k = (
+                int(k_raw_per_layer)
+                if k_raw_per_layer is not None
+                else max(1, int(round(float(budget_tier0_blocks) / float(n_active))))
+            )
+            for row, lid in enumerate(lids):
+                st = self.layer_states[lid]
+                recent_blocks = max(1, st.recent_window_tokens // st.block_size)
+                recent_start = max(0, len(st.descriptors) - recent_blocks)
+                d_l = float(lid) / denom_depth
+                if d_l < self.promote_min_depth or per_layer_k <= 0:
+                    promote_set: set[int] = set()
+                else:
+                    chosen = select_dispersed_quota_blocks(
+                        score_mat[row],
+                        k_raw=per_layer_k,
+                        recent_start=recent_start,
+                        delta_sep=delta_sep,
+                        max_cores=(per_layer_k if is_flat_query else None),
+                    )
+                    promote_set = set(chosen)
+                for bid in list(st._raw_bids):
+                    if bid < recent_start and bid not in promote_set:
+                        st.demote_to_tier2(bid)
+                for bid in sorted(promote_set):
+                    st.promote_to_raw(bid, device=device)
+                promoted_map[lid] = sorted(promote_set)
+            return promoted_map
+
+        # Classic v0.1/v0.2 KKT Water-Filling path (preserved for full backwards compatibility)
         n_entries = len(lids) * n_blocks
         c0 = self.budget.tier_costs[0]
         c_min = min(self.budget.tier_costs)
@@ -1066,20 +1975,19 @@ class TorchRaggedKVCache:
             utilities=self.budget.tier_utilities,
         )
 
-        promoted_map: dict[int, list[int]] = {}
         for row, lid in enumerate(lids):
             st = self.layer_states[lid]
             recent_blocks = max(1, st.recent_window_tokens // st.block_size)
             recent_start = max(0, len(st.descriptors) - recent_blocks)
-            promote_set: set[int] = set()
-            for bid in range(n_blocks):
-                if bid >= recent_start:
-                    continue
-                if int(alloc.tiers[row, bid]) == TIER_RAW:
-                    # Include +/- neighbor_radius blocks so sentences straddling block boundaries
-                    # are restored contiguously in Raw KV!
-                    for nb in range(max(0, bid - neighbor_radius), min(recent_start, bid + neighbor_radius + 1)):
-                        promote_set.add(nb)
+            d_l = float(lid) / denom_depth
+            promote_set = set()
+            if d_l >= self.promote_min_depth:
+                for bid in range(n_blocks):
+                    if bid >= recent_start:
+                        continue
+                    if int(alloc.tiers[row, bid]) == TIER_RAW:
+                        for nb in range(max(0, bid - neighbor_radius), min(recent_start, bid + neighbor_radius + 1)):
+                            promote_set.add(nb)
 
             for bid in list(st._raw_bids):
                 if bid < recent_start and bid not in promote_set:

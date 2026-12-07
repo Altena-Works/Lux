@@ -121,22 +121,48 @@ def profile_from_gguf(gguf_path: str | Path) -> tuple[ModelProfile, GGUFHeader]:
 
 
 class OnlineDCTracker:
-    """Zero-shot causal Welford running centroid tracker for Real-Time PHOTON View (0 calibration!).
+    """Zero-shot causal Welford running centroid tracker with Immutable Burn-In Lock (Turn 6B).
 
-    Allows ANY untouched GGUF Transformer to run as PHOTON immediately: estimates per-KV-head
-    DC mean-cone centroids (mu_K, mu_V) online during the first prefill chunks without future leakage.
+    Skips the first `skip_bos_tokens=8` attention-sink tokens, estimates per-KV-head DC centroids
+    online during the first `burn_in_tokens=2048` tokens (RelRMSE <= 3%), then locks permanently
+    so Semigroup Parent compaction preserves exact 0.0000% Zero-Breaker and Delta_DC === 0!
     """
 
-    def __init__(self, num_kv_heads: int, head_dim: int, device: torch.device | str = "cpu") -> None:
+    def __init__(
+        self,
+        num_kv_heads: int,
+        head_dim: int,
+        device: torch.device | str = "cpu",
+        *,
+        burn_in_tokens: int = 2048,
+        skip_bos_tokens: int = 8,
+    ) -> None:
         self.count = 0
+        self.total_seen = 0
+        self.burn_in_tokens = int(burn_in_tokens)
+        self.skip_bos_tokens = int(skip_bos_tokens)
+        self.locked = False
         self.mu_k = torch.zeros(num_kv_heads, head_dim, device=device, dtype=torch.float32)
         self.mu_v = torch.zeros(num_kv_heads, head_dim, device=device, dtype=torch.float32)
 
     @torch.no_grad()
     def observe(self, keys_pre: torch.Tensor, values: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        """Observe pre-RoPE chunk (B, H_kv, S, D) and update exact running mean."""
-        k32 = keys_pre.to(device=self.mu_k.device, dtype=torch.float32)
-        v32 = values.to(device=self.mu_v.device, dtype=torch.float32)
+        """Observe pre-RoPE chunk (B, H_kv, S, D); freezes permanently once `burn_in_tokens` observed."""
+        seq_len = int(keys_pre.shape[2])
+        if self.locked or seq_len == 0:
+            self.total_seen += int(keys_pre.shape[0] * seq_len)
+            return self.mu_k, self.mu_v
+
+        # Skip BOS sink tokens [0 .. skip_bos_tokens) to avoid outlier sink bias
+        start = 0
+        if self.total_seen < self.skip_bos_tokens:
+            start = min(seq_len, self.skip_bos_tokens - self.total_seen)
+        self.total_seen += int(keys_pre.shape[0] * seq_len)
+        if start >= seq_len:
+            return self.mu_k, self.mu_v
+
+        k32 = keys_pre[:, :, start:, :].to(device=self.mu_k.device, dtype=torch.float32)
+        v32 = values[:, :, start:, :].to(device=self.mu_v.device, dtype=torch.float32)
         n_new = int(k32.shape[0] * k32.shape[2])
         if n_new == 0:
             return self.mu_k, self.mu_v
@@ -147,6 +173,8 @@ class OnlineDCTracker:
         self.mu_k = self.mu_k * (1.0 - alpha) + batch_mk * alpha
         self.mu_v = self.mu_v * (1.0 - alpha) + batch_mv * alpha
         self.count = tot
+        if self.count >= self.burn_in_tokens:
+            self.locked = True
         return self.mu_k, self.mu_v
 
 

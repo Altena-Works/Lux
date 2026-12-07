@@ -217,3 +217,170 @@ class PhotonCalibrator:
             adapter_params=self.adapters.num_parameters(),
             saved_path=saved_str,
         )
+
+    def calibrate_v03_value_weighted(
+        self,
+        calibration_batches: Sequence[torch.Tensor],
+        *,
+        wsd_config: WSDConfig | None = None,
+        block_size: int = 32,
+        sink_tokens: int = 4,
+        recent_window_tokens: int = 64,
+        far_query_offset: int = 128,
+        salience_kl_weight: float = 0.15,
+        save_path: str | Path | None = None,
+    ) -> CalibrationReport:
+        """Lux v0.3 Turn 7A Value-Weighted Far-Query Max-Head Salience Stage-2 Calibration (<45s).
+
+        Trains the 111,944-param adapter with:
+          1. Exact Full-KV attention output reconstruction MSE (under block_size=32 Dual-Slot).
+          2. Value-Weighted Far-Query Max-Head Salience distillation:
+               w_i* = avg_{t >= i + far_query_offset}(max_{h in G} alpha_{t,h,i}) * ||v_i - v_bar_b||_2
+             so the Dual-Slot salience gate prioritizes tokens that carry high-value residual
+             information to distant queries (code definitions, entities, multi-hop bridges!).
+          3. Constrained non-positive tier bias delta_l = -softplus(raw) <= 0 (Zero-Breaker safe!).
+        """
+        captured = self.sweep_pre_rope_samples(calibration_batches)
+        train_device = calibration_batches[0].device if calibration_batches else torch.device("cpu")
+        self.adapters.to(device=train_device)
+        for lid in self.profile.kv_source_layers:
+            ad = self.adapters.get_layer(lid)
+            ad.constrain_non_positive_tier_bias = True
+            with torch.no_grad():
+                # Initialize raw delta negative so -softplus(-4.0) ~= -0.018 (near zero start)
+                ad.delta_tier_123.fill_(-4.0)
+
+        cfg = wsd_config if wsd_config is not None else WSDConfig(total_steps=45, peak_lr=2.5e-3, min_lr=1e-4)
+        param_groups = self.adapters.parameter_groups_for_wsd(
+            peak_lr=cfg.peak_lr, output_scale=cfg.output_head_lr_scale
+        )
+        optimizer = torch.optim.AdamW(param_groups, weight_decay=1e-4)
+
+        # Precompute exact Full-KV attention output + Value-Weighted Far-Query Max-Head Salience targets!
+        targets = []
+        for lid, samples in captured.items():
+            ad = self.adapters.get_layer(lid)
+            h_kv = ad.num_kv_heads
+            group = max(1, ad.num_q_heads // h_kv)
+            for qp, kp, vp in samples:
+                qp_d = qp.to(device=train_device, dtype=torch.float32)
+                kp_d = kp.to(device=train_device, dtype=torch.float32)
+                vp_d = vp.to(device=train_device, dtype=torch.float32)
+                seq_len = qp_d.shape[2]
+                pos = torch.arange(seq_len, device=train_device, dtype=torch.long)
+                with torch.no_grad():
+                    q_rot = apply_rope_partial_torch(qp_d, pos.to(torch.float32), ad.spec, omega=ad.omega)
+                    k_rot = apply_rope_partial_torch(kp_d, pos.to(torch.float32), ad.spec, omega=ad.omega)
+                    k_exp = k_rot.repeat_interleave(group, dim=1) if group > 1 else k_rot
+                    v_exp = vp_d.repeat_interleave(group, dim=1) if group > 1 else vp_d
+                    logits = torch.matmul(q_rot, k_exp.transpose(-1, -2)) / math.sqrt(float(ad.spec.head_dim))
+                    cmask = pos.view(1, 1, 1, -1) > pos.view(1, 1, -1, 1)
+                    probs = F.softmax(logits.masked_fill(cmask, float("-inf")), dim=-1)  # (B, H_q, T, T)
+                    o_exact = torch.matmul(probs, v_exp)
+
+                    # Max across GQA group heads per KV head: (B, H_kv, T_q, T_k)
+                    p_grp_max = probs.view(probs.shape[0], h_kv, group, seq_len, seq_len).amax(dim=2)
+                    # Far-query mask: t >= i + far_query_offset
+                    far_mask = (pos.view(seq_len, 1) >= (pos.view(1, seq_len) + far_query_offset)).to(torch.float32)
+                    far_denom = torch.clamp(far_mask.sum(dim=0), min=1.0)  # (T_k,)
+                    far_sal = (p_grp_max * far_mask.view(1, 1, seq_len, seq_len)).sum(dim=2) / far_denom.view(1, 1, -1)
+
+                    # Per-block value residual norm ||v_i - v_bar_b||_2 on closed blocks [sink .. sink + n_blk*C_b)
+                    n_blk = max(0, (seq_len - sink_tokens - recent_window_tokens) // block_size)
+                    if n_blk > 0:
+                        u0, u1 = sink_tokens, sink_tokens + n_blk * block_size
+                        v_blk = vp_d[:, :, u0:u1, :].view(vp_d.shape[0], h_kv, n_blk, block_size, -1)
+                        v_bar = v_blk.mean(dim=3, keepdim=True)
+                        v_res_norm = torch.linalg.norm(v_blk - v_bar, dim=-1)  # (B, H_kv, n_blk, C_b)
+                        w_star = far_sal[:, :, u0:u1].view(vp_d.shape[0], h_kv, n_blk, block_size) * v_res_norm
+                        w_target_probs = F.softmax(torch.log(torch.clamp(w_star, min=1e-7)), dim=-1)
+                    else:
+                        w_target_probs = None
+                targets.append((lid, qp_d, kp_d, vp_d, pos, o_exact, w_target_probs, n_blk))
+
+        initial_mse = float("inf")
+        best_mse = float("inf")
+        best_step = 0
+        best_state: dict[str, torch.Tensor] | None = None
+        last_mse = float("inf")
+
+        for step in range(cfg.total_steps):
+            for g in optimizer.param_groups:
+                g["lr"] = wsd_learning_rate(step, cfg, is_output_head=bool(g["is_output_head"]))
+            optimizer.zero_grad()
+            total_loss = torch.tensor(0.0, device=train_device, dtype=torch.float32)
+            mse_accum = 0.0
+            count = 0
+
+            for lid, qp, kp, vp, pos, o_exact, w_target_probs, n_blk in targets:
+                rcfg_step = RetrofitConfig(
+                    tier2_block_size=block_size,
+                    tier2_dual_slot=True,
+                    sink_tokens=sink_tokens,
+                    recent_window_tokens=recent_window_tokens,
+                )
+                cache = TorchRaggedKVCache(self.profile, self.adapters, retrofit_config=rcfg_step)
+                st = cache.layer_states[lid]
+                st.block_size = block_size
+                st.append_kv(kp, vp, pos)
+                o_photon, _ = ragged_attention_forward(qp, pos, st, causal=True)
+                eval_start = min(qp.shape[2] - 1, sink_tokens + block_size)
+                mse_loss = F.mse_loss(o_photon[:, :, eval_start:, :], o_exact[:, :, eval_start:, :])
+                loss = mse_loss
+
+                # Value-Weighted Far-Query Salience KL distillation
+                if w_target_probs is not None and n_blk > 0 and salience_kl_weight > 0.0:
+                    ad = self.adapters.get_layer(lid)
+                    u0, u1 = sink_tokens, sink_tokens + n_blk * block_size
+                    k_blk = kp[:, :, u0:u1, :].view(kp.shape[0], ad.num_kv_heads, n_blk, block_size, -1)
+                    k_c = k_blk - ad.mu_k.view(1, ad.num_kv_heads, 1, 1, -1)
+                    norm_s = torch.linalg.norm(k_c, dim=-1)
+                    learn_s = ad.salience_out(F.silu(ad.salience_proj(k_c))).squeeze(-1)
+                    tau_h = torch.exp(torch.clamp(ad.log_tau, -2.0, 2.0)).view(1, ad.num_kv_heads, 1, 1)
+                    pred_log_p = F.log_softmax((norm_s + learn_s) / tau_h, dim=-1)
+                    kl_loss = F.kl_div(
+                        pred_log_p.reshape(-1, block_size),
+                        w_target_probs.reshape(-1, block_size),
+                        reduction="batchmean",
+                    )
+                    loss = loss + float(salience_kl_weight) * kl_loss
+
+                total_loss = total_loss + loss
+                mse_accum += float(mse_loss.item())
+                count += 1
+
+            mean_loss = total_loss / float(max(1, count))
+            mean_mse = mse_accum / float(max(1, count))
+            if step == 0:
+                initial_mse = mean_mse
+            last_mse = mean_mse
+            if mean_mse < best_mse:
+                best_mse = mean_mse
+                best_step = step
+                best_state = {k: v.detach().clone() for k, v in self.adapters.state_dict().items()}
+
+            mean_loss.backward()
+            torch.nn.utils.clip_grad_norm_(self.adapters.parameters(), max_norm=1.0)
+            optimizer.step()
+
+        if best_state is not None:
+            self.adapters.load_state_dict(best_state)
+        # Bake -softplus(raw) directly into delta_tier_123 so saved safetensors loads cleanly anywhere!
+        with torch.no_grad():
+            for lid in self.profile.kv_source_layers:
+                ad = self.adapters.get_layer(lid)
+                ad.delta_tier_123.copy_(-F.softplus(ad.delta_tier_123))
+                ad.constrain_non_positive_tier_bias = False
+
+        saved_str: str | None = None
+        if save_path is not None:
+            saved_str = str(self.adapters.save_safetensors(save_path))
+
+        return CalibrationReport(
+            layers_calibrated=len(captured),
+            initial_attn_mse=initial_mse,
+            final_attn_mse=min(best_mse, last_mse),
+            best_step=best_step,
+            adapter_params=self.adapters.num_parameters(),
+            saved_path=saved_str,
+        )

@@ -728,12 +728,12 @@ def main() -> None:
         return float(np.mean([r[arm][field] for r in rows])) if rows else 0.0
 
     groups_order = [
-        ("LBv1_QA", [r for r in records if r["group"] in ("LBv1_HotpotQA", "LBv1_2WikiMQA", "LBv1_MultiFieldQA")], "LongBench v1\nQA (F1)"),
-        ("LBv1_Code", [r for r in records if r["group"] == "LBv1_RepoBenchP"], "LongBench v1\nCode (Sim)"),
-        ("LBv1_Sum", [r for r in records if r["group"] == "LBv1_GovReport"], "LongBench v1\nSum (R-L)"),
-        ("LBv2_Std", [r for r in records if r["group"] == "LBv2_Std"], "LongBench v2\n12K-44K (Acc)"),
-        ("LBv2_Ultra", [r for r in records if r["group"] == "LBv2_Ultra"], "LongBench v2\n80K-135K (Acc)"),
-        ("RULER_32K", [r for r in records if r["suite"] == "RULER-32K"], "RULER 32K\nVT/MV/FWE"),
+        ("LBv1_QA", [r for r in records if r["group"] in ("LBv1_HotpotQA", "LBv1_2WikiMQA", "LBv1_MultiFieldQA")], "LB-v1\nQA (F1)"),
+        ("LBv1_Code", [r for r in records if r["group"] == "LBv1_RepoBenchP"], "LB-v1\nCode"),
+        ("LBv1_Sum", [r for r in records if r["group"] == "LBv1_GovReport"], "LB-v1\nSum"),
+        ("LBv2_Std", [r for r in records if r["group"] == "LBv2_Std"], "LB-v2\n12-44K"),
+        ("LBv2_Ultra", [r for r in records if r["group"] == "LBv2_Ultra"], "LB-v2\n80-135K"),
+        ("RULER_32K", [r for r in records if r["suite"] == "RULER-32K"], "RULER\n32K"),
     ]
 
     full_metrics = {k: _mean(rs, "full_kv", "score") for k, rs, _ in groups_order}

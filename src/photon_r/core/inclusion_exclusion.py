@@ -174,3 +174,132 @@ def merge_sparse_and_background_attention(
     denom = float(np.sum(w_raw) + np.sum(w_bg) + w_sink)
     out = (w_raw @ r_v) + (w_bg @ b_v_eff if b_l_eff.size > 0 else 0.0)
     return out / denom, (w_sink / denom)
+
+
+def compute_attn_sink_nope_dc_shift(
+    q_nope: np.ndarray,
+    mu_k_nope: np.ndarray,
+    head_dim: int,
+) -> float:
+    """Compute exact NoPE DC Softmax shift c_q = <q_nope, mu_k_nope> / sqrt(d) (Turn 6A).
+
+    When DeepSeek-V4.1 MLA strips the constant NoPE DC centroid `mu_k_nope` from all keys,
+    every raw & compressed logit shifts by `-c_q`. Shifting the native learned `attn_sink`
+    logit `s_l -> s_l - c_q` makes the merged Softmax 100% invariant (exact zero drift!).
+    """
+    qn = np.asarray(q_nope, dtype=np.float64)
+    mn = np.asarray(mu_k_nope, dtype=np.float64)
+    return float(np.dot(qn, mn) / math.sqrt(float(head_dim)))
+
+
+def apply_nope_dc_sink_shift(
+    attn_sink_logit: float,
+    q_nope: np.ndarray,
+    mu_k_nope: np.ndarray,
+    head_dim: int,
+) -> float:
+    """Return shifted attn_sink logit `s'_l = s_l - <q_nope, mu_k_nope>/sqrt(d)`."""
+    return float(attn_sink_logit) - compute_attn_sink_nope_dc_shift(q_nope, mu_k_nope, head_dim)
+
+
+def pigeonhole_parent_inclusion_exclusion(
+    *,
+    parent_state: dict[str, object],
+    leaf_states: list[dict[str, object]],
+    selected_keys_pre: np.ndarray,
+    selected_values: np.ndarray,
+    selected_positions: np.ndarray,
+    selected_alphas: np.ndarray,
+    mu_k: np.ndarray,
+    spec: RoPESpec,
+    tau_unpack: int = 32,
+    omega: np.ndarray | None = None,
+) -> tuple[str, list[ResidualBlockState]]:
+    """Turn 6A Pigeonhole Inclusion-Exclusion for DeepSeek-V4.1 Sparse Indexer + Semigroup Parents.
+
+    Given `r_P = len(selected_positions)` sparse top-k tokens hitting parent P:
+      - r_P == 0: keep parent untouched (O(1), 0 leaf unpacks).
+      - 0 < r_P < tau_unpack (default 32): exact O(r_P) direct subtraction on parent (stays 2 slots!).
+      - r_P >= tau_unpack: unpack parent to G leaves and run exact per-leaf subtraction.
+    Guarantees exact total mass `r_P + sum(m1_res + m2_res) == parent_mass` with zero double-counting.
+    """
+    r_p = int(len(selected_positions))
+    if r_p == 0:
+        res = subtract_selected_tokens_from_block(
+            m1=float(parent_state["m1"]),  # type: ignore[arg-type]
+            m2=float(parent_state["m2"]),  # type: ignore[arg-type]
+            k1_rel=parent_state["k1_rel"],  # type: ignore[arg-type]
+            v1=parent_state["v1"],  # type: ignore[arg-type]
+            psi1_cos=parent_state["psi1_cos"],  # type: ignore[arg-type]
+            psi1_sin=parent_state["psi1_sin"],  # type: ignore[arg-type]
+            k2_rel=parent_state["k2_rel"],  # type: ignore[arg-type]
+            v2=parent_state["v2"],  # type: ignore[arg-type]
+            psi2_cos=parent_state["psi2_cos"],  # type: ignore[arg-type]
+            psi2_sin=parent_state["psi2_sin"],  # type: ignore[arg-type]
+            p_bar=float(parent_state["p_bar"]),  # type: ignore[arg-type]
+            selected_keys_pre=selected_keys_pre,
+            selected_values=selected_values,
+            selected_positions=selected_positions,
+            selected_alphas=selected_alphas,
+            mu_k=mu_k,
+            spec=spec,
+            omega=omega,
+        )
+        return "parent_intact", [res]
+
+    if r_p < int(tau_unpack):
+        res = subtract_selected_tokens_from_block(
+            m1=float(parent_state["m1"]),  # type: ignore[arg-type]
+            m2=float(parent_state["m2"]),  # type: ignore[arg-type]
+            k1_rel=parent_state["k1_rel"],  # type: ignore[arg-type]
+            v1=parent_state["v1"],  # type: ignore[arg-type]
+            psi1_cos=parent_state["psi1_cos"],  # type: ignore[arg-type]
+            psi1_sin=parent_state["psi1_sin"],  # type: ignore[arg-type]
+            k2_rel=parent_state["k2_rel"],  # type: ignore[arg-type]
+            v2=parent_state["v2"],  # type: ignore[arg-type]
+            psi2_cos=parent_state["psi2_cos"],  # type: ignore[arg-type]
+            psi2_sin=parent_state["psi2_sin"],  # type: ignore[arg-type]
+            p_bar=float(parent_state["p_bar"]),  # type: ignore[arg-type]
+            selected_keys_pre=selected_keys_pre,
+            selected_values=selected_values,
+            selected_positions=selected_positions,
+            selected_alphas=selected_alphas,
+            mu_k=mu_k,
+            spec=spec,
+            omega=omega,
+        )
+        return "parent_subtracted", [res]
+
+    # Dense hit (r_P >= tau_unpack): unpack to leaves and subtract per leaf!
+    pos_arr = np.asarray(selected_positions, dtype=np.int64)
+    k_arr = np.asarray(selected_keys_pre, dtype=np.float64)
+    v_arr = np.asarray(selected_values, dtype=np.float64)
+    a_arr = np.asarray(selected_alphas, dtype=np.float64)
+    out_leaves: list[ResidualBlockState] = []
+    for lf in leaf_states:
+        s0 = int(lf["start_pos"])  # type: ignore[arg-type]
+        s1 = int(lf["end_pos"])  # type: ignore[arg-type]
+        mask = (pos_arr >= s0) & (pos_arr <= s1)
+        out_leaves.append(
+            subtract_selected_tokens_from_block(
+                m1=float(lf["m1"]),  # type: ignore[arg-type]
+                m2=float(lf["m2"]),  # type: ignore[arg-type]
+                k1_rel=lf["k1_rel"],  # type: ignore[arg-type]
+                v1=lf["v1"],  # type: ignore[arg-type]
+                psi1_cos=lf["psi1_cos"],  # type: ignore[arg-type]
+                psi1_sin=lf["psi1_sin"],  # type: ignore[arg-type]
+                k2_rel=lf["k2_rel"],  # type: ignore[arg-type]
+                v2=lf["v2"],  # type: ignore[arg-type]
+                psi2_cos=lf["psi2_cos"],  # type: ignore[arg-type]
+                psi2_sin=lf["psi2_sin"],  # type: ignore[arg-type]
+                p_bar=float(lf["p_bar"]),  # type: ignore[arg-type]
+                selected_keys_pre=k_arr[mask],
+                selected_values=v_arr[mask],
+                selected_positions=pos_arr[mask],
+                selected_alphas=a_arr[mask],
+                mu_k=mu_k,
+                spec=spec,
+                omega=omega,
+            )
+        )
+    return "unpacked_leaves", out_leaves

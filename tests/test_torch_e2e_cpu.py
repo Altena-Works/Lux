@@ -260,3 +260,63 @@ def test_torch_t2mlr_and_ds41_merged_softmax_and_cli_guard() -> None:
     # CLI info and benchmark-cpu run cleanly on CPU
     assert cli_main(["info"]) == 0
     assert cli_main(["benchmark-cpu", "--steps", "10"]) == 0
+
+
+def test_contiguous_kv_arena_zero_copy_and_masking() -> None:
+    """Verify _ContiguousKVArena growth, O(1) promote/demote bias masking, and in-place decode."""
+    from photon_r.torch_core.ragged_kv import _ContiguousKVArena
+
+    arena = _ContiguousKVArena(
+        batch_size=1,
+        num_kv_heads=2,
+        num_q_heads=4,
+        head_dim=16,
+        slots_per_block=2,
+        device=torch.device("cpu"),
+        initial_cap=8,
+    )
+    k_b = torch.randn(1, 2, 6, 16, dtype=torch.bfloat16)
+    v_b = torch.randn(1, 2, 6, 16, dtype=torch.bfloat16)
+    b_q = torch.full((1, 4, 1, 6), 1.5, dtype=torch.bfloat16)
+    p_b = torch.tensor([15, 15, 31, 31, 47, 47], dtype=torch.long)
+    arena.append_compressed_batch(k_b, v_b, b_q, p_b)
+    assert arena.comp_end == 6
+    # Newly closed blocks are masked (-1e9 finite sentinel) until demoted
+    assert (arena.bias[:, :, :, :6] <= -1e8).all()
+    arena.unmask_block_compressed(0)
+    arena.unmask_block_compressed(1)
+    assert torch.allclose(arena.bias[:, :, :, :4], b_q[:, :, :, :4])
+    assert (arena.bias[:, :, :, 4:6] <= -1e8).all()
+    # Promote block 0 -> masked back to -1e9 without touching K/V
+    arena.mask_block_compressed(0)
+    assert (arena.bias[:, :, :, :2] <= -1e8).all()
+    assert torch.allclose(arena.bias[:, :, :, 2:4], b_q[:, :, :, 2:4])
+
+    # Sync small active region + zero-copy in-place single-token decode append
+    sk = torch.randn(1, 2, 2, 16, dtype=torch.bfloat16)
+    sv = torch.randn(1, 2, 2, 16, dtype=torch.bfloat16)
+    sp = torch.tensor([0, 1], dtype=torch.long)
+    arena.sync_active_region(
+        sink_k_rot=sk, sink_v=sv, sink_pos=sp, raw_k_rot=None, raw_v=None, raw_pos=None, tail_k_rot=None, tail_v=None, tail_pos=None
+    )
+    assert arena.active_end == 8
+    assert arena.active_dirty is False
+    ptr_before = arena.k.data_ptr()
+    # In-place decode token triggers 1.25x growth cleanly & writes directly at slot 8
+    k1 = torch.ones(1, 2, 1, 16, dtype=torch.bfloat16) * 3.0
+    v1 = torch.ones(1, 2, 1, 16, dtype=torch.bfloat16) * -2.0
+    p1 = torch.tensor([48], dtype=torch.long)
+    arena.append_tail_token_inplace(k1, v1, p1)
+    assert arena.active_end == 9
+    assert torch.allclose(arena.k[:, :, 8:9, :], k1)
+    assert int(arena.pos[8].item()) == 48
+    # Next decode token fits inside cap -> ZERO realloc (same data_ptr!)
+    ptr_mid = arena.k.data_ptr()
+    arena.append_tail_token_inplace(k1, v1, torch.tensor([49], dtype=torch.long))
+    assert arena.k.data_ptr() == ptr_mid
+    assert arena.active_end == 10
+    # Truncate compressed rollback
+    arena.truncate_compressed(2)
+    assert arena.comp_end == 4
+    assert arena.active_dirty is True
+    assert ptr_before != 0

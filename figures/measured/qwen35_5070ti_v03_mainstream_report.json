@@ -1,0 +1,107 @@
+{
+  "title": "Lux v0.3 (PHOTON-R) vs. Original Qwen3.5-4B — Mainstream 57-Item Benchmark",
+  "subtitle": "RTX 5070 Ti (16 GB, BF16) · Public LongBench v1 & v2 (All 6 Domains) + *RULER-Style 32K (Local Gen)",
+  "panel_a_title": "A. Overall Score (57 Items)",
+  "panel_a_xlabel": "Unweighted 10-Group Mean Score (pts / %)",
+  "panel_b_title": "B. Per-Task Breakdown (LB v1/v2 + *RULER 32K)",
+  "panel_b_ylabel": "Task Metric (F1 / Sim / ROUGE-L / Acc)",
+  "metric_order": [
+    "LBv1_HotpotQA",
+    "LBv1_2WikiMQA",
+    "LBv1_MultiFieldQA",
+    "LBv1_RepoBenchP",
+    "LBv1_GovReport",
+    "LBv2_Std",
+    "LBv2_Ultra",
+    "RULER_VT",
+    "RULER_NIAH_MV",
+    "RULER_FWE"
+  ],
+  "metric_display_names": {
+    "LBv1_HotpotQA": "Hotpot\nQA",
+    "LBv1_2WikiMQA": "2Wiki\nMQA",
+    "LBv1_MultiFieldQA": "Multi\nField",
+    "LBv1_RepoBenchP": "Repo\nBench",
+    "LBv1_GovReport": "Gov\nReport",
+    "LBv2_Std": "LB-v2\nStd",
+    "LBv2_Ultra": "LB-v2\nUltra",
+    "RULER_VT": "RULER*\nVT",
+    "RULER_NIAH_MV": "RULER*\nMV",
+    "RULER_FWE": "RULER*\nFWE"
+  },
+  "quality_rows": [
+    {
+      "name": "Lux v0.3 (Sched A + Dispersed Quota + Co-Refresh)",
+      "subtitle": "(0/57 OOM, 100% Frozen Base Weights)",
+      "short_label": "Lux v0.3",
+      "metrics": {
+        "LBv1_HotpotQA": 45.370370370370374,
+        "LBv1_2WikiMQA": 38.62433862433863,
+        "LBv1_MultiFieldQA": 44.92705227588948,
+        "LBv1_RepoBenchP": 50.76429543278994,
+        "LBv1_GovReport": 11.322796558755291,
+        "LBv2_Std": 25.0,
+        "LBv2_Ultra": 66.66666666666667,
+        "RULER_VT": 50.0,
+        "RULER_NIAH_MV": 100.0,
+        "RULER_FWE": 100.0
+      },
+      "color": "#2563eb",
+      "is_oom": false
+    },
+    {
+      "name": "Original Qwen3.5-4B (Full-KV)",
+      "subtitle": "(7/57 OOM on 16 GB GPU)",
+      "short_label": "Original Full-KV",
+      "metrics": {
+        "LBv1_HotpotQA": 83.33333333333333,
+        "LBv1_2WikiMQA": 54.166666666666664,
+        "LBv1_MultiFieldQA": 55.033175350630586,
+        "LBv1_RepoBenchP": 57.978825715527925,
+        "LBv1_GovReport": 11.993500240281081,
+        "LBv2_Std": 33.333333333333336,
+        "LBv2_Ultra": 0.0,
+        "RULER_VT": 50.0,
+        "RULER_NIAH_MV": 100.0,
+        "RULER_FWE": 100.0
+      },
+      "color": "#94a3b8",
+      "is_oom": false
+    }
+  ],
+  "efficiency_title": "Resident KV Slots Across Long-Context Benchmarks (Lower Is Better)",
+  "efficiency_subtitle": "Measured on RTX 5070 Ti (16 GB, BF16) · Full-Attention Layers Mean Resident Slots",
+  "efficiency_xlabel": "Resident KV Slots / Layer (log scale)",
+  "efficiency_log_scale": true,
+  "efficiency_rows": [
+    {
+      "name": "Lux v0.3 — LB-v2 Ultra (80K-144K)",
+      "detail": "[0/6 OOM | Acc 66.7%]",
+      "value": 1044.9166666666667,
+      "value_label": "1,045 slots",
+      "color": "#2563eb"
+    },
+    {
+      "name": "Original Full-KV — LB-v2 Ultra (80K-144K)",
+      "detail": "[6/6 OOM on 16 GB GPU]",
+      "value": 116486.5,
+      "value_label": "OOM (>16 GB)",
+      "color": "#dc2626"
+    },
+    {
+      "name": "Lux v0.3 — RULER-Style 32K (9 items)",
+      "detail": "[Mean 83.3%]",
+      "value": 965.6388888888889,
+      "value_label": "966 slots",
+      "color": "#0ea5e9"
+    },
+    {
+      "name": "Original Full-KV — RULER-Style 32K (9 items)",
+      "detail": "[Mean 83.3%]",
+      "value": 34222.666666666664,
+      "value_label": "34,223 slots",
+      "color": "#94a3b8"
+    }
+  ],
+  "is_template_preview": false
+}

@@ -102,9 +102,11 @@ class SystematicDashboardSpec:
 
 
 def _ctx_short_label(tokens: int) -> str:
-    k = int(round(tokens / 1024.0))
-    for std in (16, 32, 64, 128, 256, 512, 1024):
-        if abs(k - std) <= max(2, int(std * 0.05)):
+    if tokens >= 980_000:
+        return "1M"
+    k = max(1, int(round(tokens / 1024.0)))
+    for std in (1, 4, 16, 32, 64, 128, 256, 512):
+        if abs(k - std) <= max(1, int(std * 0.08)):
             return f"{std}K"
     return f"{k}K"
 
@@ -139,7 +141,7 @@ def build_systematic_spec_from_measured(
     by_ctx: dict[int, dict[str, dict[str, Any]]] = {}
     for rec in sweep_raw.get("scaling_sweep", []):
         toks = int(round(rec["prompt_tokens"]))
-        key = "photon" if "PHOTON" in rec["arm"] else "tf"
+        key = "photon" if ("PHOTON" in rec["arm"] or "Lux" in rec["arm"]) else "tf"
         by_ctx.setdefault(toks, {})[key] = rec
 
     ultralong_rows: list[dict[str, Any]] = []
@@ -147,7 +149,7 @@ def build_systematic_spec_from_measured(
         ultralong_rows = json.loads(Path(ultralong_json_path).read_text(encoding="utf-8"))
         for rec in ultralong_rows:
             toks = int(round(rec["actual_tokens"]))
-            key = "photon" if "PHOTON" in rec["arm"] else "tf"
+            key = "photon" if ("PHOTON" in rec["arm"] or "Lux" in rec["arm"]) else "tf"
             by_ctx.setdefault(toks, {})[key] = {
                 "oom": rec["oom"],
                 "prompt_tokens": float(toks),
@@ -269,9 +271,12 @@ def build_systematic_spec_from_measured(
                     summary_text=f"差分 {pv - tv:+.1f} pt（KV 6.74x 圧縮）",
                 )
             )
-    for k_lbl in ("128K", "256K", "512K"):
+    for k_lbl in ("128K", "256K", "512K", "1M"):
         tf_r = next((r for r in ultralong_rows if r["context_label"] == k_lbl and "Original" in r["arm"]), None)
-        ph_r = next((r for r in ultralong_rows if r["context_label"] == k_lbl and "PHOTON" in r["arm"]), None)
+        ph_r = next(
+            (r for r in ultralong_rows if r["context_label"] == k_lbl and ("PHOTON" in r["arm"] or "Lux" in r["arm"])),
+            None,
+        )
         if tf_r and ph_r:
             tv = 0.0 if tf_r["oom"] else float(tf_r["needle_score_pct"])
             pv = 0.0 if ph_r["oom"] else float(ph_r["needle_score_pct"])
@@ -306,7 +311,11 @@ def build_systematic_spec_from_measured(
             unit="tok/s",
             higher_is_better=True,
             rows=tuple(dec_rows),
-            footer_note="64K で Original Full-KV が VRAM 飽和（0.57 tok/s）し PHOTON-R が 4.07x 逆転。128K〜512K は PHOTON-R のみ完走。",
+            footer_note=(
+                f"実測 {points[0].label}〜{points[-1].label} の Decode 速度（OOM 帯は Lux のみ完走）。"
+                if points
+                else "実測 Decode 生成速度。"
+            ),
             scale_max=max([p.tf_decode_tps for p in points] + [p.ph_decode_tps for p in points] + [1.0]),
         ),
         ComparisonSection(
@@ -316,7 +325,7 @@ def build_systematic_spec_from_measured(
             unit="s",
             higher_is_better=False,
             rows=tuple(ttft_rows),
-            footer_note="純 PyTorch DeltaNet フォールバックを含む実測値。128K〜512K は Original が OOM となるため PHOTON-R のみ計測可能。",
+            footer_note="純 PyTorch DeltaNet フォールバックを含む実測値。16 GB VRAM を超過する超長文帯は Original が OOM となるため Lux のみ計測可能。",
             scale_max=max([p.tf_ttft_s for p in points] + [p.ph_ttft_s for p in points] + [1.0]),
         ),
         ComparisonSection(
@@ -417,12 +426,16 @@ def render_light_scaling_grid_png(
     plt.rcParams["axes.unicode_minus"] = False
 
     pts = spec.scaling_points
-    x = np.arange(len(pts))
+    n_pts = len(pts)
+    x = np.arange(n_pts)
     labels = [p.label for p in pts]
-    w = 0.34
-    off = 0.20
+    wide_mode = n_pts >= 7
+    w = 0.36 if not wide_mode else 0.38
+    off = 0.20 if not wide_mode else 0.21
+    fig_w = 17.5 if wide_mode else 14.0
+    fig_h = 10.2 if wide_mode else 9.0
 
-    fig, axes = plt.subplots(2, 2, figsize=(14.0, 9.0), dpi=dpi)
+    fig, axes = plt.subplots(2, 2, figsize=(fig_w, fig_h), dpi=dpi)
     fig.patch.set_facecolor(BG_WHITE)
 
     def _style_ax(ax: plt.Axes, title: str, ylabel: str) -> None:
@@ -430,12 +443,12 @@ def render_light_scaling_grid_png(
         ax.set_title(title, fontsize=11.5, fontweight="bold", color=TEXT_INK, loc="left", pad=10)
         ax.set_ylabel(ylabel, fontsize=9.8, color=TEXT_BODY)
         ax.set_xticks(x)
-        ax.set_xticklabels(labels, fontsize=9.5, color=TEXT_INK)
+        ax.set_xticklabels(labels, fontsize=9.2 if wide_mode else 9.5, color=TEXT_INK)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
         ax.spines["left"].set_color(BORDER_LIGHT)
         ax.spines["bottom"].set_color(BORDER_LIGHT)
-        ax.tick_params(colors=TEXT_BODY, labelsize=9.0)
+        ax.tick_params(colors=TEXT_BODY, labelsize=8.8 if wide_mode else 9.0)
         ax.grid(axis="y", linestyle="--", color="#cbd5e1", alpha=0.45)
         ax.set_axisbelow(True)
 
@@ -447,34 +460,30 @@ def render_light_scaling_grid_png(
     bars_tf_a = ax_a.bar(x - off, tf_sl, width=w, color=COLOR_TRANSFORMER, label="Original Transformer (Full-KV)")
     ax_a.bar(x + off, ph_sl, width=w, color=COLOR_PHOTON, label="Lux / PHOTON-R")
     ax_a.set_yscale("log")
-    ax_a.set_ylim(1_000, max(tf_sl + [100_000]) * 4.2)
+    y_bot_a = 200.0 if min(ph_sl + [1000.0]) < 1000.0 else 1_000.0
+    ax_a.set_ylim(y_bot_a, max(tf_sl + [100_000]) * 5.2)
+    fs_a = 6.6 if wide_mode else 7.3
     for i, p in enumerate(pts):
+        tf_lbl = f"{p.tf_slots/1000:.0f}k" if p.tf_slots >= 10_000 else f"{p.tf_slots/1000:.1f}k"
+        ph_lbl = f"{p.ph_slots/1000:.1f}k" if p.ph_slots >= 1_000 else f"{p.ph_slots:.0f}"
+        ratio = p.tf_slots / max(1.0, p.ph_slots)
+        ratio_lbl = f"{ratio:.0f}x" if ratio >= 100.0 else f"{ratio:.1f}x"
         if p.tf_oom:
             bars_tf_a[i].set_hatch("//")
             bars_tf_a[i].set_edgecolor("#64748b")
-            ax_a.text(x[i] - off, p.tf_slots * 1.15, "OOM", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=COLOR_OOM)
+            ax_a.text(x[i] - off, p.tf_slots * 1.16, "OOM", ha="center", va="bottom", fontsize=fs_a, fontweight="bold", color=COLOR_OOM)
         else:
-            ax_a.text(x[i] - off, p.tf_slots * 1.13, f"{p.tf_slots/1000:.1f}k", ha="center", va="bottom", fontsize=7.4, color=TEXT_MUTED)
+            ax_a.text(x[i] - off, p.tf_slots * 1.14, tf_lbl, ha="center", va="bottom", fontsize=fs_a, color=TEXT_MUTED)
         ax_a.text(
-            x[i] + off + 0.02,
-            p.ph_slots * 1.15,
-            f"{p.ph_slots/1000:.1f}k",
+            x[i] + off + 0.05,
+            p.ph_slots * 1.16,
+            f"{ph_lbl}\n({ratio_lbl})",
             ha="center",
             va="bottom",
-            fontsize=7.3,
+            fontsize=fs_a,
             fontweight="bold",
             color=COLOR_PHOTON,
-        )
-        # Put reduction multiplier cleanly INSIDE the blue bar in crisp white text (zero collision with gray bar!)
-        ax_a.text(
-            x[i] + off,
-            max(1_350.0, p.ph_slots * 0.56),
-            f"{p.tf_slots/max(1.0, p.ph_slots):.1f}x",
-            ha="center",
-            va="center",
-            fontsize=7.2,
-            fontweight="bold",
-            color="#ffffff",
+            linespacing=1.05,
         )
     ax_a.legend(frameon=False, fontsize=8.8, loc="upper left")
 
@@ -488,14 +497,15 @@ def render_light_scaling_grid_png(
     ax_b.axhline(16.0, color=COLOR_OOM, linestyle=":", linewidth=1.3, label="16 GB VRAM 上限")
     ax_b.axhline(9.08, color="#64748b", linestyle="--", linewidth=1.0, alpha=0.7, label="ベース重み (9.08 GB)")
     ax_b.set_ylim(0, 22.0)
+    fs_b = 6.7 if wide_mode else 7.4
     for i, p in enumerate(pts):
         if p.tf_oom:
             bars_tf_b[i].set_hatch("//")
             bars_tf_b[i].set_edgecolor("#64748b")
-            ax_b.text(x[i] - off, 16.35, "OOM", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=COLOR_OOM)
+            ax_b.text(x[i] - off, 16.35, "OOM", ha="center", va="bottom", fontsize=fs_b, fontweight="bold", color=COLOR_OOM)
         else:
-            ax_b.text(x[i] - off, p.tf_vram_gb + 0.35, f"{p.tf_vram_gb:.1f}", ha="center", va="bottom", fontsize=7.5, color=TEXT_MUTED)
-        ax_b.text(x[i] + off + 0.02, p.ph_vram_gb + 0.35, f"{p.ph_vram_gb:.2f}", ha="center", va="bottom", fontsize=7.3, fontweight="bold", color=COLOR_PHOTON)
+            ax_b.text(x[i] - off, p.tf_vram_gb + 0.35, f"{p.tf_vram_gb:.1f}", ha="center", va="bottom", fontsize=fs_b, color=TEXT_MUTED)
+        ax_b.text(x[i] + off + 0.02, p.ph_vram_gb + 0.35, f"{p.ph_vram_gb:.2f}", ha="center", va="bottom", fontsize=fs_b, fontweight="bold", color=COLOR_PHOTON)
     ax_b.legend(frameon=False, fontsize=8.4, loc="upper left", ncol=2)
 
     # Panel C: Decode Speed (tok/s)
@@ -507,12 +517,13 @@ def render_light_scaling_grid_png(
     ax_c.bar(x + off, ph_dec, width=w, color=COLOR_PHOTON, label="Lux / PHOTON-R")
     ymax_c = max(tf_dec + ph_dec + [1.0]) * 1.24
     ax_c.set_ylim(0, ymax_c)
+    fs_c = 6.8 if wide_mode else 7.5
     for i, p in enumerate(pts):
         if p.tf_oom:
-            ax_c.text(x[i] - off, ymax_c * 0.03, "OOM", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=COLOR_OOM)
+            ax_c.text(x[i] - off, ymax_c * 0.03, "OOM", ha="center", va="bottom", fontsize=fs_c, fontweight="bold", color=COLOR_OOM)
         else:
-            ax_c.text(x[i] - off, p.tf_decode_tps + ymax_c * 0.02, f"{p.tf_decode_tps:.2f}", ha="center", va="bottom", fontsize=7.5, color=TEXT_MUTED)
-        ax_c.text(x[i] + off + 0.02, p.ph_decode_tps + ymax_c * 0.02, f"{p.ph_decode_tps:.2f}", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=COLOR_PHOTON)
+            ax_c.text(x[i] - off, p.tf_decode_tps + ymax_c * 0.02, f"{p.tf_decode_tps:.1f}", ha="center", va="bottom", fontsize=fs_c, color=TEXT_MUTED)
+        ax_c.text(x[i] + off + 0.02, p.ph_decode_tps + ymax_c * 0.02, f"{p.ph_decode_tps:.1f}", ha="center", va="bottom", fontsize=fs_c, fontweight="bold", color=COLOR_PHOTON)
 
     # Panel D: Effective Prefill Throughput (tok/s) with TTFT annotation
     ax_d = axes[1, 1]
@@ -523,16 +534,24 @@ def render_light_scaling_grid_png(
     ax_d.bar(x + off, ph_pf, width=w, color=COLOR_PHOTON_ALT, label="Lux / PHOTON-R")
     ymax_d = max(tf_pf + ph_pf + [1.0]) * 1.32
     ax_d.set_ylim(0, ymax_d)
+    fs_d = 6.2 if wide_mode else 6.8
     for i, p in enumerate(pts):
         if p.tf_oom:
-            ax_d.text(x[i] - off, ymax_d * 0.03, "OOM", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color=COLOR_OOM)
+            ax_d.text(x[i] - off, ymax_d * 0.03, "OOM", ha="center", va="bottom", fontsize=fs_c, fontweight="bold", color=COLOR_OOM)
         else:
-            ax_d.text(x[i] - off - 0.02, p.tf_prefill_tps + ymax_d * 0.02, f"{p.tf_prefill_tps:,.0f}\n{p.tf_ttft_s:.1f}s", ha="center", va="bottom", fontsize=6.8, color=TEXT_MUTED)
-        ax_d.text(x[i] + off + 0.03, p.ph_prefill_tps + ymax_d * 0.02, f"{p.ph_prefill_tps:,.0f}\n{p.ph_ttft_s:.1f}s", ha="center", va="bottom", fontsize=6.8, fontweight="bold", color="#0369a1")
+            ax_d.text(x[i] - off - 0.02, p.tf_prefill_tps + ymax_d * 0.02, f"{p.tf_prefill_tps:,.0f}\n{p.tf_ttft_s:.1f}s", ha="center", va="bottom", fontsize=fs_d, color=TEXT_MUTED)
+        ax_d.text(x[i] + off + 0.03, p.ph_prefill_tps + ymax_d * 0.02, f"{p.ph_prefill_tps:,.0f}\n{p.ph_ttft_s:.1f}s", ha="center", va="bottom", fontsize=fs_d, fontweight="bold", color="#0369a1")
 
+    range_str = f"{pts[0].label}〜{pts[-1].label}" if pts else "16K〜512K"
+    oom_pts = [p.label for p in pts if p.tf_oom]
+    oom_note = (
+        f"{oom_pts[0]}〜{oom_pts[-1]} は Original Full-KV が OOM、Lux のみ完走"
+        if len(oom_pts) >= 2
+        else (f"{oom_pts[0]} は Original Full-KV が OOM" if oom_pts else "全条件完走")
+    )
     fig.suptitle(
-        "Lux (PHOTON-R) vs. Original Qwen3.5-4B — 16K〜512K 系統的性能スケーリング",
-        x=0.04,
+        f"Lux (PHOTON-R) vs. Original {spec.model_label.split('/')[-1]} — {range_str} 系統的性能スケーリング",
+        x=0.035,
         y=0.975,
         ha="left",
         fontsize=14.5,
@@ -540,9 +559,9 @@ def render_light_scaling_grid_png(
         color=TEXT_INK,
     )
     fig.text(
-        0.04,
+        0.035,
         0.935,
-        f"実測環境: {spec.hardware_label} (16 GB, BF16) · {spec.model_label}（重み 100% 凍結） · 128K〜512K は Original Full-KV が OOM、PHOTON-R のみ完走",
+        f"実測環境: {spec.hardware_label} (16 GB, BF16) · {spec.model_label}（重み 100% 凍結） · {oom_note}",
         ha="left",
         fontsize=9.6,
         color=TEXT_MUTED,

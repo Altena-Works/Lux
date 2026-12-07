@@ -25,6 +25,7 @@ from photon_r.torch_core.ragged_kv import (
     TorchRaggedKVCache,
     ragged_attention_forward,
 )
+from photon_r.torch_core.rope_ops import apply_rope_partial_torch
 from photon_r.torch_core.t2mlr_torch import TorchT2MLRBridge
 
 
@@ -126,6 +127,8 @@ class PhotonAttentionProxy(nn.Module):
         # Optional zero-shot Real-Time PHOTON View hooks (causal Welford DC tracker + target adapter layer)
         self.online_dc_tracker: Any = None
         self.adapter_layer: Any = None
+        # Optional Lux v0.3 Phase B CUDAGraph static single-token decode state (zero CPU sync!)
+        self.graph_decode_state: dict[str, Any] | None = None
 
     def _has_qkv_projections(self) -> bool:
         return all(
@@ -185,6 +188,42 @@ class PhotonAttentionProxy(nn.Module):
         )
 
     def forward(self, *args: Any, **kwargs: Any) -> Any:
+        # Lux v0.3 Phase B: Zero-host-sync CUDAGraph static single-token decode path
+        if self.graph_decode_state is not None:
+            hs = kwargs["hidden_states"] if "hidden_states" in kwargs else args[0]
+            bsz, seq_len, _ = hs.shape
+            gs = self.graph_decode_state
+            arena = gs["arena"]
+            slot_idx_t = gs["slot_idx_t"]
+            zero_bias_1 = gs["zero_bias_1"]
+            spec = gs["spec"]
+            omega = gs["omega"]
+            group = gs["group"]
+
+            q_pre, k_pre, v_states, gate = self._extract_pre_rope_qkv(hs)
+            pos_ids = kwargs.get("position_ids")
+            q_positions = pos_ids.reshape(-1)
+            pos_f = q_positions.to(torch.float32)
+
+            q_rot = apply_rope_partial_torch(q_pre.to(torch.float32), pos_f, spec, omega=omega).to(torch.bfloat16)
+            k_rot = apply_rope_partial_torch(k_pre.to(torch.float32), pos_f, spec, omega=omega).to(torch.bfloat16)
+            arena.write_decode_slot_static(slot_idx_t, k_rot, v_states.to(torch.bfloat16), q_positions, zero_bias_1)
+
+            attn_out = torch.nn.functional.scaled_dot_product_attention(
+                q_rot,
+                arena.k,
+                arena.v,
+                attn_mask=arena.bias,
+                dropout_p=0.0,
+                is_causal=False,
+                enable_gqa=(group > 1),
+            ).to(hs.dtype)
+
+            merged = attn_out.transpose(1, 2).contiguous().reshape(bsz, seq_len, -1)
+            if gate is not None:
+                merged = merged * torch.sigmoid(gate)
+            return self.orig_attn.o_proj(merged), None
+
         total_len = self._infer_seq_len(args, kwargs)
         hs = kwargs.get("hidden_states", args[0] if args else None)
 
@@ -227,7 +266,9 @@ class PhotonAttentionProxy(nn.Module):
             if self.adapter_layer is not None:
                 self.adapter_layer.set_centroids(mk, mv)
         defer = self.active_cache.defer_demote
-        layer_state.append_kv(k_pre, v_states, q_positions, defer_demote=(defer or seq_len == 1))
+        # Always defer demotion until AFTER current chunk/token attends so intra-chunk causal attention
+        # sees 100% exact Raw KV (critical for Semigroup G=16/32 parents!) with zero extra peak VRAM.
+        layer_state.append_kv(k_pre, v_states, q_positions, defer_demote=True)
 
         attn_sink = getattr(self.orig_attn, "attn_sink", None)
         attn_out, diag = ragged_attention_forward(
@@ -240,7 +281,7 @@ class PhotonAttentionProxy(nn.Module):
         self.last_diagnostics = diag
         self.last_query_pair = (q_pre[:, :, -1:, :].detach(), q_positions[-1:].detach())
 
-        if not defer and seq_len == 1:
+        if not defer:
             layer_state.finalize_demotions()
 
         # Circuit Breaker check during single-token decode

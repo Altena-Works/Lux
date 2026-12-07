@@ -91,12 +91,13 @@ def render_tbcr_two_panel_comparison(
     score_mat = np.array([[float(r.metrics.get(m, 0.0)) for m in metrics] for r in rows], dtype=np.float64)
     overall = score_mat.mean(axis=1)
 
+    dense = n_metrics >= 8
     fig_h = max(4.6, 1.05 * n_methods + 0.6)
     fig, (ax1, ax2) = plt.subplots(
         1,
         2,
-        figsize=(12.4, fig_h),
-        gridspec_kw={"width_ratios": [1.05, 1.35]},
+        figsize=(14.6 if dense else 12.4, fig_h),
+        gridspec_kw={"width_ratios": [0.82, 1.58] if dense else [1.05, 1.35]},
     )
     fig.patch.set_facecolor("white")
 
@@ -129,11 +130,12 @@ def render_tbcr_two_panel_comparison(
 
     # --- Panel B: Per-Metric Grouped Breakdown ---
     x = np.arange(n_metrics)
-    group_width = 0.76
-    bar_w = group_width / float(max(1, n_methods))
+    group_width = 0.78 if dense else 0.76
+    bar_stride = (0.40 if (dense and n_methods == 2) else (group_width / float(max(1, n_methods))))
+    bar_w = (0.33 if (dense and n_methods == 2) else (group_width / float(max(1, n_methods))))
     center_offset = 0.5 * (n_methods - 1)
     for i in range(n_methods):
-        offset = (i - center_offset) * bar_w
+        offset = (i - center_offset) * bar_stride
         b = ax2.bar(
             x + offset,
             score_mat[i],
@@ -149,16 +151,23 @@ def render_tbcr_two_panel_comparison(
                 f"{val:.0f}",
                 ha="center",
                 va="bottom",
-                fontsize=7.4,
+                fontsize=7.1 if dense else 7.4,
                 color=TEXT_SECONDARY,
             )
 
     metric_labels = [report.metric_display_names.get(m, m) for m in metrics]
     ax2.set_xticks(x)
-    ax2.set_xticklabels(metric_labels, fontsize=9.3, color=TEXT_PRIMARY)
+    ax2.set_xticklabels(metric_labels, fontsize=8.0 if dense else 9.3, color=TEXT_PRIMARY)
     ax2.set_ylim(0, 126)
     ax2.set_ylabel(report.panel_b_ylabel, fontsize=9.5, color=TEXT_SECONDARY)
-    ax2.set_title(report.panel_b_title, loc="left", fontsize=11, fontweight="bold", color=TEXT_PRIMARY, pad=10)
+    ax2.set_title(
+        report.panel_b_title,
+        loc="left",
+        fontsize=10.5 if dense else 11,
+        fontweight="bold",
+        color=TEXT_PRIMARY,
+        pad=10,
+    )
     ax2.grid(axis="y", linestyle="--", alpha=0.35, color=GRID_COLOR)
     ax2.set_axisbelow(True)
     for spine in ("top", "right"):

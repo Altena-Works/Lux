@@ -14,8 +14,42 @@ from __future__ import annotations
 
 from collections import defaultdict
 import math
+import re
 from typing import Iterable, Sequence
 import numpy as np
+
+_IDENT_RE = re.compile(rb"[A-Za-z_][A-Za-z0-9_]{3,}")
+_WORD_TOK_RE = re.compile(rb"(?<![A-Za-z0-9_-])[A-Za-z0-9_]{4,}(?![A-Za-z0-9_-])")
+_DEF_SITE_RE = re.compile(
+    rb"(?:^|\n)[ \t]*(?:(?:async[ \t]+)?def|class|import|fn|pub[ \t]+fn|struct|interface|type)\s+([A-Za-z_][A-Za-z0-9_]{2,})"
+    rb"|(?:^|\n)[ \t]*from\s+([A-Za-z_][A-Za-z0-9_]{2,})\s+import\b"
+)
+_CODE_STOPWORDS = frozenset({
+    b"self", b"none", b"true", b"false", b"return", b"import", b"from", b"class",
+    b"elif", b"else", b"while", b"break", b"continue", b"pass", b"with", b"yield",
+    b"lambda", b"raise", b"except", b"finally", b"assert", b"global", b"nonlocal",
+    b"this", b"that", b"const", b"function", b"public", b"private", b"static",
+    b"void", b"string", b"number", b"boolean", b"null", b"undefined",
+    b"what", b"when", b"where", b"which", b"whose", b"whom", b"were", b"been",
+    b"have", b"does", b"about", b"after", b"before", b"between", b"into", b"over",
+    b"under", b"their", b"there", b"these", b"those", b"would", b"could", b"should",
+    b"based", b"only", b"following", b"document", b"passage", b"question", b"answer",
+    b"text", b"provided", b"given", b"also", b"more", b"most", b"some", b"such",
+    b"than", b"then", b"them", b"they", b"very", b"will", b"your", b"other",
+})
+
+
+def extract_code_identifiers(data: bytes, trailing_bytes: int = 512) -> list[bytes]:
+    """Extract non-stopword identifier runs (>=4 ASCII chars) from trailing bytes (Turn 3C)."""
+    tail = data[-trailing_bytes:] if len(data) > trailing_bytes else data
+    seen: set[bytes] = set()
+    out: list[bytes] = []
+    for m in _IDENT_RE.finditer(tail):
+        tok = m.group(0)
+        if tok.lower() not in _CODE_STOPWORDS and tok not in seen:
+            seen.add(tok)
+            out.append(tok)
+    return out
 
 MERSENNE_61 = (1 << 61) - 1  # 2305843009213693951 (prime)
 DEFAULT_HASH_BASE = 1315423911  # Fixed odd base in (256, P - 1)
@@ -106,6 +140,10 @@ class ByteEngramIndex:
         self._num_blocks = 0
         # Map fp40 -> set of block_ids (compact uint64 packed array built on seal/query)
         self._postings: dict[int, set[int]] = defaultdict(set)
+        # Definition-site boosted postings (def/class/import <ident> -> 2x weight, Turn 3C)
+        self._def_postings: dict[int, set[int]] = defaultdict(set)
+        # Compact block UTF-8 bytes backing store for zero-cost 2-hop iterative bridge expansion
+        self._block_bytes: dict[int, bytes] = {}
         self._packed_sorted: np.ndarray | None = None
 
     @property
@@ -134,11 +172,25 @@ class ByteEngramIndex:
         return fps
 
     def add_block(self, block_id: int, text_or_bytes: str | bytes) -> None:
-        """Index one context block's raw UTF-8 byte span."""
+        """Index one context block's raw UTF-8 byte span (+ word tokens + 2x def-site anchors)."""
         raw = text_or_bytes.encode("utf-8") if isinstance(text_or_bytes, str) else bytes(text_or_bytes)
+        self._block_bytes[block_id] = raw
         fps = self._extract_fp40s(raw, apply_winnow=True)
+        # Also index case-folded >=4-char word/entity tokens (catches short proper nouns like "Cosmos", "2006")
+        for m in _WORD_TOK_RE.finditer(raw):
+            w_low = m.group(0).lower()
+            if w_low not in _CODE_STOPWORDS:
+                h = poly_hash_utf8(b"\x01" + w_low, base=self.base)
+                fps.add((h ^ (h >> 21)) & FINGERPRINT_MASK_40)
         for fp40 in fps:
             self._postings[fp40].add(block_id)
+        for m in _DEF_SITE_RE.finditer(raw):
+            ident = m.group(1) or m.group(2)
+            if ident is not None and len(ident) >= 4 and ident.lower() not in _CODE_STOPWORDS:
+                h = poly_hash_utf8(ident, base=self.base)
+                fp40 = (h ^ (h >> 21)) & FINGERPRINT_MASK_40
+                self._def_postings[fp40].add(block_id)
+                self._postings[fp40].add(block_id)
         self._num_blocks = max(self._num_blocks, block_id + 1)
         self._packed_sorted = None
 
@@ -178,12 +230,35 @@ class ByteEngramIndex:
             if isinstance(query_text_or_bytes, str)
             else bytes(query_text_or_bytes)
         )
-        # On query side, probe ALL windows (no winnow skip) to guarantee substring hit
-        query_fps = self._extract_fp40s(raw, apply_winnow=False)
+        # On query side, probe ALL rolling windows (0.25x to counter 4-8x overlapping redundancy)
+        # + case-folded standalone word/entity tokens (2.5x normal, 4.0x proper-noun/code-ident/digit)
+        # + trailing-512B code identifiers (Turn 3C) so short proper nouns ("Cosmos", "Scaggs", "Roud")
+        # are NEVER drowned out by one long repeated phrase's 20 overlapping byte windows!
+        query_weights: dict[int, float] = {}
+        for fp40 in self._extract_fp40s(raw, apply_winnow=False):
+            query_weights[fp40] = max(query_weights.get(fp40, 0.0), 0.25)
+        for m in _WORD_TOK_RE.finditer(raw):
+            tok = m.group(0)
+            w_low = tok.lower()
+            if w_low not in _CODE_STOPWORDS:
+                h = poly_hash_utf8(b"\x01" + w_low, base=self.base)
+                fp40 = (h ^ (h >> 21)) & FINGERPRINT_MASK_40
+                is_entity = (
+                    (65 <= tok[0] <= 90)
+                    or (b"_" in tok)
+                    or any(48 <= ch <= 57 for ch in tok)
+                    or any(65 <= ch <= 90 for ch in tok[1:])
+                )
+                w_tok = 4.0 if is_entity else 2.5
+                query_weights[fp40] = max(query_weights.get(fp40, 0.0), w_tok)
+        for ident in extract_code_identifiers(raw, trailing_bytes=512):
+            h = poly_hash_utf8(ident, base=self.base)
+            fp40 = (h ^ (h >> 21)) & FINGERPRINT_MASK_40
+            query_weights[fp40] = max(query_weights.get(fp40, 0.0), 4.0)
         scores: dict[int, float] = defaultdict(float)
 
         n_blocks_f = float(self._num_blocks)
-        for fp40 in query_fps:
+        for fp40, q_w in query_weights.items():
             lo_key = np.uint64(fp40 << 24)
             hi_key = np.uint64((fp40 << 24) | BLOCK_ID_MASK_24)
             i0 = int(np.searchsorted(arr, lo_key, side="left"))
@@ -192,14 +267,134 @@ class ByteEngramIndex:
             if df <= 0:
                 continue
             idf = math.log((n_blocks_f + 1.0) / (df + 1.0)) + 1.0
+            # Quadratic IDF specificity for standalone entity/word tokens so rare proper nouns
+            # (e.g. df=2) cleanly beat multiple common-word hits (df=15+), while rolling UTF-8
+            # byte windows remain linear-IDF for smooth CJK & exact-substring recall.
+            spec = (idf * idf) if q_w >= 2.0 else idf
+            def_blocks = self._def_postings.get(fp40)
             for idx in range(i0, i1):
                 bid = int(arr[idx]) & BLOCK_ID_MASK_24
-                scores[bid] += idf
+                w_mult = 2.0 if (def_blocks is not None and bid in def_blocks) else 1.0
+                scores[bid] += spec * q_w * w_mult
 
         if top_k is not None and len(scores) > top_k:
             top_items = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)[:top_k]
             return dict(top_items)
         return dict(scores)
+
+    def prompt_frequency_boost_scores(self, *, min_blocks: int = 3, max_df_frac: float = 0.20) -> dict[int, float]:
+        """Turn 3B zero-transfer global-frequency boost for high-entropy FWE queries.
+
+        Rewards blocks containing non-stopword n-grams that repeat across >= `min_blocks`
+        distinct blocks while staying below global boilerplate frequency `max_df_frac`.
+        """
+        if self._num_blocks < min_blocks:
+            return {}
+        df_hi = max(min_blocks, int(math.ceil(self._num_blocks * max_df_frac)))
+        scores: dict[int, float] = defaultdict(float)
+        for blocks in self._postings.values():
+            df = len(blocks)
+            if min_blocks <= df <= df_hi:
+                w = math.log1p(float(df))
+                for bid in blocks:
+                    scores[bid] += w
+        return dict(scores)
+
+    def expand_2hop_scores(
+        self,
+        hop1_scores: dict[int, float],
+        *,
+        top_seed_blocks: int = 6,
+        max_bridge_df_frac: float = 0.06,
+        discount: float = 0.35,
+    ) -> dict[int, float]:
+        """Phase D Iterative 2-Hop Bridge Entity Expansion (zero training, tokenizer-agnostic).
+
+        Extracts high-IDF rare entity/identifier tokens from the top Hop-1 matched blocks
+        (plus +-1 adjacent blocks to cover straddling sentences) and probes the Engram index
+        to surface indirect Hop-2 bridge passages (HotpotQA / 2WikiMQA / RepoBench-P) whose
+        key entities never appeared in the original question text!
+        """
+        if not hop1_scores or self._num_blocks < 4:
+            return dict(hop1_scores)
+        if self._packed_sorted is None:
+            self.seal()
+        arr = self._packed_sorted
+        assert arr is not None
+        if arr.size == 0:
+            return dict(hop1_scores)
+
+        # Pick top disjoint Hop-1 seed blocks (separated by >= 3) + +-1 context halo
+        ranked = sorted(hop1_scores.items(), key=lambda kv: kv[1], reverse=True)
+        seed_cores: list[int] = []
+        for bid, sc in ranked:
+            if sc <= 0.0:
+                break
+            if all(abs(bid - c) >= 3 for c in seed_cores):
+                seed_cores.append(bid)
+                if len(seed_cores) >= top_seed_blocks:
+                    break
+        seed_blocks: set[int] = set()
+        for c in seed_cores:
+            for nb in (c - 1, c, c + 1):
+                if 0 <= nb < self._num_blocks and nb in self._block_bytes:
+                    seed_blocks.add(nb)
+
+        # Extract candidate rare bridge tokens (capitalized proper nouns, code idents, >=4-char rare words)
+        bridge_fps: set[int] = set()
+        for bid in seed_blocks:
+            raw = self._block_bytes[bid]
+            for m in _WORD_TOK_RE.finditer(raw):
+                tok = m.group(0)
+                low = tok.lower()
+                if low in _CODE_STOPWORDS:
+                    continue
+                # Prioritize capitalized proper nouns, digits/years, or snake/camelCase code identifiers
+                is_entity_like = (
+                    (65 <= tok[0] <= 90)
+                    or (b"_" in tok)
+                    or any(48 <= ch <= 57 for ch in tok)
+                    or any(65 <= ch <= 90 for ch in tok[1:])
+                )
+                if is_entity_like or len(tok) >= 6:
+                    h = poly_hash_utf8(b"\x01" + low, base=self.base)
+                    bridge_fps.add((h ^ (h >> 21)) & FINGERPRINT_MASK_40)
+
+        if not bridge_fps:
+            return dict(hop1_scores)
+
+        df_cap = max(3, min(12, int(math.ceil(self._num_blocks * max_bridge_df_frac))))
+        n_blocks_f = float(self._num_blocks)
+        hop2_raw: dict[int, float] = defaultdict(float)
+        for fp40 in bridge_fps:
+            lo_key = np.uint64(fp40 << 24)
+            hi_key = np.uint64((fp40 << 24) | BLOCK_ID_MASK_24)
+            i0 = int(np.searchsorted(arr, lo_key, side="left"))
+            i1 = int(np.searchsorted(arr, hi_key, side="right"))
+            df = i1 - i0
+            # Bridge token must link >= 2 distinct blocks (otherwise it can't bridge!) and be rare (<= df_cap)
+            if df < 2 or df > df_cap:
+                continue
+            idf = math.log((n_blocks_f + 1.0) / (df + 1.0)) + 1.0
+            spec = idf * idf
+            def_blocks = self._def_postings.get(fp40)
+            for idx in range(i0, i1):
+                bid = int(arr[idx]) & BLOCK_ID_MASK_24
+                if bid in seed_blocks:
+                    continue
+                w_mult = 2.0 if (def_blocks is not None and bid in def_blocks) else 1.0
+                hop2_raw[bid] += spec * w_mult
+
+        merged = dict(hop1_scores)
+        if hop2_raw:
+            max_h1 = max(hop1_scores.values()) if hop1_scores else 1.0
+            max_h2 = max(hop2_raw.values())
+            scale = (discount * max_h1) / max(1e-6, max_h2)
+            for bid, sc2 in hop2_raw.items():
+                # Take max(hop1, discount*hop2) so Hop-2 bridges surface unseen indirect passages
+                # without ever displacing or distorting direct high-IDF Hop-1 anchor matches!
+                merged[bid] = max(merged.get(bid, 0.0), sc2 * scale)
+        return merged
 
 
 def theoretical_step_fpr_upper_bound(

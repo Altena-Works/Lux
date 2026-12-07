@@ -1,0 +1,1598 @@
+[
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_HotpotQA",
+    "domain": "LBv1_HotpotQA",
+    "id": "hotpotqa_0_a30caa5d",
+    "metric": "qa_f1",
+    "tokens": 9326,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "The Rebirth",
+      "prompt_tokens": 9326.0,
+      "ttft_s": 3.3617475999926683,
+      "decode_tok_s": 15.576073281993578,
+      "peak_vram_gb": 9.35425329208374,
+      "resident_kv_slots": 9329.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Fitz and the Tantrums",
+      "prompt_tokens": 9326.0,
+      "ttft_s": 3.162536599993473,
+      "decode_tok_s": 15.74046757252,
+      "peak_vram_gb": 9.23558235168457,
+      "resident_kv_slots": 1283.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_HotpotQA",
+    "domain": "LBv1_HotpotQA",
+    "id": "hotpotqa_1_fddb2049",
+    "metric": "qa_f1",
+    "tokens": 9411,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Formula E",
+      "prompt_tokens": 9411.0,
+      "ttft_s": 2.0091325000103097,
+      "decode_tok_s": 20.743961433559573,
+      "peak_vram_gb": 9.355230808258057,
+      "resident_kv_slots": 9413.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 7.4074074074074066,
+      "answer": "Based on the text provided, there is no information regarding who substituted for Simon Pagenaud or what championship that person secured a contract for in 201",
+      "prompt_tokens": 9411.0,
+      "ttft_s": 2.7721191000018734,
+      "decode_tok_s": 18.0771790472459,
+      "peak_vram_gb": 9.235583305358887,
+      "resident_kv_slots": 1309.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_HotpotQA",
+    "domain": "LBv1_HotpotQA",
+    "id": "hotpotqa_2_81d43196",
+    "metric": "qa_f1",
+    "tokens": 9525,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "100 metres",
+      "prompt_tokens": 9525.0,
+      "ttft_s": 2.071210099995369,
+      "decode_tok_s": 20.330657820678812,
+      "peak_vram_gb": 9.355231285095215,
+      "resident_kv_slots": 9529.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "100 metres",
+      "prompt_tokens": 9525.0,
+      "ttft_s": 2.7569557999959216,
+      "decode_tok_s": 19.31748430287454,
+      "peak_vram_gb": 9.235583782196045,
+      "resident_kv_slots": 1311.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_HotpotQA",
+    "domain": "LBv1_HotpotQA",
+    "id": "hotpotqa_3_bcd98af3",
+    "metric": "qa_f1",
+    "tokens": 9507,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "2006",
+      "prompt_tokens": 9507.0,
+      "ttft_s": 2.058795899996767,
+      "decode_tok_s": 21.81774546387525,
+      "peak_vram_gb": 9.355231285095215,
+      "resident_kv_slots": 9511.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "2006",
+      "prompt_tokens": 9507.0,
+      "ttft_s": 2.9054430999967735,
+      "decode_tok_s": 16.42616030279072,
+      "peak_vram_gb": 9.235583782196045,
+      "resident_kv_slots": 1377.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_HotpotQA",
+    "domain": "LBv1_HotpotQA",
+    "id": "hotpotqa_4_b84411ac",
+    "metric": "qa_f1",
+    "tokens": 8110,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Jānis Strazdiņš",
+      "prompt_tokens": 8110.0,
+      "ttft_s": 1.7414984999923036,
+      "decode_tok_s": 19.880187083196063,
+      "peak_vram_gb": 9.355220794677734,
+      "resident_kv_slots": 8118.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "No one. **Cosmos** is a 1980 science fiction television series created by Douglas Adams; it is not a musical group or an organization",
+      "prompt_tokens": 8110.0,
+      "ttft_s": 2.4881554000021424,
+      "decode_tok_s": 13.26392762148307,
+      "peak_vram_gb": 9.227867603302002,
+      "resident_kv_slots": 1142.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_HotpotQA",
+    "domain": "LBv1_HotpotQA",
+    "id": "hotpotqa_5_6320310a",
+    "metric": "qa_f1",
+    "tokens": 9317,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "821",
+      "prompt_tokens": 9317.0,
+      "ttft_s": 2.0287600999872666,
+      "decode_tok_s": 9.523682541218262,
+      "peak_vram_gb": 9.35522985458374,
+      "resident_kv_slots": 9320.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "The nursery rhyme \"What Are Little Girls Made Of?\" is not listed in the Roud Folk Song Index. The Roud Index primarily catalogs traditional American and British",
+      "prompt_tokens": 9317.0,
+      "ttft_s": 2.973850299982587,
+      "decode_tok_s": 17.912436509428698,
+      "peak_vram_gb": 9.23558235168457,
+      "resident_kv_slots": 1285.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_2WikiMQA",
+    "domain": "LBv1_2WikiMQA",
+    "id": "2wikimqa_0_5ff6349e",
+    "metric": "qa_f1",
+    "tokens": 10093,
+    "full_kv": {
+      "oom": false,
+      "score": 25.0,
+      "answer": "Magdalene Sibylle of Holstein-Gottorp",
+      "prompt_tokens": 10093.0,
+      "ttft_s": 2.120066300005419,
+      "decode_tok_s": 23.2021208291424,
+      "peak_vram_gb": 9.36266040802002,
+      "resident_kv_slots": 10105.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 9.523809523809524,
+      "answer": "Based on the text provided, there is no mention of **Louise of Mecklenburg-Güstrow** or her mother-in-law. The text details",
+      "prompt_tokens": 10093.0,
+      "ttft_s": 2.959890300000552,
+      "decode_tok_s": 18.263935325586612,
+      "peak_vram_gb": 9.235588073730469,
+      "resident_kv_slots": 1389.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_2WikiMQA",
+    "domain": "LBv1_2WikiMQA",
+    "id": "2wikimqa_1_76a7a3db",
+    "metric": "qa_f1",
+    "tokens": 9735,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "No",
+      "prompt_tokens": 9735.0,
+      "ttft_s": 2.059026000002632,
+      "decode_tok_s": 22.86048700877998,
+      "peak_vram_gb": 9.355233192443848,
+      "resident_kv_slots": 9736.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "No, H. H. Hunnewell and Bob Flanigan (Singer) are not of the same nationality.\n\n*   **H. H",
+      "prompt_tokens": 9735.0,
+      "ttft_s": 2.8514947000076063,
+      "decode_tok_s": 18.323504681856146,
+      "peak_vram_gb": 9.235585689544678,
+      "resident_kv_slots": 1339.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_2WikiMQA",
+    "domain": "LBv1_2WikiMQA",
+    "id": "2wikimqa_2_f77d9c5f",
+    "metric": "qa_f1",
+    "tokens": 8679,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Vasantha Raagam",
+      "prompt_tokens": 8679.0,
+      "ttft_s": 1.8148077999940142,
+      "decode_tok_s": 21.163179115785816,
+      "peak_vram_gb": 9.355225086212158,
+      "resident_kv_slots": 8684.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Vasantha Raagam",
+      "prompt_tokens": 8679.0,
+      "ttft_s": 2.6664192999887746,
+      "decode_tok_s": 20.345913075846603,
+      "peak_vram_gb": 9.235577583312988,
+      "resident_kv_slots": 1208.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_2WikiMQA",
+    "domain": "LBv1_2WikiMQA",
+    "id": "2wikimqa_3_e5eb5e52",
+    "metric": "qa_f1",
+    "tokens": 8469,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Pliska",
+      "prompt_tokens": 8469.0,
+      "ttft_s": 1.817433299991535,
+      "decode_tok_s": 19.132311414119712,
+      "peak_vram_gb": 9.355223655700684,
+      "resident_kv_slots": 8471.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on historical records, **Boris I of Bulgaria** (also known as Boris the Great) died in **Pliska**, the capital of the First Bulgarian",
+      "prompt_tokens": 8469.0,
+      "ttft_s": 2.4950742999790236,
+      "decode_tok_s": 18.668014964172254,
+      "peak_vram_gb": 9.235576152801514,
+      "resident_kv_slots": 1179.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_2WikiMQA",
+    "domain": "LBv1_2WikiMQA",
+    "id": "2wikimqa_4_7c0b13a8",
+    "metric": "qa_f1",
+    "tokens": 9031,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Cipriano Castro",
+      "prompt_tokens": 9031.0,
+      "ttft_s": 1.9294438000069931,
+      "decode_tok_s": 17.622648344338447,
+      "peak_vram_gb": 9.355227947235107,
+      "resident_kv_slots": 9036.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 26.66666666666667,
+      "answer": "Cipriano Castro was born first.\n\n*   **Cipriano Castro** was born on **October 1, 1819",
+      "prompt_tokens": 9031.0,
+      "ttft_s": 2.721026300016092,
+      "decode_tok_s": 18.622157073120707,
+      "peak_vram_gb": 9.235580444335938,
+      "resident_kv_slots": 1251.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_2WikiMQA",
+    "domain": "LBv1_2WikiMQA",
+    "id": "2wikimqa_5_d65eba4a",
+    "metric": "qa_f1",
+    "tokens": 9791,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Johnny Ekström",
+      "prompt_tokens": 9791.0,
+      "ttft_s": 2.078292499994859,
+      "decode_tok_s": 18.736363439335612,
+      "peak_vram_gb": 9.355233192443848,
+      "resident_kv_slots": 9795.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Johnny Ekström",
+      "prompt_tokens": 9791.0,
+      "ttft_s": 2.8421701999905054,
+      "decode_tok_s": 19.328797829670787,
+      "peak_vram_gb": 9.235585689544678,
+      "resident_kv_slots": 1423.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_MultiFieldQA",
+    "domain": "LBv1_MultiFieldQA",
+    "id": "multifieldqa_en_0_3c8e9fef",
+    "metric": "qa_f1",
+    "tokens": 8061,
+    "full_kv": {
+      "oom": false,
+      "score": 47.61904761904762,
+      "answer": "By keeping deploying and harvesting your bases.",
+      "prompt_tokens": 8061.0,
+      "ttft_s": 1.6645068999787327,
+      "decode_tok_s": 23.380368790364052,
+      "peak_vram_gb": 9.355220317840576,
+      "resident_kv_slots": 8069.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 48.97959183673469,
+      "answer": "In the early levels, you can level up by **keeping deploying and harvesting your bases**. This action earns you XP (experience points), which proves your loyalt",
+      "prompt_tokens": 8061.0,
+      "ttft_s": 2.3426060999918263,
+      "decode_tok_s": 17.774542622907727,
+      "peak_vram_gb": 9.227729797363281,
+      "resident_kv_slots": 1271.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_MultiFieldQA",
+    "domain": "LBv1_MultiFieldQA",
+    "id": "multifieldqa_en_1_690d6407",
+    "metric": "qa_f1",
+    "tokens": 7236,
+    "full_kv": {
+      "oom": false,
+      "score": 21.052631578947366,
+      "answer": "A media application determines the context of an event by using a content-recognition module or algorithm to process data associated with the event. This proces",
+      "prompt_tokens": 7236.0,
+      "ttft_s": 1.5003781999985222,
+      "decode_tok_s": 23.213945622942962,
+      "peak_vram_gb": 9.355214595794678,
+      "resident_kv_slots": 7284.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 5.714285714285714,
+      "answer": "Based on the text provided, a media application determines the context of an event by using **processing circuitry** (such as microprocessors, microcontrollers,",
+      "prompt_tokens": 7236.0,
+      "ttft_s": 2.146054099983303,
+      "decode_tok_s": 19.054139041300022,
+      "peak_vram_gb": 9.227724075317383,
+      "resident_kv_slots": 1026.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_MultiFieldQA",
+    "domain": "LBv1_MultiFieldQA",
+    "id": "multifieldqa_en_2_6b357314",
+    "metric": "qa_f1",
+    "tokens": 7500,
+    "full_kv": {
+      "oom": false,
+      "score": 56.60377358490566,
+      "answer": "SNNs have the potential to serve as promising candidates to better model and explain the functional hierarchy and mechanisms of the visual system. They are more",
+      "prompt_tokens": 7500.0,
+      "ttft_s": 1.5771994999959134,
+      "decode_tok_s": 20.828925267457286,
+      "peak_vram_gb": 9.35521650314331,
+      "resident_kv_slots": 7548.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 29.166666666666664,
+      "answer": "Based on the provided text, the potential of Spiking Neural Networks (SNNs) in modeling the visual system lies in their ability to mimic the biological mechanis",
+      "prompt_tokens": 7500.0,
+      "ttft_s": 2.3107718999963254,
+      "decode_tok_s": 18.046236940444775,
+      "peak_vram_gb": 9.227725982666016,
+      "resident_kv_slots": 1066.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_MultiFieldQA",
+    "domain": "LBv1_MultiFieldQA",
+    "id": "multifieldqa_en_3_3a63a9ca",
+    "metric": "qa_f1",
+    "tokens": 8491,
+    "full_kv": {
+      "oom": false,
+      "score": 83.87096774193549,
+      "answer": "Toby Schindelbeck observes that the police say they aren't paid enough to enforce the laws in the streets.",
+      "prompt_tokens": 8491.0,
+      "ttft_s": 1.7688865999807604,
+      "decode_tok_s": 24.141486745965015,
+      "peak_vram_gb": 9.355223655700684,
+      "resident_kv_slots": 8514.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 20.689655172413794,
+      "answer": "Toby Schindelbeck observes that the police are not behaving professionally or holding anyone accountable.",
+      "prompt_tokens": 8491.0,
+      "ttft_s": 2.7301969999971334,
+      "decode_tok_s": 20.29461237827574,
+      "peak_vram_gb": 9.235576152801514,
+      "resident_kv_slots": 1257.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_MultiFieldQA",
+    "domain": "LBv1_MultiFieldQA",
+    "id": "multifieldqa_en_4_f9e0095a",
+    "metric": "qa_f1",
+    "tokens": 8648,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "62",
+      "prompt_tokens": 8648.0,
+      "ttft_s": 1.839097899995977,
+      "decode_tok_s": 12.81945275046033,
+      "peak_vram_gb": 9.355225086212158,
+      "resident_kv_slots": 8650.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "62",
+      "prompt_tokens": 8648.0,
+      "ttft_s": 2.5906254000146873,
+      "decode_tok_s": 17.904894573209543,
+      "peak_vram_gb": 9.235577583312988,
+      "resident_kv_slots": 1356.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_MultiFieldQA",
+    "domain": "LBv1_MultiFieldQA",
+    "id": "multifieldqa_en_5_032ee144",
+    "metric": "qa_f1",
+    "tokens": 9181,
+    "full_kv": {
+      "oom": false,
+      "score": 21.05263157894737,
+      "answer": "The function $\\beta(r)$ is determined by applying the simplified vacuum Einstein equation (the Baez-Bunn equation), which states that the second derivative of t",
+      "prompt_tokens": 9181.0,
+      "ttft_s": 1.9738386000099126,
+      "decode_tok_s": 21.430000733198167,
+      "peak_vram_gb": 9.355228900909424,
+      "resident_kv_slots": 9229.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 6.060606060606061,
+      "answer": "Based on the text provided, the function **beta(r)** is **not mentioned**.\n\nThe text discusses the derivation of the Schwarzschild metric (or a similar static, ",
+      "prompt_tokens": 9181.0,
+      "ttft_s": 2.64272340000025,
+      "decode_tok_s": 16.130206250872867,
+      "peak_vram_gb": 9.235581398010254,
+      "resident_kv_slots": 1277.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_RepoBenchP",
+    "domain": "LBv1_RepoBenchP",
+    "id": "repobench-p_0_fac2252a",
+    "metric": "code_sim",
+    "tokens": 8970,
+    "full_kv": {
+      "oom": false,
+      "score": 22.22222222222222,
+      "answer": "class Meta:\n        model = Progress\n        fields = ['year', 'fiscal_year', 'value', 'area_code', 'area_name', 'area_type_code', 'area_type",
+      "prompt_tokens": 8970.0,
+      "ttft_s": 1.9666380000126082,
+      "decode_tok_s": 22.316162106541814,
+      "peak_vram_gb": 9.35522747039795,
+      "resident_kv_slots": 9010.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 22.22222222222222,
+      "answer": "```python\nclass Meta:\n    model = AreaType\n    fields = ['__all__']\n```",
+      "prompt_tokens": 8970.0,
+      "ttft_s": 2.5068763000017498,
+      "decode_tok_s": 17.54976847313521,
+      "peak_vram_gb": 9.227962970733643,
+      "resident_kv_slots": 1251.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_RepoBenchP",
+    "domain": "LBv1_RepoBenchP",
+    "id": "repobench-p_1_f26ed782",
+    "metric": "code_sim",
+    "tokens": 10290,
+    "full_kv": {
+      "oom": false,
+      "score": 22.429906542056074,
+      "answer": "String className = type.getQualifiedName().toString();",
+      "prompt_tokens": 10290.0,
+      "ttft_s": 2.1951516999979503,
+      "decode_tok_s": 23.407899977683993,
+      "peak_vram_gb": 9.378917694091797,
+      "resident_kv_slots": 10300.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 22.429906542056074,
+      "answer": "```java\n    String className = type.getQualifiedName().toString();\n    String companionClassName = className + \"Adapter\";\n\n    // Generate the companion class\n ",
+      "prompt_tokens": 10290.0,
+      "ttft_s": 2.901966099976562,
+      "decode_tok_s": 16.717849058255872,
+      "peak_vram_gb": 9.235589504241943,
+      "resident_kv_slots": 1412.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_RepoBenchP",
+    "domain": "LBv1_RepoBenchP",
+    "id": "repobench-p_2_5e748a1d",
+    "metric": "code_sim",
+    "tokens": 10057,
+    "full_kv": {
+      "oom": false,
+      "score": 95.41284403669725,
+      "answer": "public static Fog convert(FogDescriptor descriptor) {\n    return new Fog();\n}",
+      "prompt_tokens": 10057.0,
+      "ttft_s": 2.147941400005948,
+      "decode_tok_s": 20.273308983326494,
+      "peak_vram_gb": 9.36059856414795,
+      "resident_kv_slots": 10075.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "// Fog\n    // ...",
+      "prompt_tokens": 10057.0,
+      "ttft_s": 3.004870100005064,
+      "decode_tok_s": 11.1531191276781,
+      "peak_vram_gb": 9.235588073730469,
+      "resident_kv_slots": 1383.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_RepoBenchP",
+    "domain": "LBv1_RepoBenchP",
+    "id": "repobench-p_3_a687e5b9",
+    "metric": "code_sim",
+    "tokens": 10252,
+    "full_kv": {
+      "oom": false,
+      "score": 46.15384615384615,
+      "answer": "self.assertEqual(\n            _environment_to_string(NonDictItems()),\n            u\"e=f\\0g=h\\0\\0\")",
+      "prompt_tokens": 10252.0,
+      "ttft_s": 2.2279837999958545,
+      "decode_tok_s": 20.923815758736524,
+      "peak_vram_gb": 9.377406120300293,
+      "resident_kv_slots": 10282.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 17.28395061728395,
+      "answer": "def test_type_check_for_environment_key(self):\n    class NonDictKey(object):\n        def __getitem__(self, key):\n            return \"value\"\n\n    self.assertRais",
+      "prompt_tokens": 10252.0,
+      "ttft_s": 2.9343353000003844,
+      "decode_tok_s": 18.370753026422065,
+      "peak_vram_gb": 9.235589504241943,
+      "resident_kv_slots": 1402.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_RepoBenchP",
+    "domain": "LBv1_RepoBenchP",
+    "id": "repobench-p_4_c9d18c0b",
+    "metric": "code_sim",
+    "tokens": 8999,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "state = stateFactory.createState(VastAdInteractionSandBoxState.class);",
+      "prompt_tokens": 8999.0,
+      "ttft_s": 1.9014975000172853,
+      "decode_tok_s": 20.088719822695545,
+      "peak_vram_gb": 9.35522747039795,
+      "resident_kv_slots": 9014.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "//vast sandbox",
+      "prompt_tokens": 8999.0,
+      "ttft_s": 2.6403672999877017,
+      "decode_tok_s": 18.094416666797063,
+      "peak_vram_gb": 9.23557996749878,
+      "resident_kv_slots": 1246.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_RepoBenchP",
+    "domain": "LBv1_RepoBenchP",
+    "id": "repobench-p_5_08e95c1f",
+    "metric": "code_sim",
+    "tokens": 9438,
+    "full_kv": {
+      "oom": false,
+      "score": 61.65413533834586,
+      "answer": "ShareUtil.sharePicture(mActivity, picture.getPics()[0], \"分享自煎蛋 \" + picture.getComment_ID());",
+      "prompt_tokens": 9438.0,
+      "ttft_s": 1.9688436999858823,
+      "decode_tok_s": 19.190027326725673,
+      "peak_vram_gb": 9.355230808258057,
+      "resident_kv_slots": 9463.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 17.24137931034483,
+      "answer": "```java\n                    if (which == 0) {\n                        // Handle share action\n                        Intent shareIntent = new Intent(Intent.ACTI",
+      "prompt_tokens": 9438.0,
+      "ttft_s": 2.727691000007326,
+      "decode_tok_s": 17.67227273856291,
+      "peak_vram_gb": 9.227740287780762,
+      "resident_kv_slots": 1302.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_GovReport",
+    "domain": "LBv1_GovReport",
+    "id": "gov_report_0_bb6b4c93",
+    "metric": "rouge_l",
+    "tokens": 7673,
+    "full_kv": {
+      "oom": false,
+      "score": 12.271973466003317,
+      "answer": "This report analyzes the financial trajectory of the Black Lung Disability Trust Fund, projecting that scheduled tax rate reductions and declining coal producti",
+      "prompt_tokens": 7673.0,
+      "ttft_s": 1.617374599998584,
+      "decode_tok_s": 21.813908180849268,
+      "peak_vram_gb": 9.355217456817627,
+      "resident_kv_slots": 7799.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 6.164383561643835,
+      "answer": "The provided text does not contain a government report on Black lung benefits; instead, it is a fragmented collection of excerpts from a different document rega",
+      "prompt_tokens": 7673.0,
+      "ttft_s": 2.2960543999797665,
+      "decode_tok_s": 20.437902054506566,
+      "peak_vram_gb": 9.227726936340332,
+      "resident_kv_slots": 1215.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_GovReport",
+    "domain": "LBv1_GovReport",
+    "id": "gov_report_1_a61971d6",
+    "metric": "rouge_l",
+    "tokens": 8094,
+    "full_kv": {
+      "oom": false,
+      "score": 15.64245810055866,
+      "answer": "This report outlines the range of federal financial assistance programs available to individuals, households, state and local governments, and businesses follow",
+      "prompt_tokens": 8094.0,
+      "ttft_s": 1.7071792000206187,
+      "decode_tok_s": 23.11372154399079,
+      "peak_vram_gb": 9.355220794677734,
+      "resident_kv_slots": 8219.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 18.674698795180724,
+      "answer": "The report outlines the extensive range of federal assistance available to individual survivors, state and local governments, and nongovernmental entities follo",
+      "prompt_tokens": 8094.0,
+      "ttft_s": 2.4178948999906424,
+      "decode_tok_s": 17.58360457817393,
+      "peak_vram_gb": 9.22773027420044,
+      "resident_kv_slots": 1347.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_GovReport",
+    "domain": "LBv1_GovReport",
+    "id": "gov_report_2_e71b3d54",
+    "metric": "rouge_l",
+    "tokens": 6523,
+    "full_kv": {
+      "oom": false,
+      "score": 11.86161449752883,
+      "answer": "The U.S. Postal Service (USPS) relies heavily on scanning technology to track its growing volume of competitive products, which now generate nearly 28% of its m",
+      "prompt_tokens": 6523.0,
+      "ttft_s": 1.3466353999974672,
+      "decode_tok_s": 26.40903800679318,
+      "peak_vram_gb": 9.35520887374878,
+      "resident_kv_slots": 6637.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 10.749185667752444,
+      "answer": "The report details the Government Accountability Office's (GAO) review of the United States Postal Service (USPS) regarding its scanning procedures and internal",
+      "prompt_tokens": 6523.0,
+      "ttft_s": 1.8172682000149507,
+      "decode_tok_s": 17.79185681997814,
+      "peak_vram_gb": 9.227718353271484,
+      "resident_kv_slots": 1187.5
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_GovReport",
+    "domain": "LBv1_GovReport",
+    "id": "gov_report_3_df430577",
+    "metric": "rouge_l",
+    "tokens": 6633,
+    "full_kv": {
+      "oom": false,
+      "score": 8.264462809917356,
+      "answer": "The Senate confirmation process, mandated by the Constitution, allows the Senate to review presidential nominees for qualifications, conflicts of interest, and ",
+      "prompt_tokens": 6633.0,
+      "ttft_s": 1.3795582000166178,
+      "decode_tok_s": 22.692879752330093,
+      "peak_vram_gb": 9.355209827423096,
+      "resident_kv_slots": 6752.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 8.955223880597014,
+      "answer": "The report outlines the Senate's role in confirming presidential nominations, detailing the \"advice and consent\" process where the Senate reviews candidates, ho",
+      "prompt_tokens": 6633.0,
+      "ttft_s": 2.1594860999903176,
+      "decode_tok_s": 21.395439658960424,
+      "peak_vram_gb": 9.2277193069458,
+      "resident_kv_slots": 1201.25
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_GovReport",
+    "domain": "LBv1_GovReport",
+    "id": "gov_report_4_38a5830e",
+    "metric": "rouge_l",
+    "tokens": 7263,
+    "full_kv": {
+      "oom": false,
+      "score": 10.543657331136739,
+      "answer": "This report details the administration of the Supplemental Nutrition Assistance Program (SNAP), outlining the roles of the USDA's Food and Nutrition Service (FN",
+      "prompt_tokens": 7263.0,
+      "ttft_s": 1.5629277999978513,
+      "decode_tok_s": 23.99269842214265,
+      "peak_vram_gb": 9.355214595794678,
+      "resident_kv_slots": 7391.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 9.634551495016613,
+      "answer": "The report outlines the U.S. government's efforts to manage the Supplemental Nutrition Assistance Program (SNAP), covering its administration, fraud prevention,",
+      "prompt_tokens": 7263.0,
+      "ttft_s": 2.263128999999026,
+      "decode_tok_s": 21.287098134571373,
+      "peak_vram_gb": 9.227724075317383,
+      "resident_kv_slots": 1279.0
+    }
+  },
+  {
+    "suite": "LongBench-v1",
+    "group": "LBv1_GovReport",
+    "domain": "LBv1_GovReport",
+    "id": "gov_report_5_051da025",
+    "metric": "rouge_l",
+    "tokens": 7133,
+    "full_kv": {
+      "oom": false,
+      "score": 13.376835236541599,
+      "answer": "This report details the Department of Health and Human Services (HHS) efforts to expand access to Medication-Assisted Treatment (MAT) for opioid use disorders t",
+      "prompt_tokens": 7133.0,
+      "ttft_s": 1.462182599992957,
+      "decode_tok_s": 22.211080434836344,
+      "peak_vram_gb": 9.355213642120361,
+      "resident_kv_slots": 7261.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 11.55115511551155,
+      "answer": "The report highlights the critical need for the Department of Health and Human Services (HHS) to establish clear performance measures and specific timeframes to",
+      "prompt_tokens": 7133.0,
+      "ttft_s": 2.1750576999911573,
+      "decode_tok_s": 17.026535437349413,
+      "peak_vram_gb": 9.227723121643066,
+      "resident_kv_slots": 1339.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "domain": "Single-Document QA",
+    "id": "lbv2_66ebca1e5a",
+    "metric": "mcq",
+    "tokens": 18057,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Answer: B",
+      "prompt_tokens": 18057.0,
+      "ttft_s": 4.1705142999999225,
+      "decode_tok_s": 18.196905068815614,
+      "peak_vram_gb": 10.034751892089844,
+      "resident_kv_slots": 18060.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the analysis of the options provided against the context of Beijing's recent development",
+      "prompt_tokens": 18057.0,
+      "ttft_s": 5.290989699977217,
+      "decode_tok_s": 20.804905380643685,
+      "peak_vram_gb": 9.267019748687744,
+      "resident_kv_slots": 2379.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "domain": "Single-Document QA",
+    "id": "lbv2_66eefa2f82",
+    "metric": "mcq",
+    "tokens": 27107,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "To answer this question, we need to calculate the revenue share of the top ten",
+      "prompt_tokens": 27107.0,
+      "ttft_s": 6.72531650000019,
+      "decode_tok_s": 14.477764416094107,
+      "peak_vram_gb": 10.79270076751709,
+      "resident_kv_slots": 27123.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on Sanofi's H1 2024 financial report and investor",
+      "prompt_tokens": 27107.0,
+      "ttft_s": 8.73408350002137,
+      "decode_tok_s": 20.171711695894906,
+      "peak_vram_gb": 9.339666843414307,
+      "resident_kv_slots": 3519.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "domain": "Multi-Document QA",
+    "id": "lbv2_66f96115bb",
+    "metric": "mcq",
+    "tokens": 22816,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Answer: D",
+      "prompt_tokens": 22816.0,
+      "ttft_s": 5.490038799995091,
+      "decode_tok_s": 15.058116803014617,
+      "peak_vram_gb": 10.43045425415039,
+      "resident_kv_slots": 22819.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "The correct answer is **D**.\n\n**Analysis:**\n\n*   **Context",
+      "prompt_tokens": 22816.0,
+      "ttft_s": 7.179484699998284,
+      "decode_tok_s": 16.78961562302087,
+      "peak_vram_gb": 9.282741069793701,
+      "resident_kv_slots": 2980.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "domain": "Multi-Document QA",
+    "id": "lbv2_66f95126bb",
+    "metric": "mcq",
+    "tokens": 29274,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Answer: C",
+      "prompt_tokens": 29274.0,
+      "ttft_s": 7.503508800000418,
+      "decode_tok_s": 12.067476501232534,
+      "peak_vram_gb": 10.974495887756348,
+      "resident_kv_slots": 29277.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the comparison between the \"Math-Shepherd\" and \"Let's",
+      "prompt_tokens": 29274.0,
+      "ttft_s": 9.417250399972545,
+      "decode_tok_s": 15.754716396209725,
+      "peak_vram_gb": 9.370328426361084,
+      "resident_kv_slots": 3782.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "domain": "Long In-context Learning",
+    "id": "lbv2_66ec3a4682",
+    "metric": "mcq",
+    "tokens": 26275,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Answer: A",
+      "prompt_tokens": 26275.0,
+      "ttft_s": 6.500842200010084,
+      "decode_tok_s": 14.21062803391645,
+      "peak_vram_gb": 10.721879959106445,
+      "resident_kv_slots": 26278.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the analysis of the options provided against standard analytical balance instruction manuals (specific",
+      "prompt_tokens": 26275.0,
+      "ttft_s": 7.956757200008724,
+      "decode_tok_s": 20.295515388772674,
+      "peak_vram_gb": 9.308744430541992,
+      "resident_kv_slots": 3415.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "domain": "Long In-context Learning",
+    "id": "lbv2_66ece35882",
+    "metric": "mcq",
+    "tokens": 30245,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the \"Statistical Calculations\" section in the User's Guide (",
+      "prompt_tokens": 30245.0,
+      "ttft_s": 7.798161399987293,
+      "decode_tok_s": 13.794350885809033,
+      "peak_vram_gb": 11.055488586425781,
+      "resident_kv_slots": 30261.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the function keys of the **Casio fx-911ES",
+      "prompt_tokens": 30245.0,
+      "ttft_s": 9.40132679999806,
+      "decode_tok_s": 20.171602342570395,
+      "peak_vram_gb": 9.370335578918457,
+      "resident_kv_slots": 3899.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "domain": "Long-dialogue History Understanding",
+    "id": "lbv2_671b1480bb",
+    "metric": "mcq",
+    "tokens": 29672,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "To determine which player won the most times, let's count the number of wins",
+      "prompt_tokens": 29672.0,
+      "ttft_s": 7.603319699992426,
+      "decode_tok_s": 13.785224479601483,
+      "peak_vram_gb": 11.007758140563965,
+      "resident_kv_slots": 29688.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the data provided in the JSON snippet, there is no information regarding individual",
+      "prompt_tokens": 29672.0,
+      "ttft_s": 9.207449000008637,
+      "decode_tok_s": 17.154414929732173,
+      "peak_vram_gb": 9.370331287384033,
+      "resident_kv_slots": 3931.5
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "domain": "Long-dialogue History Understanding",
+    "id": "lbv2_671b1335bb",
+    "metric": "mcq",
+    "tokens": 29091,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "A",
+      "prompt_tokens": 29091.0,
+      "ttft_s": 7.433938699978171,
+      "decode_tok_s": 12.37856626543686,
+      "peak_vram_gb": 10.956902503967285,
+      "resident_kv_slots": 29092.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the data provided in the JSON structure, specifically looking at the `records",
+      "prompt_tokens": 29091.0,
+      "ttft_s": 9.098259499995038,
+      "decode_tok_s": 16.51327553834565,
+      "peak_vram_gb": 9.37032699584961,
+      "resident_kv_slots": 4022.5
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "domain": "Code Repository Understanding",
+    "id": "lbv2_66f3ad9382",
+    "metric": "mcq",
+    "tokens": 33627,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Answer: C",
+      "prompt_tokens": 33627.0,
+      "ttft_s": 8.869036099989899,
+      "decode_tok_s": 12.377223103171367,
+      "peak_vram_gb": 11.33997631072998,
+      "resident_kv_slots": 33630.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "The correct answer is **B**.\n\n**Analysis of the options:**\n\n*",
+      "prompt_tokens": 33627.0,
+      "ttft_s": 10.801119799987646,
+      "decode_tok_s": 17.98610281255908,
+      "peak_vram_gb": 9.431049346923828,
+      "resident_kv_slots": 4327.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "domain": "Code Repository Understanding",
+    "id": "lbv2_6708a096bb",
+    "metric": "mcq",
+    "tokens": 26835,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "To determine the correct distribution, we must analyze the `allocate_chunks` method in",
+      "prompt_tokens": 26835.0,
+      "ttft_s": 6.677788400003919,
+      "decode_tok_s": 14.764894433347804,
+      "peak_vram_gb": 10.770602226257324,
+      "resident_kv_slots": 26851.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the constraints of the problem (total data = 300 units",
+      "prompt_tokens": 26835.0,
+      "ttft_s": 8.185984799987637,
+      "decode_tok_s": 20.42001156067982,
+      "peak_vram_gb": 9.33230447769165,
+      "resident_kv_slots": 3485.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "domain": "Long Structured Data Understanding",
+    "id": "lbv2_66ed2c8782",
+    "metric": "mcq",
+    "tokens": 19502,
+    "full_kv": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "D",
+      "prompt_tokens": 19502.0,
+      "ttft_s": 4.516394999984186,
+      "decode_tok_s": 11.66821659627223,
+      "peak_vram_gb": 10.15149974822998,
+      "resident_kv_slots": 19503.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "D",
+      "prompt_tokens": 19502.0,
+      "ttft_s": 5.956683399999747,
+      "decode_tok_s": 12.925106760633671,
+      "peak_vram_gb": 9.27487325668335,
+      "resident_kv_slots": 2563.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 (12K-44K)",
+    "group": "LBv2_Std",
+    "domain": "Long Structured Data Understanding",
+    "id": "lbv2_67062a63bb",
+    "metric": "mcq",
+    "tokens": 58391,
+    "full_kv": {
+      "oom": true,
+      "score": 0.0,
+      "answer": "OOM",
+      "prompt_tokens": 58391.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 58391.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on general organizational behavior principles, industry trends, and typical internal company dynamics regarding",
+      "prompt_tokens": 58391.0,
+      "ttft_s": 16.27809619999607,
+      "decode_tok_s": 15.412243312475423,
+      "peak_vram_gb": 9.374794483184814,
+      "resident_kv_slots": 3777.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 Ultra (80K-135K)",
+    "group": "LBv2_Ultra",
+    "domain": "Single-Document QA",
+    "id": "lbv2_66ec31eb82",
+    "metric": "mcq",
+    "tokens": 101544,
+    "full_kv": {
+      "oom": true,
+      "score": 0.0,
+      "answer": "OOM",
+      "prompt_tokens": 101544.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 101544.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the plot of Agatha Christie's *The Mystery of the Blue Train",
+      "prompt_tokens": 101544.0,
+      "ttft_s": 31.495890499994857,
+      "decode_tok_s": 21.503939857603434,
+      "peak_vram_gb": 9.693943977355957,
+      "resident_kv_slots": 6490.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 Ultra (80K-135K)",
+    "group": "LBv2_Ultra",
+    "domain": "Multi-Document QA",
+    "id": "lbv2_670646aebb",
+    "metric": "mcq",
+    "tokens": 118193,
+    "full_kv": {
+      "oom": true,
+      "score": 0.0,
+      "answer": "OOM",
+      "prompt_tokens": 118193.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 118193.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "C. The rise of technology in both college admissions and sports reporting fosters a",
+      "prompt_tokens": 118193.0,
+      "ttft_s": 40.592875000002095,
+      "decode_tok_s": 19.58605125480952,
+      "peak_vram_gb": 9.815718650817871,
+      "resident_kv_slots": 7539.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 Ultra (80K-135K)",
+    "group": "LBv2_Ultra",
+    "domain": "Long In-context Learning",
+    "id": "lbv2_66ed173482",
+    "metric": "mcq",
+    "tokens": 107779,
+    "full_kv": {
+      "oom": true,
+      "score": 0.0,
+      "answer": "OOM",
+      "prompt_tokens": 107779.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 107779.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the operation manual for the Panasonic Lumix DMC-FZ10",
+      "prompt_tokens": 107779.0,
+      "ttft_s": 35.69410110000172,
+      "decode_tok_s": 15.025034524653217,
+      "peak_vram_gb": 9.737683296203613,
+      "resident_kv_slots": 6875.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 Ultra (80K-135K)",
+    "group": "LBv2_Ultra",
+    "domain": "Long-dialogue History Understanding",
+    "id": "lbv2_6719dc46bb",
+    "metric": "mcq",
+    "tokens": 127565,
+    "full_kv": {
+      "oom": true,
+      "score": 0.0,
+      "answer": "OOM",
+      "prompt_tokens": 127565.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 127565.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the context of typical career challenges discussed in such scenarios (often involving leadership",
+      "prompt_tokens": 127565.0,
+      "ttft_s": 44.268264100013766,
+      "decode_tok_s": 19.967096720847458,
+      "peak_vram_gb": 9.892247676849365,
+      "resident_kv_slots": 8121.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 Ultra (80K-135K)",
+    "group": "LBv2_Ultra",
+    "domain": "Code Repository Understanding",
+    "id": "lbv2_66ec364482",
+    "metric": "mcq",
+    "tokens": 99916,
+    "full_kv": {
+      "oom": true,
+      "score": 0.0,
+      "answer": "OOM",
+      "prompt_tokens": 99916.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 99916.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Answer: D\n\n**Reasoning:**\nOption D accurately describes the core architectural",
+      "prompt_tokens": 99916.0,
+      "ttft_s": 32.07857209999929,
+      "decode_tok_s": 20.46193587527715,
+      "peak_vram_gb": 9.676906108856201,
+      "resident_kv_slots": 6392.0
+    }
+  },
+  {
+    "suite": "LongBench-v2 Ultra (80K-135K)",
+    "group": "LBv2_Ultra",
+    "domain": "Long Structured Data Understanding",
+    "id": "lbv2_6724c4aabb",
+    "metric": "mcq",
+    "tokens": 143922,
+    "full_kv": {
+      "oom": true,
+      "score": 0.0,
+      "answer": "OOM",
+      "prompt_tokens": 143922.0,
+      "ttft_s": 0.0,
+      "decode_tok_s": 0.0,
+      "peak_vram_gb": 16.0,
+      "resident_kv_slots": 143922.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the data provided in the knowledge graph snippet, there is no direct information",
+      "prompt_tokens": 143922.0,
+      "ttft_s": 53.37864020001143,
+      "decode_tok_s": 19.965938109820456,
+      "peak_vram_gb": 10.012845993041992,
+      "resident_kv_slots": 9148.0
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_VT",
+    "domain": "RULER_VT",
+    "id": "ruler_vt_0",
+    "metric": "ruler_list",
+    "tokens": 33009,
+    "full_kv": {
+      "oom": false,
+      "score": 50.0,
+      "answer": "50189\n50189",
+      "prompt_tokens": 33009.0,
+      "ttft_s": 8.657775700005004,
+      "decode_tok_s": 13.284818785575899,
+      "peak_vram_gb": 11.28736400604248,
+      "resident_kv_slots": 33020.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 50.0,
+      "answer": "Based on the text provided:\n\n1.  **Variables holding the value 50189:**\n    *   `VAR_A_10` is explicitly assigned the value `50189` in the \"",
+      "prompt_tokens": 33009.0,
+      "ttft_s": 10.092167199996766,
+      "decode_tok_s": 17.228634823741775,
+      "peak_vram_gb": 9.431044578552246,
+      "resident_kv_slots": 4589.75
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_VT",
+    "domain": "RULER_VT",
+    "id": "ruler_vt_1",
+    "metric": "ruler_list",
+    "tokens": 33009,
+    "full_kv": {
+      "oom": false,
+      "score": 50.0,
+      "answer": "20962\n20962",
+      "prompt_tokens": 33009.0,
+      "ttft_s": 8.631802699994296,
+      "decode_tok_s": 12.620356612073211,
+      "peak_vram_gb": 11.28736400604248,
+      "resident_kv_slots": 33020.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Based on the text provided, the variable that holds the value **20962** is **VAR_F_10**.\n\nThe exact numeric value of **VAR_I_13** is **20962**.",
+      "prompt_tokens": 33009.0,
+      "ttft_s": 10.20637520001037,
+      "decode_tok_s": 18.747446392718917,
+      "peak_vram_gb": 9.431044578552246,
+      "resident_kv_slots": 4593.25
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_VT",
+    "domain": "RULER_VT",
+    "id": "ruler_vt_2",
+    "metric": "ruler_list",
+    "tokens": 33009,
+    "full_kv": {
+      "oom": false,
+      "score": 50.0,
+      "answer": "73604\n73604",
+      "prompt_tokens": 33009.0,
+      "ttft_s": 8.62194169999566,
+      "decode_tok_s": 13.061688215907104,
+      "peak_vram_gb": 11.28736400604248,
+      "resident_kv_slots": 33020.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "Based on the text provided, the variable that holds the value **73604** is **VAR_K_10**.\n\nThe exact numeric value of **VAR_N_13** is **73604**.",
+      "prompt_tokens": 33009.0,
+      "ttft_s": 10.025260499998694,
+      "decode_tok_s": 17.798629201523873,
+      "peak_vram_gb": 9.431044578552246,
+      "resident_kv_slots": 4593.25
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_NIAH_MV",
+    "domain": "RULER_NIAH_MV",
+    "id": "ruler_mv_0",
+    "metric": "ruler_list",
+    "tokens": 33016,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "MV-7814-A\nMV-5236-B\nMV-7886-C\nMV-8446-D",
+      "prompt_tokens": 33016.0,
+      "ttft_s": 8.639050700003281,
+      "decode_tok_s": 12.622661733480047,
+      "peak_vram_gb": 11.289448261260986,
+      "resident_kv_slots": 33047.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 25.0,
+      "answer": "Based on the document provided, here are the four magic values recorded for **MASTER_TOKEN_1**:\n\n1.  **MV-7814-A** (Found in the section: \"RECORD: One of the ma",
+      "prompt_tokens": 33016.0,
+      "ttft_s": 10.794349299976602,
+      "decode_tok_s": 15.465797437295967,
+      "peak_vram_gb": 9.431044578552246,
+      "resident_kv_slots": 4576.0
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_NIAH_MV",
+    "domain": "RULER_NIAH_MV",
+    "id": "ruler_mv_1",
+    "metric": "ruler_list",
+    "tokens": 33016,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "MV-9439-A\nMV-7942-B\nMV-6760-C\nMV-7648-D",
+      "prompt_tokens": 33016.0,
+      "ttft_s": 8.692370199976722,
+      "decode_tok_s": 12.805462430284617,
+      "peak_vram_gb": 11.289448261260986,
+      "resident_kv_slots": 33047.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 25.0,
+      "answer": "Based on the document provided, here are the four magic values recorded for **MASTER_TOKEN_2**:\n\n1.  **MV-7648-D** (Found in the RECORD section: \"One of the mag",
+      "prompt_tokens": 33016.0,
+      "ttft_s": 10.363328200008254,
+      "decode_tok_s": 15.71552618839989,
+      "peak_vram_gb": 9.431044578552246,
+      "resident_kv_slots": 4576.0
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_NIAH_MV",
+    "domain": "RULER_NIAH_MV",
+    "id": "ruler_mv_2",
+    "metric": "ruler_list",
+    "tokens": 33016,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "MV-2530-A\nMV-5663-B\nMV-2383-C\nMV-7484-D",
+      "prompt_tokens": 33016.0,
+      "ttft_s": 8.639499300013995,
+      "decode_tok_s": 12.439260794980097,
+      "peak_vram_gb": 11.289448261260986,
+      "resident_kv_slots": 33047.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 25.0,
+      "answer": "Based on the document provided, here are the four magic values recorded for **MASTER_TOKEN_3**:\n\n1.  **MV-2383-C** (Found in the RECORD section: \"One of the mag",
+      "prompt_tokens": 33016.0,
+      "ttft_s": 10.538227900018683,
+      "decode_tok_s": 17.551669853412744,
+      "peak_vram_gb": 9.431044578552246,
+      "resident_kv_slots": 4576.0
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_FWE",
+    "domain": "RULER_FWE",
+    "id": "ruler_fwe_0",
+    "metric": "ruler_list",
+    "tokens": 36586,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "krypton_0_0\nkrypton_0_1\nkrypton_0_2",
+      "prompt_tokens": 36586.0,
+      "ttft_s": 9.853071599995019,
+      "decode_tok_s": 12.149858542025436,
+      "peak_vram_gb": 11.588473320007324,
+      "resident_kv_slots": 36606.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the document provided, there are **no instances** of the string `codeword=` appearing anywhere in the text.\n\nThe document contains various technical da",
+      "prompt_tokens": 36586.0,
+      "ttft_s": 12.205022399983136,
+      "decode_tok_s": 15.323942885046357,
+      "peak_vram_gb": 9.461697578430176,
+      "resident_kv_slots": 4702.0
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_FWE",
+    "domain": "RULER_FWE",
+    "id": "ruler_fwe_1",
+    "metric": "ruler_list",
+    "tokens": 36665,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "krypton_1_0\nkrypton_1_1\nkrypton_1_2",
+      "prompt_tokens": 36665.0,
+      "ttft_s": 9.876093799975934,
+      "decode_tok_s": 11.935381842677467,
+      "peak_vram_gb": 11.600085258483887,
+      "resident_kv_slots": 36685.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the document provided, there are **no instances** of the string `codeword=` appearing anywhere in the text.\n\nThe document contains various technical te",
+      "prompt_tokens": 36665.0,
+      "ttft_s": 12.241434499999741,
+      "decode_tok_s": 11.991025017545626,
+      "peak_vram_gb": 9.466036796569824,
+      "resident_kv_slots": 4711.0
+    }
+  },
+  {
+    "suite": "RULER-32K",
+    "group": "RULER_FWE",
+    "domain": "RULER_FWE",
+    "id": "ruler_fwe_2",
+    "metric": "ruler_list",
+    "tokens": 36492,
+    "full_kv": {
+      "oom": false,
+      "score": 100.0,
+      "answer": "krypton_2_1\nkrypton_2_2\nkrypton_2_0",
+      "prompt_tokens": 36492.0,
+      "ttft_s": 10.066402099997504,
+      "decode_tok_s": 12.389209494181516,
+      "peak_vram_gb": 11.580486297607422,
+      "resident_kv_slots": 36512.0
+    },
+    "photon_r": {
+      "oom": false,
+      "score": 0.0,
+      "answer": "Based on the provided document, there are **no instances** of the string `codeword=` appearing anywhere in the text.\n\nThe document contains various technical te",
+      "prompt_tokens": 36492.0,
+      "ttft_s": 11.8284333999909,
+      "decode_tok_s": 15.30178344678988,
+      "peak_vram_gb": 9.461697101593018,
+      "resident_kv_slots": 4720.0
+    }
+  }
+]

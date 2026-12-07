@@ -74,7 +74,10 @@ def test_gguf_realtime_view_sidecar_and_updated_gguf_roundtrip(tmp_path: Path) -
     v_c2 = torch.randn(1, 2, 32, 32) - 2.0
     tracker.observe(k_c1, v_c1)
     mk, mv = tracker.observe(k_c2, v_c2)
-    expected_mk = torch.cat([k_c1, k_c2], dim=2).mean(dim=(0, 2))
+    # OnlineDCTracker skips first 8 BOS sink tokens (Turn 6B)
+    expected_mk = torch.cat([k_c1, k_c2], dim=2)[:, :, 8:, :].mean(dim=(0, 2))
+    assert tracker.total_seen == 48
+    assert tracker.count == 40
     assert torch.allclose(mk, expected_mk, atol=1e-5)
 
     # Set non-trivial calibrated centroids before Mode 2 export
@@ -175,5 +178,6 @@ def test_gguf_deepseek41_profile_and_live_online_dc_view(tmp_path: Path) -> None
     photon_eng.detach()
     assert out_seq.shape[1] == 54
     assert stats.generated_tokens == 6
-    assert gguf_eng.online_trackers[3].count == 48
+    assert gguf_eng.online_trackers[3].total_seen == 48
+    assert gguf_eng.online_trackers[3].count == 40
     assert float(gguf_eng.adapters.get_layer(3).mu_k.abs().sum()) > 0.0

@@ -35,7 +35,7 @@
   <div class="container">
     <h1>Lux (PHOTON-R) vs. Original Transformer — 系統的性能比較</h1>
     <div class="meta">Qwen/Qwen3.5-4B · NVIDIA GeForce RTX 5070 Ti</div>
-    <div class="tabs"><button class="tab-btn active" data-sec="kv">KVキャッシュ・Peak VRAM</button><button class="tab-btn" data-sec="decode">Decode 生成速度</button><button class="tab-btn" data-sec="ttft">最初の出力（TTFT）</button><button class="tab-btn" data-sec="prefill">Prefill 実効速度</button><button class="tab-btn" data-sec="accuracy">長文・超長文再現率</button></div>
+    <div class="tabs"><button class="tab-btn active" data-sec="kv">KVキャッシュ・Peak VRAM</button><button class="tab-btn" data-sec="decode">Decode 生成速度</button><button class="tab-btn" data-sec="ttft">最初の出力（TTFT）</button><button class="tab-btn" data-sec="prefill">Prefill 実効速度</button><button class="tab-btn" data-sec="accuracy">長文・超長文再現率</button><button class="tab-btn" data-sec="mainstream">主流・実務ベンチマーク</button></div>
     
             <section class="panel active" id="sec-kv">
               <p class="sub">Full-Attention 1層あたり常駐 KV スロット数および Peak VRAM（小さいほど省メモリ）</p>
@@ -607,6 +607,151 @@
                 </tbody>
               </table>
               <p class="foot">Zero-Breaker 保証監査（実アクティベーション 8,192 回チェック）: 違反率 0.0000%。</p>
+            </section>
+            
+            <section class="panel" id="sec-mainstream">
+              <p class="sub">THUDM LongBench v1 / LongBench v2（全6実務領域）および NVIDIA RULER 32K</p>
+              <table>
+                <thead><tr><th>条件 / 評価項目</th><th>Lux (PHOTON-R) vs. Original Transformer</th><th>比較サマリー</th></tr></thead>
+                <tbody>
+                <tr>
+                  <td class="col-name">LongBench v1: HotpotQA（複数文書 QA · F1）（n=6）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:34.6%"></div></div>
+                      <span class="num ">34.6 (1,284 slots)</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:83.3%"></div></div>
+                      <span class="num ">83.3 (9,203 slots)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">差分 -48.8 pt / KV 7.16x 削減</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">LongBench v1: 2WikiMQA（マルチホップ · F1）（n=6）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:39.4%"></div></div>
+                      <span class="num ">39.4 (1,298 slots)</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:54.2%"></div></div>
+                      <span class="num ">54.2 (9,304 slots)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">差分 -14.8 pt / KV 7.17x 削減</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">LongBench v1: MultiFieldQA（単文書 QA · F1）（n=6）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:35.1%"></div></div>
+                      <span class="num ">35.1 (1,209 slots)</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:55.0%"></div></div>
+                      <span class="num ">55.0 (8,216 slots)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">差分 -19.9 pt / KV 6.80x 削減</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">LongBench v1: RepoBench-P（コード補完 · Sim）（n=6）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:13.2%"></div></div>
+                      <span class="num ">13.2 (1,333 slots)</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:58.0%"></div></div>
+                      <span class="num ">58.0 (9,691 slots)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">差分 -44.8 pt / KV 7.27x 削減</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">LongBench v1: GovReport（長文要約 · ROUGE-L）（n=6）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:11.0%"></div></div>
+                      <span class="num ">11.0 (1,261 slots)</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:12.0%"></div></div>
+                      <span class="num ">12.0 (7,343 slots)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">差分 -1.0 pt / KV 5.82x 削減</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">LongBench v2: 12K-44K 全6領域（4択 Acc）（n=12）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:8.3%"></div></div>
+                      <span class="num ">8.3 (3,507 slots)</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:33.3%"></div></div>
+                      <span class="num ">OOM 1/12 · 33.3</span>
+                    </div>
+                  </td>
+                  <td class="col-note">差分 -25.0 pt / KV 8.34x 削減</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">LongBench v2: 80K-135K 全6領域（4択 Acc）（n=6）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:16.7%"></div></div>
+                      <span class="num ">16.7 (7,428 slots)</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:0.0%"></div></div>
+                      <span class="num num-oom">OOM 6/6 · 0.0</span>
+                    </div>
+                  </td>
+                  <td class="col-note">差分 +16.7 pt / KV 15.68x 削減</td>
+                </tr>
+                
+                <tr>
+                  <td class="col-name">NVIDIA RULER 32K（VT / NIAH-MV / FWE）（n=9）</td>
+                  <td class="col-bars">
+                    <div class="bar-line">
+                      <span class="tag tag-ph">Lux</span>
+                      <div class="track"><div class="fill fill-ph" style="width:36.1%"></div></div>
+                      <span class="num ">36.1 (4,626 slots)</span>
+                    </div>
+                    <div class="bar-line">
+                      <span class="tag tag-tf">Original</span>
+                      <div class="track"><div class="fill fill-tf" style="width:83.3%"></div></div>
+                      <span class="num ">83.3 (34,223 slots)</span>
+                    </div>
+                  </td>
+                  <td class="col-note">差分 -47.2 pt / KV 7.40x 削減</td>
+                </tr>
+                </tbody>
+              </table>
+              <p class="foot">実測 57 問（NVIDIA GeForce RTX 5070 Ti 16 GB, Qwen/Qwen3.5-4B BF16）。</p>
             </section>
             
   </div>

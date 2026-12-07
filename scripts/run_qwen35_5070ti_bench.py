@@ -356,15 +356,8 @@ def run_photon_generate(
         torch.cuda.synchronize(device)
         dec_time = max(1e-6, time.perf_counter() - t_dec0)
 
-        # Measure true average resident KV slots per full_attention layer
-        slot_counts = []
-        for st in cache.layer_states.values():
-            packed = st.get_packed_views(device)
-            n_sink = 0 if st.sink_pos is None else int(st.sink_pos.numel())
-            n_tail = 0 if st.tail_pos is None else int(st.tail_pos.numel())
-            n_raw = 0 if packed["raw_p"] is None else int(packed["raw_p"].numel())  # type: ignore[union-attr]
-            n_comp = 0 if packed["comp_pbar"] is None else int(packed["comp_pbar"].numel())  # type: ignore[union-attr]
-            slot_counts.append(n_sink + n_tail + n_raw + n_comp)
+        # Measure true average resident KV slots per full_attention layer (O(1), zero GPU rebuild!)
+        slot_counts = [st.resident_slot_count() for st in cache.layer_states.values()]
         mean_slots = float(np.mean(slot_counts))
         peak_gb = torch.cuda.max_memory_allocated(device) / (1024**3)
     finally:

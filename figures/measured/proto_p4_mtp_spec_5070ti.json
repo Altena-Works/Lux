@@ -1,0 +1,205 @@
+{
+  "device": "NVIDIA GeForce RTX 5070 Ti",
+  "mtp_mib": 230.0,
+  "alignment": {
+    "post_norm_pos_off_0": {
+      "hits": 17,
+      "n": 24,
+      "top1_match_pct": 70.8
+    },
+    "post_norm_pos_off_1": {
+      "hits": 17,
+      "n": 24,
+      "top1_match_pct": 70.8
+    }
+  },
+  "pos_offset": 1,
+  "commit_step0": true,
+  "seed_tail_tokens": 64,
+  "workloads": [
+    {
+      "label": "freeform_technical_prose",
+      "prompt_tokens": 42,
+      "p3_k1_tok_s": 73.34,
+      "pld_k4_8": {
+        "tok_s": 70.77,
+        "speedup_vs_p3_k1": 0.96,
+        "accept_rate_pct": 4.3,
+        "mean_tok_per_pass": 1.05,
+        "exact_k1_match": false
+      },
+      "mtp": {
+        "mtp_k2": {
+          "tok_s": 111.1,
+          "speedup_vs_p3_k1": 1.51,
+          "accept_rate_pct": 67.1,
+          "mean_tok_per_round": 2.34,
+          "exact_k1_match": false,
+          "n_tokens": 96
+        },
+        "mtp_k3": {
+          "tok_s": 113.06,
+          "speedup_vs_p3_k1": 1.54,
+          "accept_rate_pct": 58.8,
+          "mean_tok_per_round": 2.74,
+          "exact_k1_match": false,
+          "n_tokens": 96
+        },
+        "mtp_k4": {
+          "tok_s": 116.66,
+          "speedup_vs_p3_k1": 1.59,
+          "accept_rate_pct": 51.6,
+          "mean_tok_per_round": 3.1,
+          "exact_k1_match": false,
+          "n_tokens": 96
+        }
+      },
+      "hybrid_pld8_mtp3": {
+        "tok_s": 115.79,
+        "speedup_vs_p3_k1": 1.58,
+        "accept_rate_pct": 58.8,
+        "mean_tok_per_round": 2.74,
+        "exact_k1_match": false,
+        "n_tokens": 96
+      }
+    },
+    {
+      "label": "freeform_python_code",
+      "prompt_tokens": 44,
+      "p3_k1_tok_s": 73.67,
+      "pld_k4_8": {
+        "tok_s": 80.76,
+        "speedup_vs_p3_k1": 1.1,
+        "accept_rate_pct": 15.2,
+        "mean_tok_per_pass": 1.22,
+        "exact_k1_match": false
+      },
+      "mtp": {
+        "mtp_k2": {
+          "tok_s": 117.25,
+          "speedup_vs_p3_k1": 1.59,
+          "accept_rate_pct": 75.0,
+          "mean_tok_per_round": 2.53,
+          "exact_k1_match": false,
+          "n_tokens": 96
+        },
+        "mtp_k3": {
+          "tok_s": 126.84,
+          "speedup_vs_p3_k1": 1.72,
+          "accept_rate_pct": 69.9,
+          "mean_tok_per_round": 3.1,
+          "exact_k1_match": false,
+          "n_tokens": 96
+        },
+        "mtp_k4": {
+          "tok_s": 133.55,
+          "speedup_vs_p3_k1": 1.81,
+          "accept_rate_pct": 66.3,
+          "mean_tok_per_round": 3.69,
+          "exact_k1_match": false,
+          "n_tokens": 96
+        }
+      },
+      "hybrid_pld8_mtp3": {
+        "tok_s": 123.7,
+        "speedup_vs_p3_k1": 1.68,
+        "accept_rate_pct": 63.4,
+        "mean_tok_per_round": 3.0,
+        "exact_k1_match": false,
+        "n_tokens": 96
+      }
+    },
+    {
+      "label": "long_6k_non_verbatim_qa",
+      "prompt_tokens": 4514,
+      "p3_k1_tok_s": 73.92,
+      "pld_k4_8": {
+        "tok_s": 65.52,
+        "speedup_vs_p3_k1": 0.89,
+        "accept_rate_pct": 4.3,
+        "mean_tok_per_pass": 1.05,
+        "exact_k1_match": true
+      },
+      "mtp": {
+        "mtp_k2": {
+          "tok_s": 97.57,
+          "speedup_vs_p3_k1": 1.32,
+          "accept_rate_pct": 58.3,
+          "mean_tok_per_round": 2.14,
+          "exact_k1_match": true,
+          "n_tokens": 90
+        },
+        "mtp_k3": {
+          "tok_s": 109.3,
+          "speedup_vs_p3_k1": 1.48,
+          "accept_rate_pct": 57.8,
+          "mean_tok_per_round": 2.65,
+          "exact_k1_match": true,
+          "n_tokens": 90
+        },
+        "mtp_k4": {
+          "tok_s": 100.47,
+          "speedup_vs_p3_k1": 1.36,
+          "accept_rate_pct": 41.2,
+          "mean_tok_per_round": 2.65,
+          "exact_k1_match": true,
+          "n_tokens": 90
+        }
+      },
+      "hybrid_pld8_mtp3": {
+        "tok_s": 106.94,
+        "speedup_vs_p3_k1": 1.45,
+        "accept_rate_pct": 57.8,
+        "mean_tok_per_round": 2.65,
+        "exact_k1_match": true,
+        "n_tokens": 90
+      }
+    },
+    {
+      "label": "verbatim_code_extraction",
+      "prompt_tokens": 3751,
+      "p3_k1_tok_s": 73.76,
+      "pld_k4_8": {
+        "tok_s": 371.88,
+        "speedup_vs_p3_k1": 5.04,
+        "accept_rate_pct": 90.3,
+        "mean_tok_per_pass": 7.5,
+        "exact_k1_match": true
+      },
+      "mtp": {
+        "mtp_k2": {
+          "tok_s": 121.21,
+          "speedup_vs_p3_k1": 1.64,
+          "accept_rate_pct": 82.8,
+          "mean_tok_per_round": 2.59,
+          "exact_k1_match": true,
+          "n_tokens": 75
+        },
+        "mtp_k3": {
+          "tok_s": 129.17,
+          "speedup_vs_p3_k1": 1.75,
+          "accept_rate_pct": 75.4,
+          "mean_tok_per_round": 3.26,
+          "exact_k1_match": true,
+          "n_tokens": 75
+        },
+        "mtp_k4": {
+          "tok_s": 133.95,
+          "speedup_vs_p3_k1": 1.82,
+          "accept_rate_pct": 65.5,
+          "mean_tok_per_round": 3.57,
+          "exact_k1_match": true,
+          "n_tokens": 75
+        }
+      },
+      "hybrid_pld8_mtp3": {
+        "tok_s": 353.51,
+        "speedup_vs_p3_k1": 4.79,
+        "accept_rate_pct": 98.5,
+        "mean_tok_per_round": 8.33,
+        "exact_k1_match": true,
+        "n_tokens": 75
+      }
+    }
+  ]
+}

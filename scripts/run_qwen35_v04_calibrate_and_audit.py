@@ -72,8 +72,8 @@ def main() -> None:
         tokenizer,
         900,
         [
-            (0.24, "Memo: Municipal officers reported that municipal compensation lags far behind street enforcement workload."),
-            (0.76, "Summary query: What complaint did law enforcement express regarding pay and patrol duties? Answer: Compensation lags behind enforcement workload."),
+            (0.24, "Memo: Hydrological sensors recorded that estuary salinity rises sharply during autumn neap tides."),
+            (0.76, "Summary query: What seasonal shift did coastal sensors record in the estuary? Answer: Salinity rises during autumn neap tides."),
         ],
         seed=403,
     )

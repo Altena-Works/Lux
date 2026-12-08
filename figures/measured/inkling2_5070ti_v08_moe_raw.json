@@ -1,0 +1,423 @@
+{
+  "model_id": "thinkingmachines/Inkling-2-Mini",
+  "architecture": "Looped Hybrid SWA/Global + 128-Expert/Top-8 Sparse MoE (24 phys -> 48 logical, pure NoPE)",
+  "hardware": "RTX 5070 Ti 16 GB (GPU 1) + Bit-Exact Compact NVFP4/MXFP8 Experts (0.000e+00 HF parity)",
+  "version": "v0.8.0",
+  "load_info": {
+    "snapshot_dir": "C:\\Users\\nisim\\.cache\\huggingface\\hub\\models--thinkingmachines--Inkling-2-Mini\\snapshots\\fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+    "load_sec": 7.82,
+    "gpu_expert_layers": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "gpu_expert_gb": 6.407,
+    "cpu_expert_gb": 8.187,
+    "model_vram_gb": 9.482
+  },
+  "profile": {
+    "physical_layers": 24,
+    "logical_passes": 48,
+    "physical_kv_layers": [
+      5,
+      11,
+      17,
+      23
+    ],
+    "logical_kv_planes": [
+      5,
+      11,
+      17,
+      23,
+      29,
+      35,
+      41,
+      47
+    ],
+    "rotary_dim": 0,
+    "sliding_window": 1024,
+    "num_experts": 128,
+    "num_experts_per_tok": 8
+  },
+  "gate1_parity": {
+    "prompt_tokens": 13,
+    "physical_layers": 24,
+    "logical_passes": 48,
+    "physical_global_kv_layers": [
+      5,
+      11,
+      17,
+      23
+    ],
+    "logical_global_kv_planes": [
+      5,
+      11,
+      17,
+      23,
+      29,
+      35,
+      41,
+      47
+    ],
+    "rotary_dim": 0,
+    "moe_experts": 128,
+    "moe_active": 8,
+    "layer5_exact_input_max_err": 0.015625,
+    "layer5_exact_input_mean_err": 0.001152,
+    "prefill_max_logit_err": 0.2965,
+    "prefill_logit_cosine": 0.999903,
+    "decode_max_logit_errs": [
+      1.14111,
+      0.83017,
+      0.78451,
+      1.40569
+    ],
+    "exact_token_parity": true,
+    "base_gen_text": " Paris.\n\nThe capital",
+    "lux_gen_text": " Paris.\n\nThe capital",
+    "loop_pass_kv_diff_11_vs_23": 2.75,
+    "loop_pass_kv_diff_23_vs_35": 1.6719,
+    "distinct_loop_kv_planes": true,
+    "logical_plane_seq_lens": {
+      "5": 17,
+      "11": 17,
+      "17": 17,
+      "23": 17,
+      "29": 17,
+      "35": 17,
+      "41": 17,
+      "47": 17
+    },
+    "frozen_moe_verified": true,
+    "chunk_prefill_probe": {
+      "512": {
+        "sec": 2.994,
+        "tok_s": 171.0,
+        "peak_vram_gb": 10.68
+      },
+      "1024": {
+        "sec": 3.432,
+        "tok_s": 298.3,
+        "peak_vram_gb": 12.21
+      },
+      "2048": {
+        "sec": 4.662,
+        "tok_s": 439.3,
+        "peak_vram_gb": 14.89
+      }
+    },
+    "short_decode_tok_s": 2.58
+  },
+  "gate2_calibration_and_zb": {
+    "calibration_sec": 16.57,
+    "adapter_path": "D:\\works\\photon-r\\artifacts\\photon_r_inkling2_mini_v08.safetensors",
+    "adapter_kb": 192.4,
+    "planes_calibrated": 8,
+    "loop_centroid_diff_11_vs_23": 2.3966,
+    "loop_centroid_diff_23_vs_35": 0.8714,
+    "sched_b_groups": {
+      "5": 64,
+      "11": 64,
+      "17": 64,
+      "23": 64,
+      "29": 32,
+      "35": 32,
+      "41": 32,
+      "47": 64
+    },
+    "sched_c3_groups": {
+      "5": 128,
+      "11": 128,
+      "17": 128,
+      "23": 128,
+      "29": 32,
+      "35": 32,
+      "41": 32,
+      "47": 32
+    },
+    "plane_stats": {
+      "5": {
+        "n_tokens": 2048,
+        "mu_k_norm": 13.2169,
+        "mu_v_norm": 6.8681
+      },
+      "11": {
+        "n_tokens": 2048,
+        "mu_k_norm": 13.9231,
+        "mu_v_norm": 4.7678
+      },
+      "17": {
+        "n_tokens": 2048,
+        "mu_k_norm": 13.0065,
+        "mu_v_norm": 5.388
+      },
+      "23": {
+        "n_tokens": 2048,
+        "mu_k_norm": 12.5539,
+        "mu_v_norm": 4.7367
+      },
+      "29": {
+        "n_tokens": 2048,
+        "mu_k_norm": 12.9167,
+        "mu_v_norm": 5.1812
+      },
+      "35": {
+        "n_tokens": 2048,
+        "mu_k_norm": 12.7473,
+        "mu_v_norm": 4.6741
+      },
+      "41": {
+        "n_tokens": 2048,
+        "mu_k_norm": 13.2472,
+        "mu_v_norm": 5.0662
+      },
+      "47": {
+        "n_tokens": 2048,
+        "mu_k_norm": 14.7723,
+        "mu_v_norm": 2.4705
+      }
+    },
+    "zero_breaker_audit": {
+      "G=32": {
+        "effective_compression_x": 512,
+        "checked_query_heads": 12288,
+        "violations": 0,
+        "violation_rate_pct": 0.0,
+        "max_excess": -0.8807,
+        "max_mass_err": 6.1e-05,
+        "passed": true
+      },
+      "G=64": {
+        "effective_compression_x": 1024,
+        "checked_query_heads": 12288,
+        "violations": 0,
+        "violation_rate_pct": 0.0,
+        "max_excess": -1.26263,
+        "max_mass_err": 0.000122,
+        "passed": true
+      },
+      "G=128": {
+        "effective_compression_x": 2048,
+        "checked_query_heads": 12288,
+        "violations": 0,
+        "violation_rate_pct": 0.0,
+        "max_excess": -1.26263,
+        "max_mass_err": 0.000488,
+        "passed": true
+      }
+    }
+  },
+  "gate3_scaling": {
+    "lengths": [
+      4096,
+      16384,
+      32768,
+      65536
+    ],
+    "rows": [
+      {
+        "target_tokens": 4096,
+        "prompt_tokens": 3976,
+        "needle_en": "ORION-4820",
+        "needle_ja": "白鷺計画",
+        "full_kv": {
+          "oom": false,
+          "prompt_tokens": 3976,
+          "ttft_s": 18.11,
+          "decode_tok_s": 2.96,
+          "peak_vram_gb": 12.2,
+          "resident_slots": 3976.0,
+          "kv_comp_ratio": 1.0,
+          "exceeds_16gb_vram": false,
+          "recall_ok": true,
+          "answer": "The assigned radio callsign for Weather Station Orion-K is ORION-4820, and the Japanese archive label registered by Kyoto Observatory is 白鷺計画."
+        },
+        "lux_v08": {
+          "oom": false,
+          "prompt_tokens": 3976,
+          "doc_tokens": 3924,
+          "ttft_s": 33.94,
+          "decode_tok_s": 2.57,
+          "peak_vram_gb": 12.98,
+          "resident_slots": 851.0,
+          "pre_refresh_slots": 837.0,
+          "kv_comp_ratio": 4.7,
+          "doc_kv_comp_ratio": 4.7,
+          "k8v4_cpu_mb": 24.5,
+          "k8v4_ratio": 2.46,
+          "gpu_kv_mb": 93.24,
+          "cpu_k8v4_mb": 29.59,
+          "cpu_leaf_mb": 9.13,
+          "parent_mb": 0.16,
+          "total_host_plus_gpu_kv_mb": 132.13,
+          "exceeds_16gb_vram": false,
+          "recall_ok": true,
+          "answer": "The assigned radio callsign for Weather Station Orion-K is ORION-4820, and the Japanese archive label registered by Kyoto Observatory is 白鷺計画."
+        }
+      },
+      {
+        "target_tokens": 16384,
+        "prompt_tokens": 16198,
+        "needle_en": "ORION-4933",
+        "needle_ja": "黒曜石塔",
+        "full_kv": {
+          "oom": true,
+          "prompt_tokens": 16198,
+          "ttft_s": null,
+          "decode_tok_s": null,
+          "peak_vram_gb": 16.0,
+          "resident_slots": 16198.0,
+          "kv_comp_ratio": 1.0,
+          "exceeds_16gb_vram": true,
+          "recall_ok": false,
+          "answer": ""
+        },
+        "lux_v08": {
+          "oom": false,
+          "prompt_tokens": 16198,
+          "doc_tokens": 16146,
+          "ttft_s": 89.51,
+          "decode_tok_s": 2.54,
+          "peak_vram_gb": 13.01,
+          "resident_slots": 536.0,
+          "pre_refresh_slots": 532.0,
+          "kv_comp_ratio": 30.2,
+          "doc_kv_comp_ratio": 30.3,
+          "k8v4_cpu_mb": 102.5,
+          "k8v4_ratio": 2.46,
+          "gpu_kv_mb": 82.94,
+          "cpu_k8v4_mb": 105.52,
+          "cpu_leaf_mb": 32.56,
+          "parent_mb": 0.63,
+          "total_host_plus_gpu_kv_mb": 221.66,
+          "exceeds_16gb_vram": false,
+          "recall_ok": true,
+          "answer": "The assigned radio callsign for Weather Station Orion-K is ORION-4933, and the Japanese archive label registered by Kyoto Observatory is 黒曜石塔."
+        }
+      },
+      {
+        "target_tokens": 32768,
+        "prompt_tokens": 32560,
+        "needle_en": "ORION-5046",
+        "needle_ja": "蒼穹回路",
+        "full_kv": {
+          "oom": true,
+          "exceeds_16gb_vram": true,
+          "prompt_tokens": 32560,
+          "ttft_s": null,
+          "decode_tok_s": null,
+          "peak_vram_gb": 16.0,
+          "resident_slots": 32560.0,
+          "kv_comp_ratio": 1.0,
+          "recall_ok": false,
+          "answer": ""
+        },
+        "lux_v08": {
+          "oom": false,
+          "prompt_tokens": 32560,
+          "doc_tokens": 32508,
+          "ttft_s": 167.79,
+          "decode_tok_s": 2.5,
+          "peak_vram_gb": 13.01,
+          "resident_slots": 921.0,
+          "pre_refresh_slots": 904.0,
+          "kv_comp_ratio": 35.4,
+          "doc_kv_comp_ratio": 36.0,
+          "k8v4_cpu_mb": 206.8,
+          "k8v4_ratio": 2.46,
+          "gpu_kv_mb": 94.37,
+          "cpu_k8v4_mb": 212.06,
+          "cpu_leaf_mb": 65.44,
+          "parent_mb": 1.26,
+          "total_host_plus_gpu_kv_mb": 373.13,
+          "exceeds_16gb_vram": false,
+          "recall_ok": true,
+          "answer": "The assigned radio callsign for Weather Station Orion-K is ORION-5046, and the Japanese archive label registered by Kyoto Observatory is 蒼穹回路."
+        }
+      }
+    ]
+  },
+  "box_xray_offload_disclosure": {
+    "hw": "RTX 5070 Ti 16 GiB (896 GB/s)",
+    "weight_source": "official_hf_safetensors_mixed_nvfp4_mxfp8",
+    "fit_verdict": "載る（オフロード前提）",
+    "gpu_resident_weights_gib": 9.482,
+    "offload_destination": "CPU pinned host RAM (prelude L0-5 + coda L18-23; active-8 expert H2D transfer per step; core looped L6-17 resident on GPU)"
+  },
+  "gate4_hotpotqa": {
+    "n_items": 2,
+    "schedule": "a",
+    "max_refresh_tokens": 1536,
+    "full_kv_avg_f1": 54.76,
+    "bm25_rag_avg_f1": 50.0,
+    "lux_v08_avg_f1": 50.0,
+    "full_kv_ooms": 0,
+    "lux_vs_fullkv_stats": {
+      "n": 2,
+      "mean_diff": -4.76,
+      "ci95": [
+        -100.0,
+        90.48
+      ],
+      "sign_flip_p": 1.0
+    },
+    "lux_vs_bm25_stats": {
+      "n": 2,
+      "mean_diff": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "sign_flip_p": 1.0
+    },
+    "items": [
+      {
+        "idx": 0,
+        "id": "a30caa5d",
+        "prompt_tokens": 9645,
+        "full_kv_f1": 100.0,
+        "bm25_rag_f1": 0.0,
+        "lux_v08_f1": 0.0,
+        "full_kv_oom": false,
+        "full_kv_vram_gb": 13.39,
+        "bm25_vram_gb": 11.99,
+        "lux_v08_vram_gb": 13.01,
+        "lux_comp_ratio": 8.7,
+        "full_ans": "The Rebirth",
+        "bm25_ans": "Angel Nation",
+        "lux_ans": "Scaggs",
+        "gold": [
+          "The Rebirth"
+        ]
+      },
+      {
+        "idx": 1,
+        "id": "fddb2049",
+        "prompt_tokens": 9569,
+        "full_kv_f1": 9.52,
+        "bm25_rag_f1": 100.0,
+        "lux_v08_f1": 100.0,
+        "full_kv_oom": false,
+        "full_kv_vram_gb": 13.4,
+        "bm25_vram_gb": 11.99,
+        "lux_v08_vram_gb": 13.01,
+        "lux_comp_ratio": 7.8,
+        "full_ans": "The user is asking: \"What championship did the person who substituted for Simon Pagenaud secure a co",
+        "bm25_ans": "Australian Supercars Championship",
+        "lux_ans": "Australian Supercars Championship",
+        "gold": [
+          "Australian Supercars Championship"
+        ]
+      }
+    ]
+  }
+}

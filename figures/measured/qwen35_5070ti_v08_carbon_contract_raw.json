@@ -1,0 +1,242 @@
+{
+  "meta": {
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "model": "Qwen/Qwen3.5-4B",
+    "version": "v0.8.0-carbon-contract",
+    "total_elapsed_s": 569.5
+  },
+  "g128_zero_breaker_audit": {
+    "group_size": 128,
+    "span_tokens": 4096,
+    "compression_per_parent": 2048.0,
+    "total_checks": 4096,
+    "violations": 0,
+    "violation_rate_pct": 0.0,
+    "max_excess_lse": -0.08066,
+    "max_mass_err": 0.000244
+  },
+  "one_million_sched_c3_and_speed": {
+    "prompt_len": 1052708,
+    "prefill_s": 334.88,
+    "mean_resident_slots": 1786.0,
+    "max_resident_slots": 2557,
+    "static_arena_cap": 2816,
+    "kv_compression_ratio": 589.4,
+    "peak_vram_prefill_gb": 10.33,
+    "cpu_backing": {
+      "format": "k8v4",
+      "backing_min_depth": 0.5,
+      "active_backing_layers": 4,
+      "total_kv_layers": 8,
+      "num_blocks": 131572,
+      "total_bytes": 7039628288,
+      "total_mb": 6713.513,
+      "bf16_equiv_mb": 16478.622,
+      "full_all_layer_bf16_mb": 32957.244,
+      "compression_ratio": 2.455,
+      "effective_ram_compression_ratio": 4.909
+    },
+    "recall_pct": 100.0,
+    "b1_k1_fused": {
+      "tok_s": 63.38,
+      "ptrs_invariant": true,
+      "generated_tokens": 106
+    },
+    "b1_spec_ring_k8_evidence": {
+      "tok_s": 315.0,
+      "acceptance_rate_pct": 91.0,
+      "mean_tokens_per_pass": 7.07,
+      "exact_greedy_parity": true
+    },
+    "b1_spec_ring_k8_verbatim": {
+      "tok_s": 348.78,
+      "acceptance_rate_pct": 100.0,
+      "mean_tokens_per_pass": 7.57,
+      "exact_greedy_parity": true
+    },
+    "batched_1m_serving": [
+      {
+        "batch_size": 16,
+        "aggregate_context_tokens": 16843328,
+        "aggregate_tok_s": 457.75,
+        "per_stream_tok_s": 28.61,
+        "speedup_vs_v07_1m": 8.02,
+        "speedup_vs_fullkv_32k": 34.97,
+        "peak_vram_gb": 13.41,
+        "exact_parity": true,
+        "ptrs_invariant": true,
+        "oom": false
+      },
+      {
+        "batch_size": 20,
+        "aggregate_context_tokens": 21054160,
+        "aggregate_tok_s": 497.62,
+        "per_stream_tok_s": 24.88,
+        "speedup_vs_v07_1m": 8.72,
+        "speedup_vs_fullkv_32k": 38.02,
+        "peak_vram_gb": 14.4,
+        "exact_parity": true,
+        "ptrs_invariant": true,
+        "oom": false
+      },
+      {
+        "batch_size": 24,
+        "aggregate_context_tokens": 25264992,
+        "aggregate_tok_s": 519.22,
+        "per_stream_tok_s": 21.63,
+        "speedup_vs_v07_1m": 9.1,
+        "speedup_vs_fullkv_32k": 39.67,
+        "peak_vram_gb": 15.39,
+        "exact_parity": true,
+        "ptrs_invariant": true,
+        "oom": false
+      },
+      {
+        "batch_size": 28,
+        "aggregate_context_tokens": 29475824,
+        "aggregate_tok_s": 47.46,
+        "per_stream_tok_s": 1.7,
+        "speedup_vs_v07_1m": 0.83,
+        "speedup_vs_fullkv_32k": 3.63,
+        "peak_vram_gb": 16.37,
+        "exact_parity": true,
+        "ptrs_invariant": true,
+        "oom": false
+      }
+    ]
+  },
+  "lbv2_std_pmi_ablation": {
+    "raw_logit_acc": 16.67,
+    "pmi_085_acc": 50.0,
+    "pmi_065_acc": 33.33,
+    "raw_choice_dist": {
+      "A": 7,
+      "B": 1,
+      "C": 1,
+      "D": 3
+    },
+    "pmi_085_choice_dist": {
+      "A": 10,
+      "B": 0,
+      "C": 1,
+      "D": 1
+    },
+    "pmi_065_choice_dist": {
+      "A": 9,
+      "B": 0,
+      "C": 1,
+      "D": 2
+    },
+    "details": [
+      {
+        "id": "lbv2_66ebca1e5a",
+        "domain": "Single-Document QA",
+        "gt": "A",
+        "raw": "D",
+        "pmi85": "A",
+        "pmi65": "A"
+      },
+      {
+        "id": "lbv2_66eefa2f82",
+        "domain": "Single-Document QA",
+        "gt": "A",
+        "raw": "A",
+        "pmi85": "A",
+        "pmi65": "A"
+      },
+      {
+        "id": "lbv2_66f96115bb",
+        "domain": "Multi-Document QA",
+        "gt": "D",
+        "raw": "B",
+        "pmi85": "D",
+        "pmi65": "D"
+      },
+      {
+        "id": "lbv2_66f95126bb",
+        "domain": "Multi-Document QA",
+        "gt": "C",
+        "raw": "A",
+        "pmi85": "A",
+        "pmi65": "A"
+      },
+      {
+        "id": "lbv2_66ec3a4682",
+        "domain": "Long In-context Learning",
+        "gt": "A",
+        "raw": "C",
+        "pmi85": "A",
+        "pmi65": "C"
+      },
+      {
+        "id": "lbv2_66ece35882",
+        "domain": "Long In-context Learning",
+        "gt": "C",
+        "raw": "D",
+        "pmi85": "A",
+        "pmi65": "A"
+      },
+      {
+        "id": "lbv2_671b1480bb",
+        "domain": "Long-dialogue History Understanding",
+        "gt": "A",
+        "raw": "A",
+        "pmi85": "A",
+        "pmi65": "A"
+      },
+      {
+        "id": "lbv2_671b1335bb",
+        "domain": "Long-dialogue History Understanding",
+        "gt": "C",
+        "raw": "A",
+        "pmi85": "A",
+        "pmi65": "A"
+      },
+      {
+        "id": "lbv2_66f3ad9382",
+        "domain": "Code Repository Understanding",
+        "gt": "C",
+        "raw": "A",
+        "pmi85": "A",
+        "pmi65": "A"
+      },
+      {
+        "id": "lbv2_6708a096bb",
+        "domain": "Code Repository Understanding",
+        "gt": "D",
+        "raw": "A",
+        "pmi85": "C",
+        "pmi65": "A"
+      },
+      {
+        "id": "lbv2_66ed2c8782",
+        "domain": "Long Structured Data Understanding",
+        "gt": "A",
+        "raw": "D",
+        "pmi85": "A",
+        "pmi65": "D"
+      },
+      {
+        "id": "lbv2_67062a63bb",
+        "domain": "Long Structured Data Understanding",
+        "gt": "C",
+        "raw": "A",
+        "pmi85": "A",
+        "pmi65": "A"
+      }
+    ]
+  },
+  "live_gpu_sleep_cycle": {
+    "traces_replayed": 3,
+    "anchor_batches_mixed": 2,
+    "anchor_kl_before": 0.662,
+    "anchor_kl_after": 0.6625,
+    "delta_anchor_kl": 0.0006,
+    "forgetting_guard_passed": true,
+    "rolled_back": false,
+    "max_delta_tier_123": -0.0177,
+    "adapter_file_mb": 0.506,
+    "elapsed_s": 7.36,
+    "base_weights_frozen": true
+  }
+}

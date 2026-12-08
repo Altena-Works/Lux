@@ -1,0 +1,3809 @@
+{
+  "suite_label": "Disjoint-ProtoVal-45-PhotonSemigroup",
+  "arms": [
+    "full_kv",
+    "bm25_rag",
+    "lux_v08",
+    "A_v09_nobg",
+    "C_cumulant_c16",
+    "D_dualslot_cum_c16",
+    "NEG_pure_merge_c8"
+  ],
+  "elapsed_min": 23.29,
+  "summary": {
+    "groups": {
+      "LBv1_HotpotQA": {
+        "n": 8,
+        "full_kv_mean": 69.05,
+        "bm25_rag_mean": 44.05,
+        "lux_v08_mean": 44.05,
+        "A_v09_nobg_mean": 62.5,
+        "C_cumulant_c16_mean": 62.5,
+        "D_dualslot_cum_c16_mean": 62.5,
+        "NEG_pure_merge_c8_mean": 31.25
+      },
+      "LBv1_2WikiMQA": {
+        "n": 8,
+        "full_kv_mean": 51.67,
+        "bm25_rag_mean": 16.67,
+        "lux_v08_mean": 16.67,
+        "A_v09_nobg_mean": 51.67,
+        "C_cumulant_c16_mean": 51.67,
+        "D_dualslot_cum_c16_mean": 51.67,
+        "NEG_pure_merge_c8_mean": 41.67
+      },
+      "LBv1_MultiFieldQA": {
+        "n": 8,
+        "full_kv_mean": 53.47,
+        "bm25_rag_mean": 40.28,
+        "lux_v08_mean": 54.77,
+        "A_v09_nobg_mean": 57.05,
+        "C_cumulant_c16_mean": 57.05,
+        "D_dualslot_cum_c16_mean": 57.05,
+        "NEG_pure_merge_c8_mean": 43.64
+      },
+      "LBv1_RepoBenchP": {
+        "n": 8,
+        "full_kv_mean": 52.35,
+        "bm25_rag_mean": 45.79,
+        "lux_v08_mean": 50.58,
+        "A_v09_nobg_mean": 69.75,
+        "C_cumulant_c16_mean": 68.96,
+        "D_dualslot_cum_c16_mean": 69.69,
+        "NEG_pure_merge_c8_mean": 55.49
+      },
+      "LBv2_Std": {
+        "n": 8,
+        "full_kv_mean": 0.0,
+        "bm25_rag_mean": 25.0,
+        "lux_v08_mean": 37.5,
+        "A_v09_nobg_mean": 12.5,
+        "C_cumulant_c16_mean": 12.5,
+        "D_dualslot_cum_c16_mean": 12.5,
+        "NEG_pure_merge_c8_mean": 12.5
+      },
+      "LBv2_Ultra": {
+        "n": 5,
+        "full_kv_mean": 0.0,
+        "bm25_rag_mean": 20.0,
+        "lux_v08_mean": 20.0,
+        "A_v09_nobg_mean": 0.0,
+        "C_cumulant_c16_mean": 0.0,
+        "D_dualslot_cum_c16_mean": 0.0,
+        "NEG_pure_merge_c8_mean": 0.0
+      }
+    },
+    "pooled": {
+      "all_n": 45,
+      "non_oom_n": 40,
+      "lb1_n": 32,
+      "full_kv_lb1_mean": 56.63,
+      "full_kv_non_oom_mean": 45.31,
+      "full_kv_all_mean": 40.27,
+      "bm25_rag_lb1_mean": 36.7,
+      "bm25_rag_non_oom_mean": 34.36,
+      "bm25_rag_all_mean": 32.76,
+      "lux_v08_lb1_mean": 41.52,
+      "lux_v08_non_oom_mean": 40.71,
+      "lux_v08_all_mean": 38.41,
+      "A_v09_nobg_lb1_mean": 60.24,
+      "A_v09_nobg_non_oom_mean": 50.69,
+      "A_v09_nobg_all_mean": 45.06,
+      "C_cumulant_c16_lb1_mean": 60.04,
+      "C_cumulant_c16_non_oom_mean": 50.54,
+      "C_cumulant_c16_all_mean": 44.92,
+      "C_cumulant_c16_vs_A_v09_lb1": {
+        "n": 32,
+        "mean_diff": -0.2,
+        "ci95": [
+          -1.02,
+          0.32
+        ],
+        "sign_flip_p": 1.0
+      },
+      "C_cumulant_c16_vs_fullkv_lb1": {
+        "n": 32,
+        "mean_diff": 3.41,
+        "ci95": [
+          -3.48,
+          10.1
+        ],
+        "sign_flip_p": 0.3654
+      },
+      "D_dualslot_cum_c16_lb1_mean": 60.23,
+      "D_dualslot_cum_c16_non_oom_mean": 50.68,
+      "D_dualslot_cum_c16_all_mean": 45.05,
+      "D_dualslot_cum_c16_vs_A_v09_lb1": {
+        "n": 32,
+        "mean_diff": -0.02,
+        "ci95": [
+          -0.45,
+          0.34
+        ],
+        "sign_flip_p": 1.0
+      },
+      "D_dualslot_cum_c16_vs_fullkv_lb1": {
+        "n": 32,
+        "mean_diff": 3.59,
+        "ci95": [
+          -3.27,
+          10.27
+        ],
+        "sign_flip_p": 0.3062
+      },
+      "NEG_pure_merge_c8_lb1_mean": 43.01,
+      "NEG_pure_merge_c8_non_oom_mean": 36.91,
+      "NEG_pure_merge_c8_all_mean": 32.81,
+      "NEG_pure_merge_c8_vs_A_v09_lb1": {
+        "n": 32,
+        "mean_diff": -17.23,
+        "ci95": [
+          -25.75,
+          -9.59
+        ],
+        "sign_flip_p": 0.0
+      },
+      "NEG_pure_merge_c8_vs_fullkv_lb1": {
+        "n": 32,
+        "mean_diff": -13.62,
+        "ci95": [
+          -23.88,
+          -3.87
+        ],
+        "sign_flip_p": 0.011
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "pv_hotpotqa_0_302ee593",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "BBC Formula One"
+      ],
+      "full_kv": {
+        "score": 85.71,
+        "pred": "BBC Formula One coverage",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 6776,
+        "ttft_s": 2.82,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 85.71,
+        "pred": "BBC Formula One coverage",
+        "oom": false,
+        "prompt_tokens": 6776,
+        "rag_context_tokens": 1620,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 85.71,
+        "pred": "BBC Formula One coverage",
+        "oom": false,
+        "prompt_tokens": 6776,
+        "ttft_s": 3.14,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1579.5,
+        "kv_comp_ratio": 4.3,
+        "k8v4_cpu_mib": 42.5
+      },
+      "A_v09_nobg": {
+        "score": 100.0,
+        "pred": "BBC Formula One",
+        "oom": false,
+        "prompt_tokens": 6776,
+        "ttft_s": 3.13,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 65.72,
+        "kv_total_mib": 65.72,
+        "kv_comp_x": 3.22
+      },
+      "C_cumulant_c16": {
+        "score": 100.0,
+        "pred": "BBC Formula One",
+        "oom": false,
+        "prompt_tokens": 6776,
+        "ttft_s": 3.07,
+        "peak_vram_gib": 9.29,
+        "kv_total_mib": 92.69,
+        "summary_mib": 34.15,
+        "kv_comp_x": 2.28
+      },
+      "D_dualslot_cum_c16": {
+        "score": 100.0,
+        "pred": "BBC Formula One",
+        "oom": false,
+        "prompt_tokens": 6776,
+        "ttft_s": 1.61,
+        "peak_vram_gib": 9.3,
+        "kv_total_mib": 105.53,
+        "summary_mib": 47.0,
+        "kv_comp_x": 2.01
+      },
+      "NEG_pure_merge_c8": {
+        "score": 50.0,
+        "pred": "BBC",
+        "oom": false,
+        "prompt_tokens": 6776,
+        "ttft_s": 1.61,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 152.39,
+        "summary_mib": 94.1,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_hotpotqa_1_f5ca9a03",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "1895"
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "1895",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10866,
+        "ttft_s": 2.4,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 100.0,
+        "pred": "1895",
+        "oom": false,
+        "prompt_tokens": 10866,
+        "rag_context_tokens": 1612,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "1919",
+        "oom": false,
+        "prompt_tokens": 10866,
+        "ttft_s": 4.06,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1662.5,
+        "kv_comp_ratio": 6.5,
+        "k8v4_cpu_mib": 68.6
+      },
+      "A_v09_nobg": {
+        "score": 100.0,
+        "pred": "1895",
+        "oom": false,
+        "prompt_tokens": 10866,
+        "ttft_s": 2.73,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 102.31,
+        "kv_total_mib": 102.31,
+        "kv_comp_x": 3.32
+      },
+      "C_cumulant_c16": {
+        "score": 100.0,
+        "pred": "1895",
+        "oom": false,
+        "prompt_tokens": 10866,
+        "ttft_s": 2.76,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 146.29,
+        "summary_mib": 55.41,
+        "kv_comp_x": 2.32
+      },
+      "D_dualslot_cum_c16": {
+        "score": 100.0,
+        "pred": "1895",
+        "oom": false,
+        "prompt_tokens": 10866,
+        "ttft_s": 2.75,
+        "peak_vram_gib": 9.36,
+        "kv_total_mib": 167.13,
+        "summary_mib": 76.26,
+        "kv_comp_x": 2.03
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "1898",
+        "oom": false,
+        "prompt_tokens": 10866,
+        "ttft_s": 2.79,
+        "peak_vram_gib": 9.43,
+        "kv_total_mib": 243.39,
+        "summary_mib": 152.51,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_hotpotqa_2_963e90eb",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "January 18, 1813"
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "January 18, 1813",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10360,
+        "ttft_s": 2.26,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "Not mentioned in the provided passages.",
+        "oom": false,
+        "prompt_tokens": 10360,
+        "rag_context_tokens": 1632,
+        "ttft_s": 0.36,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "The provided text does not state when the plaintiff, Joseph Glidden, was born.",
+        "oom": false,
+        "prompt_tokens": 10360,
+        "ttft_s": 3.8,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1542.5,
+        "kv_comp_ratio": 6.7,
+        "k8v4_cpu_mib": 65.3
+      },
+      "A_v09_nobg": {
+        "score": 100.0,
+        "pred": "January 18, 1813",
+        "oom": false,
+        "prompt_tokens": 10360,
+        "ttft_s": 2.66,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 97.38,
+        "kv_total_mib": 97.38,
+        "kv_comp_x": 3.32
+      },
+      "C_cumulant_c16": {
+        "score": 100.0,
+        "pred": "January 18, 1813",
+        "oom": false,
+        "prompt_tokens": 10360,
+        "ttft_s": 2.67,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 139.65,
+        "summary_mib": 52.83,
+        "kv_comp_x": 2.32
+      },
+      "D_dualslot_cum_c16": {
+        "score": 100.0,
+        "pred": "January 18, 1813",
+        "oom": false,
+        "prompt_tokens": 10360,
+        "ttft_s": 2.63,
+        "peak_vram_gib": 9.36,
+        "kv_total_mib": 159.52,
+        "summary_mib": 72.71,
+        "kv_comp_x": 2.03
+      },
+      "NEG_pure_merge_c8": {
+        "score": 33.33,
+        "pred": "January 1, 1832",
+        "oom": false,
+        "prompt_tokens": 10360,
+        "ttft_s": 2.66,
+        "peak_vram_gib": 9.43,
+        "kv_total_mib": 232.2,
+        "summary_mib": 145.42,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_hotpotqa_3_3acb0cc0",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Drunter und Dr\u00fcber is a multiplayer board game invented by Klaus Teuber"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "No",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 6455,
+        "ttft_s": 1.37,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "No",
+        "oom": false,
+        "prompt_tokens": 6455,
+        "rag_context_tokens": 1631,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "No",
+        "oom": false,
+        "prompt_tokens": 6455,
+        "ttft_s": 2.67,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1614.5,
+        "kv_comp_ratio": 4.0,
+        "k8v4_cpu_mib": 40.4
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "No",
+        "oom": false,
+        "prompt_tokens": 6455,
+        "ttft_s": 1.52,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 62.77,
+        "kv_total_mib": 62.77,
+        "kv_comp_x": 3.21
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "No",
+        "oom": false,
+        "prompt_tokens": 6455,
+        "ttft_s": 1.53,
+        "peak_vram_gib": 9.29,
+        "kv_total_mib": 88.41,
+        "summary_mib": 32.51,
+        "kv_comp_x": 2.28
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "No",
+        "oom": false,
+        "prompt_tokens": 6455,
+        "ttft_s": 1.53,
+        "peak_vram_gib": 9.3,
+        "kv_total_mib": 100.63,
+        "summary_mib": 44.73,
+        "kv_comp_x": 2.0
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "No",
+        "oom": false,
+        "prompt_tokens": 6455,
+        "ttft_s": 1.52,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 145.21,
+        "summary_mib": 89.49,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_hotpotqa_4_40b5d549",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "the deadpan sketch group"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "Two Episodes of Mash",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10934,
+        "ttft_s": 2.41,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "Two Episodes of Mash",
+        "oom": false,
+        "prompt_tokens": 10934,
+        "rag_context_tokens": 1588,
+        "ttft_s": 0.38,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "Two Episodes of Mash",
+        "oom": false,
+        "prompt_tokens": 10934,
+        "ttft_s": 4.1,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1661.2,
+        "kv_comp_ratio": 6.6,
+        "k8v4_cpu_mib": 69.0
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "Two Episodes of Mash",
+        "oom": false,
+        "prompt_tokens": 10934,
+        "ttft_s": 2.83,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 103.01,
+        "kv_total_mib": 103.01,
+        "kv_comp_x": 3.32
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "Two Episodes of Mash",
+        "oom": false,
+        "prompt_tokens": 10934,
+        "ttft_s": 2.74,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 147.24,
+        "summary_mib": 55.72,
+        "kv_comp_x": 2.32
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "Two Episodes of Mash",
+        "oom": false,
+        "prompt_tokens": 10934,
+        "ttft_s": 2.74,
+        "peak_vram_gib": 9.36,
+        "kv_total_mib": 168.2,
+        "summary_mib": 76.69,
+        "kv_comp_x": 2.03
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "Two Episodes of Mash",
+        "oom": false,
+        "prompt_tokens": 10934,
+        "ttft_s": 2.75,
+        "peak_vram_gib": 9.43,
+        "kv_total_mib": 244.82,
+        "summary_mib": 153.5,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_hotpotqa_5_a1cce864",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Bill Miner"
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "Bill Miner",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 11618,
+        "ttft_s": 2.55,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "None",
+        "oom": false,
+        "prompt_tokens": 11618,
+        "rag_context_tokens": 1587,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "Bill Miner",
+        "oom": false,
+        "prompt_tokens": 11618,
+        "ttft_s": 4.3,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1640.2,
+        "kv_comp_ratio": 7.1,
+        "k8v4_cpu_mib": 73.5
+      },
+      "A_v09_nobg": {
+        "score": 100.0,
+        "pred": "Bill Miner",
+        "oom": false,
+        "prompt_tokens": 11618,
+        "ttft_s": 3.13,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 108.66,
+        "kv_total_mib": 108.66,
+        "kv_comp_x": 3.34
+      },
+      "C_cumulant_c16": {
+        "score": 100.0,
+        "pred": "Bill Miner",
+        "oom": false,
+        "prompt_tokens": 11618,
+        "ttft_s": 2.93,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 156.1,
+        "summary_mib": 59.32,
+        "kv_comp_x": 2.33
+      },
+      "D_dualslot_cum_c16": {
+        "score": 100.0,
+        "pred": "Bill Miner",
+        "oom": false,
+        "prompt_tokens": 11618,
+        "ttft_s": 2.94,
+        "peak_vram_gib": 9.36,
+        "kv_total_mib": 178.41,
+        "summary_mib": 81.63,
+        "kv_comp_x": 2.03
+      },
+      "NEG_pure_merge_c8": {
+        "score": 100.0,
+        "pred": "Bill Miner",
+        "oom": false,
+        "prompt_tokens": 11618,
+        "ttft_s": 2.95,
+        "peak_vram_gib": 9.43,
+        "kv_total_mib": 260.05,
+        "summary_mib": 163.27,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_hotpotqa_6_e0a5da95",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "an acting career"
+      ],
+      "full_kv": {
+        "score": 66.67,
+        "pred": "Acting",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 11378,
+        "ttft_s": 2.48,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 66.67,
+        "pred": "Acting",
+        "oom": false,
+        "prompt_tokens": 11378,
+        "rag_context_tokens": 1628,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 66.67,
+        "pred": "Acting",
+        "oom": false,
+        "prompt_tokens": 11378,
+        "ttft_s": 4.14,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1607.2,
+        "kv_comp_ratio": 7.1,
+        "k8v4_cpu_mib": 71.8
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "Actor",
+        "oom": false,
+        "prompt_tokens": 11378,
+        "ttft_s": 3.03,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 106.81,
+        "kv_total_mib": 106.81,
+        "kv_comp_x": 3.33
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "Actor",
+        "oom": false,
+        "prompt_tokens": 11378,
+        "ttft_s": 2.88,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 152.92,
+        "summary_mib": 58.07,
+        "kv_comp_x": 2.33
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "Actor",
+        "oom": false,
+        "prompt_tokens": 11378,
+        "ttft_s": 2.89,
+        "peak_vram_gib": 9.36,
+        "kv_total_mib": 174.76,
+        "summary_mib": 79.91,
+        "kv_comp_x": 2.03
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "Actor",
+        "oom": false,
+        "prompt_tokens": 11378,
+        "ttft_s": 2.91,
+        "peak_vram_gib": 9.43,
+        "kv_total_mib": 254.67,
+        "summary_mib": 159.83,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_hotpotqa_7_e7875d33",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Pac-12 Conference"
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "Pac-12 Conference",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 12306,
+        "ttft_s": 2.82,
+        "peak_vram_gib": 9.6
+      },
+      "bm25_rag": {
+        "score": 100.0,
+        "pred": "Pac-12 Conference",
+        "oom": false,
+        "prompt_tokens": 12306,
+        "rag_context_tokens": 1536,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.08
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "Pac-12 Conference",
+        "oom": false,
+        "prompt_tokens": 12306,
+        "ttft_s": 4.38,
+        "peak_vram_gib": 9.57,
+        "resident_slots": 1644.0,
+        "kv_comp_ratio": 7.5,
+        "k8v4_cpu_mib": 77.8
+      },
+      "A_v09_nobg": {
+        "score": 100.0,
+        "pred": "Pac-12 Conference",
+        "oom": false,
+        "prompt_tokens": 12306,
+        "ttft_s": 3.47,
+        "peak_vram_gib": 9.32,
+        "kv_gpu_mib": 115.3,
+        "kv_total_mib": 115.3,
+        "kv_comp_x": 3.34
+      },
+      "C_cumulant_c16": {
+        "score": 100.0,
+        "pred": "Pac-12 Conference",
+        "oom": false,
+        "prompt_tokens": 12306,
+        "ttft_s": 3.24,
+        "peak_vram_gib": 9.37,
+        "kv_total_mib": 165.28,
+        "summary_mib": 62.92,
+        "kv_comp_x": 2.33
+      },
+      "D_dualslot_cum_c16": {
+        "score": 100.0,
+        "pred": "Pac-12 Conference",
+        "oom": false,
+        "prompt_tokens": 12306,
+        "ttft_s": 3.24,
+        "peak_vram_gib": 9.39,
+        "kv_total_mib": 188.94,
+        "summary_mib": 86.57,
+        "kv_comp_x": 2.04
+      },
+      "NEG_pure_merge_c8": {
+        "score": 66.67,
+        "pred": "Pac-12",
+        "oom": false,
+        "prompt_tokens": 12306,
+        "ttft_s": 3.34,
+        "peak_vram_gib": 9.47,
+        "kv_total_mib": 275.4,
+        "summary_mib": 173.06,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_2wikimqa_0_c94e0220",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Melody Of The World"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "Ladies Love Danger",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8098,
+        "ttft_s": 1.72,
+        "peak_vram_gib": 9.48
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "Ladies Love Danger",
+        "oom": false,
+        "prompt_tokens": 8098,
+        "rag_context_tokens": 1587,
+        "ttft_s": 0.37,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "Ladies Love Danger",
+        "oom": false,
+        "prompt_tokens": 8098,
+        "ttft_s": 2.96,
+        "peak_vram_gib": 9.52,
+        "resident_slots": 1579.0,
+        "kv_comp_ratio": 5.1,
+        "k8v4_cpu_mib": 51.0
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "Ladies Love Danger",
+        "oom": false,
+        "prompt_tokens": 8098,
+        "ttft_s": 2.03,
+        "peak_vram_gib": 9.31,
+        "kv_gpu_mib": 77.13,
+        "kv_total_mib": 77.13,
+        "kv_comp_x": 3.28
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "Ladies Love Danger",
+        "oom": false,
+        "prompt_tokens": 8098,
+        "ttft_s": 1.96,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 109.95,
+        "summary_mib": 41.03,
+        "kv_comp_x": 2.3
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "Ladies Love Danger",
+        "oom": false,
+        "prompt_tokens": 8098,
+        "ttft_s": 1.96,
+        "peak_vram_gib": 9.35,
+        "kv_total_mib": 125.38,
+        "summary_mib": 56.47,
+        "kv_comp_x": 2.02
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "Ladies Love Danger",
+        "oom": false,
+        "prompt_tokens": 8098,
+        "ttft_s": 1.96,
+        "peak_vram_gib": 9.4,
+        "kv_total_mib": 181.85,
+        "summary_mib": 112.94,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_2wikimqa_1_55acb15a",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "East Francia"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "Aachen",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 7246,
+        "ttft_s": 1.53,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "Aachen",
+        "oom": false,
+        "prompt_tokens": 7246,
+        "rag_context_tokens": 1556,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "Louis the German",
+        "oom": false,
+        "prompt_tokens": 7246,
+        "ttft_s": 2.8,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1647.2,
+        "kv_comp_ratio": 4.4,
+        "k8v4_cpu_mib": 45.5
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "Aachen",
+        "oom": false,
+        "prompt_tokens": 7246,
+        "ttft_s": 1.72,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 69.68,
+        "kv_total_mib": 69.68,
+        "kv_comp_x": 3.25
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "Aachen",
+        "oom": false,
+        "prompt_tokens": 7246,
+        "ttft_s": 1.73,
+        "peak_vram_gib": 9.29,
+        "kv_total_mib": 98.65,
+        "summary_mib": 36.65,
+        "kv_comp_x": 2.3
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "Aachen",
+        "oom": false,
+        "prompt_tokens": 7246,
+        "ttft_s": 1.74,
+        "peak_vram_gib": 9.3,
+        "kv_total_mib": 112.43,
+        "summary_mib": 50.44,
+        "kv_comp_x": 2.01
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "Aachen",
+        "oom": false,
+        "prompt_tokens": 7246,
+        "ttft_s": 1.74,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 162.87,
+        "summary_mib": 100.87,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_2wikimqa_2_e8c2e5c8",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Dhuen Ki Lakeer"
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "Dhuen Ki Lakeer",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 7945,
+        "ttft_s": 1.69,
+        "peak_vram_gib": 9.43
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "Bomma Borusa",
+        "oom": false,
+        "prompt_tokens": 7945,
+        "rag_context_tokens": 1624,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "Bomma Borusa",
+        "oom": false,
+        "prompt_tokens": 7945,
+        "ttft_s": 2.95,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1633.0,
+        "kv_comp_ratio": 4.9,
+        "k8v4_cpu_mib": 50.0
+      },
+      "A_v09_nobg": {
+        "score": 100.0,
+        "pred": "Dhuen Ki Lakeer",
+        "oom": false,
+        "prompt_tokens": 7945,
+        "ttft_s": 1.92,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 75.99,
+        "kv_total_mib": 75.99,
+        "kv_comp_x": 3.27
+      },
+      "C_cumulant_c16": {
+        "score": 100.0,
+        "pred": "Dhuen Ki Lakeer",
+        "oom": false,
+        "prompt_tokens": 7945,
+        "ttft_s": 1.95,
+        "peak_vram_gib": 9.29,
+        "kv_total_mib": 108.18,
+        "summary_mib": 40.25,
+        "kv_comp_x": 2.3
+      },
+      "D_dualslot_cum_c16": {
+        "score": 100.0,
+        "pred": "Dhuen Ki Lakeer",
+        "oom": false,
+        "prompt_tokens": 7945,
+        "ttft_s": 1.93,
+        "peak_vram_gib": 9.3,
+        "kv_total_mib": 123.3,
+        "summary_mib": 55.38,
+        "kv_comp_x": 2.01
+      },
+      "NEG_pure_merge_c8": {
+        "score": 100.0,
+        "pred": "Dhuen Ki Lakeer",
+        "oom": false,
+        "prompt_tokens": 7945,
+        "ttft_s": 1.9,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 178.52,
+        "summary_mib": 110.78,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_2wikimqa_3_435fae9b",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "No Trees In The Street"
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "No Trees In The Street",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 11130,
+        "ttft_s": 2.42,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 100.0,
+        "pred": "No Trees In The Street",
+        "oom": false,
+        "prompt_tokens": 11130,
+        "rag_context_tokens": 1588,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "No Trees In The Street",
+        "oom": false,
+        "prompt_tokens": 11130,
+        "ttft_s": 4.02,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1629.2,
+        "kv_comp_ratio": 6.8,
+        "k8v4_cpu_mib": 70.2
+      },
+      "A_v09_nobg": {
+        "score": 100.0,
+        "pred": "No Trees In The Street",
+        "oom": false,
+        "prompt_tokens": 11130,
+        "ttft_s": 2.8,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 104.91,
+        "kv_total_mib": 104.91,
+        "kv_comp_x": 3.32
+      },
+      "C_cumulant_c16": {
+        "score": 100.0,
+        "pred": "No Trees In The Street",
+        "oom": false,
+        "prompt_tokens": 11130,
+        "ttft_s": 2.84,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 149.93,
+        "summary_mib": 56.74,
+        "kv_comp_x": 2.32
+      },
+      "D_dualslot_cum_c16": {
+        "score": 100.0,
+        "pred": "No Trees In The Street",
+        "oom": false,
+        "prompt_tokens": 11130,
+        "ttft_s": 2.95,
+        "peak_vram_gib": 9.36,
+        "kv_total_mib": 171.28,
+        "summary_mib": 78.08,
+        "kv_comp_x": 2.03
+      },
+      "NEG_pure_merge_c8": {
+        "score": 100.0,
+        "pred": "No Trees In The Street",
+        "oom": false,
+        "prompt_tokens": 11130,
+        "ttft_s": 2.86,
+        "peak_vram_gib": 9.43,
+        "kv_total_mib": 249.28,
+        "summary_mib": 156.28,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_2wikimqa_4_048e82b6",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "16 September 1360"
+      ],
+      "full_kv": {
+        "score": 33.33,
+        "pred": "January 16, 1373",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 7795,
+        "ttft_s": 1.63,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 33.33,
+        "pred": "January 16, 1373",
+        "oom": false,
+        "prompt_tokens": 7795,
+        "rag_context_tokens": 1621,
+        "ttft_s": 0.36,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 33.33,
+        "pred": "January 16, 1373",
+        "oom": false,
+        "prompt_tokens": 7795,
+        "ttft_s": 3.09,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1649.2,
+        "kv_comp_ratio": 4.7,
+        "k8v4_cpu_mib": 49.0
+      },
+      "A_v09_nobg": {
+        "score": 33.33,
+        "pred": "January 16, 1373",
+        "oom": false,
+        "prompt_tokens": 7795,
+        "ttft_s": 1.86,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 74.97,
+        "kv_total_mib": 74.97,
+        "kv_comp_x": 3.25
+      },
+      "C_cumulant_c16": {
+        "score": 33.33,
+        "pred": "January 16, 1373",
+        "oom": false,
+        "prompt_tokens": 7795,
+        "ttft_s": 1.9,
+        "peak_vram_gib": 9.29,
+        "kv_total_mib": 106.19,
+        "summary_mib": 39.47,
+        "kv_comp_x": 2.29
+      },
+      "D_dualslot_cum_c16": {
+        "score": 33.33,
+        "pred": "January 16, 1373",
+        "oom": false,
+        "prompt_tokens": 7795,
+        "ttft_s": 1.91,
+        "peak_vram_gib": 9.3,
+        "kv_total_mib": 121.03,
+        "summary_mib": 54.31,
+        "kv_comp_x": 2.01
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "January 1, 1373",
+        "oom": false,
+        "prompt_tokens": 7795,
+        "ttft_s": 1.87,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 175.24,
+        "summary_mib": 108.73,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_2wikimqa_5_0bcff697",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "La Trinit\u00e9"
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "La Trinit\u00e9",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8029,
+        "ttft_s": 1.7,
+        "peak_vram_gib": 9.46
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "Not mentioned in the provided passages.",
+        "oom": false,
+        "prompt_tokens": 8029,
+        "rag_context_tokens": 1550,
+        "ttft_s": 0.33,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "France",
+        "oom": false,
+        "prompt_tokens": 8029,
+        "ttft_s": 3.03,
+        "peak_vram_gib": 9.49,
+        "resident_slots": 1629.0,
+        "kv_comp_ratio": 4.9,
+        "k8v4_cpu_mib": 50.6
+      },
+      "A_v09_nobg": {
+        "score": 100.0,
+        "pred": "La Trinit\u00e9",
+        "oom": false,
+        "prompt_tokens": 8029,
+        "ttft_s": 1.94,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 76.41,
+        "kv_total_mib": 76.41,
+        "kv_comp_x": 3.28
+      },
+      "C_cumulant_c16": {
+        "score": 100.0,
+        "pred": "La Trinit\u00e9",
+        "oom": false,
+        "prompt_tokens": 8029,
+        "ttft_s": 1.94,
+        "peak_vram_gib": 9.3,
+        "kv_total_mib": 108.97,
+        "summary_mib": 40.72,
+        "kv_comp_x": 2.3
+      },
+      "D_dualslot_cum_c16": {
+        "score": 100.0,
+        "pred": "La Trinit\u00e9",
+        "oom": false,
+        "prompt_tokens": 8029,
+        "ttft_s": 1.97,
+        "peak_vram_gib": 9.32,
+        "kv_total_mib": 124.28,
+        "summary_mib": 56.03,
+        "kv_comp_x": 2.02
+      },
+      "NEG_pure_merge_c8": {
+        "score": 100.0,
+        "pred": "La Trinit\u00e9",
+        "oom": false,
+        "prompt_tokens": 8029,
+        "ttft_s": 1.96,
+        "peak_vram_gib": 9.37,
+        "kv_total_mib": 180.31,
+        "summary_mib": 112.06,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_2wikimqa_6_96500ef6",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "May 19, 1669"
+      ],
+      "full_kv": {
+        "score": 80.0,
+        "pred": "May 19",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 7797,
+        "ttft_s": 1.65,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "Not mentioned in the passages.",
+        "oom": false,
+        "prompt_tokens": 7797,
+        "rag_context_tokens": 1601,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "18 March 1715",
+        "oom": false,
+        "prompt_tokens": 7797,
+        "ttft_s": 3.01,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1624.2,
+        "kv_comp_ratio": 4.8,
+        "k8v4_cpu_mib": 49.0
+      },
+      "A_v09_nobg": {
+        "score": 80.0,
+        "pred": "May 19",
+        "oom": false,
+        "prompt_tokens": 7797,
+        "ttft_s": 1.84,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 74.85,
+        "kv_total_mib": 74.85,
+        "kv_comp_x": 3.26
+      },
+      "C_cumulant_c16": {
+        "score": 80.0,
+        "pred": "May 19",
+        "oom": false,
+        "prompt_tokens": 7797,
+        "ttft_s": 1.87,
+        "peak_vram_gib": 9.29,
+        "kv_total_mib": 106.06,
+        "summary_mib": 39.47,
+        "kv_comp_x": 2.3
+      },
+      "D_dualslot_cum_c16": {
+        "score": 80.0,
+        "pred": "May 19",
+        "oom": false,
+        "prompt_tokens": 7797,
+        "ttft_s": 1.84,
+        "peak_vram_gib": 9.3,
+        "kv_total_mib": 120.91,
+        "summary_mib": 54.31,
+        "kv_comp_x": 2.02
+      },
+      "NEG_pure_merge_c8": {
+        "score": 33.33,
+        "pred": "May 16, 1666",
+        "oom": false,
+        "prompt_tokens": 7797,
+        "ttft_s": 1.87,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 175.33,
+        "summary_mib": 108.73,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_2wikimqa_7_13c4f538",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Season Of Strangers"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "The Yellow Teddy Bears",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10349,
+        "ttft_s": 2.29,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "The Yellow Teddy Bears",
+        "oom": false,
+        "prompt_tokens": 10349,
+        "rag_context_tokens": 1593,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "The Yellow Teddy Bears",
+        "oom": false,
+        "prompt_tokens": 10349,
+        "ttft_s": 3.89,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1623.5,
+        "kv_comp_ratio": 6.4,
+        "k8v4_cpu_mib": 65.3
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "The Yellow Teddy Bears",
+        "oom": false,
+        "prompt_tokens": 10349,
+        "ttft_s": 2.62,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 97.56,
+        "kv_total_mib": 97.56,
+        "kv_comp_x": 3.31
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "The Yellow Teddy Bears",
+        "oom": false,
+        "prompt_tokens": 10349,
+        "ttft_s": 2.71,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 139.41,
+        "summary_mib": 52.75,
+        "kv_comp_x": 2.32
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "The Yellow Teddy Bears",
+        "oom": false,
+        "prompt_tokens": 10349,
+        "ttft_s": 2.67,
+        "peak_vram_gib": 9.36,
+        "kv_total_mib": 159.26,
+        "summary_mib": 72.6,
+        "kv_comp_x": 2.03
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "The Yellow Teddy Bears",
+        "oom": false,
+        "prompt_tokens": 10349,
+        "ttft_s": 2.63,
+        "peak_vram_gib": 9.43,
+        "kv_total_mib": 231.86,
+        "summary_mib": 145.2,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_0_229b5bf2",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "1766."
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "1766",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10476,
+        "ttft_s": 2.27,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 100.0,
+        "pred": "1766",
+        "oom": false,
+        "prompt_tokens": 10476,
+        "rag_context_tokens": 1631,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "1766",
+        "oom": false,
+        "prompt_tokens": 10476,
+        "ttft_s": 4.03,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1645.5,
+        "kv_comp_ratio": 6.4,
+        "k8v4_cpu_mib": 66.1
+      },
+      "A_v09_nobg": {
+        "score": 100.0,
+        "pred": "1766",
+        "oom": false,
+        "prompt_tokens": 10476,
+        "ttft_s": 2.62,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 98.7,
+        "kv_total_mib": 98.7,
+        "kv_comp_x": 3.32
+      },
+      "C_cumulant_c16": {
+        "score": 100.0,
+        "pred": "1766",
+        "oom": false,
+        "prompt_tokens": 10476,
+        "ttft_s": 2.74,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 141.1,
+        "summary_mib": 53.46,
+        "kv_comp_x": 2.32
+      },
+      "D_dualslot_cum_c16": {
+        "score": 100.0,
+        "pred": "1766",
+        "oom": false,
+        "prompt_tokens": 10476,
+        "ttft_s": 2.67,
+        "peak_vram_gib": 9.36,
+        "kv_total_mib": 161.19,
+        "summary_mib": 73.55,
+        "kv_comp_x": 2.03
+      },
+      "NEG_pure_merge_c8": {
+        "score": 100.0,
+        "pred": "1766",
+        "oom": false,
+        "prompt_tokens": 10476,
+        "ttft_s": 2.8,
+        "peak_vram_gib": 9.43,
+        "kv_total_mib": 234.67,
+        "summary_mib": 147.03,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_1_b5b0eb15",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Electricity is used for transport, heating, lighting, communications, and computation."
+      ],
+      "full_kv": {
+        "score": 45.45,
+        "pred": "Electricity is used in everyday life for transport, heating, lighting, communications, computation, powering electronic devices (such as computers, transistors, and integrated circ",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 1.8,
+        "peak_vram_gib": 9.47
+      },
+      "bm25_rag": {
+        "score": 75.0,
+        "pred": "Transport, heating, lighting, communications, and computation.",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "rag_context_tokens": 1555,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 66.67,
+        "pred": "Electricity is used in transport, heating, lighting, communications, and computation, serving as the backbone of modern industrial society.",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 3.0,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1645.0,
+        "kv_comp_ratio": 5.0,
+        "k8v4_cpu_mib": 52.2
+      },
+      "A_v09_nobg": {
+        "score": 74.07,
+        "pred": "Electricity is used in everyday life for lighting, heating, refrigeration, transport, communications, computation, and powering electronic devices.",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.03,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 79.38,
+        "kv_total_mib": 79.38,
+        "kv_comp_x": 3.26
+      },
+      "C_cumulant_c16": {
+        "score": 74.07,
+        "pred": "Electricity is used in everyday life for lighting, heating, refrigeration, communications, transport, computation, and powering electronic devices.",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.02,
+        "peak_vram_gib": 9.32,
+        "kv_total_mib": 112.72,
+        "summary_mib": 42.13,
+        "kv_comp_x": 2.3
+      },
+      "D_dualslot_cum_c16": {
+        "score": 74.07,
+        "pred": "Electricity is used in everyday life for lighting, heating, refrigeration, communications, transport, computation, and powering electronic devices.",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.05,
+        "peak_vram_gib": 9.33,
+        "kv_total_mib": 128.57,
+        "summary_mib": 57.97,
+        "kv_comp_x": 2.01
+      },
+      "NEG_pure_merge_c8": {
+        "score": 51.85,
+        "pred": "Electricity is used in everyday life for lighting, heating, cooking, communication, transportation, computing, and powering household appliances.",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.04,
+        "peak_vram_gib": 9.38,
+        "kv_total_mib": 186.5,
+        "summary_mib": 115.94,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_2_4c7891d7",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Watt, one joule per second."
+      ],
+      "full_kv": {
+        "score": 33.33,
+        "pred": "The watt",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 1.79,
+        "peak_vram_gib": 9.47
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "None",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "rag_context_tokens": 1619,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 33.33,
+        "pred": "The watt",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 3.13,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1623.0,
+        "kv_comp_ratio": 5.1,
+        "k8v4_cpu_mib": 52.2
+      },
+      "A_v09_nobg": {
+        "score": 33.33,
+        "pred": "The watt",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.02,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 79.34,
+        "kv_total_mib": 79.34,
+        "kv_comp_x": 3.26
+      },
+      "C_cumulant_c16": {
+        "score": 33.33,
+        "pred": "The watt",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.06,
+        "peak_vram_gib": 9.32,
+        "kv_total_mib": 112.56,
+        "summary_mib": 41.97,
+        "kv_comp_x": 2.3
+      },
+      "D_dualslot_cum_c16": {
+        "score": 33.33,
+        "pred": "The watt",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.1,
+        "peak_vram_gib": 9.33,
+        "kv_total_mib": 128.34,
+        "summary_mib": 57.75,
+        "kv_comp_x": 2.02
+      },
+      "NEG_pure_merge_c8": {
+        "score": 33.33,
+        "pred": "The watt",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.1,
+        "peak_vram_gib": 9.38,
+        "kv_total_mib": 186.02,
+        "summary_mib": 115.61,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_3_7ae0ad8d",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "As the transition probability increases, the learning rate initially rises and then declines."
+      ],
+      "full_kv": {
+        "score": 66.67,
+        "pred": "The learning rate rapidly rises as the transition probability increases from 0, reaches a peak, and then declines slowly, eventually reaching zero.",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 6476,
+        "ttft_s": 1.37,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 26.67,
+        "pred": "The provided text states that the transition probability (p_tr) is one of three factors controlling the learning rate, but it does not explicitly describe the direction of the rela",
+        "oom": false,
+        "prompt_tokens": 6476,
+        "rag_context_tokens": 1558,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 63.16,
+        "pred": "The evolved learning rate decreases as the transition probability increases.",
+        "oom": false,
+        "prompt_tokens": 6476,
+        "ttft_s": 2.6,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1596.5,
+        "kv_comp_ratio": 4.1,
+        "k8v4_cpu_mib": 40.6
+      },
+      "A_v09_nobg": {
+        "score": 66.67,
+        "pred": "The learning rate rapidly rises as the transition probability increases from 0, reaches a peak, and then declines slowly, eventually reaching zero.",
+        "oom": false,
+        "prompt_tokens": 6476,
+        "ttft_s": 1.54,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 62.81,
+        "kv_total_mib": 62.81,
+        "kv_comp_x": 3.22
+      },
+      "C_cumulant_c16": {
+        "score": 66.67,
+        "pred": "The learning rate rapidly rises as the transition probability increases from 0, reaches a peak, and then declines slowly, eventually reaching zero.",
+        "oom": false,
+        "prompt_tokens": 6476,
+        "ttft_s": 1.59,
+        "peak_vram_gib": 9.29,
+        "kv_total_mib": 89.0,
+        "summary_mib": 32.75,
+        "kv_comp_x": 2.27
+      },
+      "D_dualslot_cum_c16": {
+        "score": 66.67,
+        "pred": "The learning rate rapidly rises as the transition probability increases from 0, reaches a peak, and then declines slowly, eventually reaching zero.",
+        "oom": false,
+        "prompt_tokens": 6476,
+        "ttft_s": 1.56,
+        "peak_vram_gib": 9.3,
+        "kv_total_mib": 101.31,
+        "summary_mib": 45.06,
+        "kv_comp_x": 2.0
+      },
+      "NEG_pure_merge_c8": {
+        "score": 51.61,
+        "pred": "The learning rate increases as the transition probability increases from zero, reaches a peak, and then decreases as the transition probability continues to rise.",
+        "oom": false,
+        "prompt_tokens": 6476,
+        "ttft_s": 1.57,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 146.37,
+        "summary_mib": 90.12,
+        "kv_comp_x": 1.38
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_4_79ffdceb",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Environmental fluctuation and uncertainty control the reliance of artificial organisms on plasticity."
+      ],
+      "full_kv": {
+        "score": 53.33,
+        "pred": "Environmental fluctuation and uncertainty.",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 6471,
+        "ttft_s": 1.39,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 37.04,
+        "pred": "Environmental fluctuation, uncertainty, task complexity, the distance between environments, the noisiness of the reward, and the rate of environmental transition.",
+        "oom": false,
+        "prompt_tokens": 6471,
+        "rag_context_tokens": 1580,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 53.33,
+        "pred": "Environmental fluctuation and uncertainty.",
+        "oom": false,
+        "prompt_tokens": 6471,
+        "ttft_s": 2.63,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1633.5,
+        "kv_comp_ratio": 4.0,
+        "k8v4_cpu_mib": 40.6
+      },
+      "A_v09_nobg": {
+        "score": 53.33,
+        "pred": "Environmental fluctuation and uncertainty.",
+        "oom": false,
+        "prompt_tokens": 6471,
+        "ttft_s": 1.51,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 62.72,
+        "kv_total_mib": 62.72,
+        "kv_comp_x": 3.22
+      },
+      "C_cumulant_c16": {
+        "score": 53.33,
+        "pred": "Environmental fluctuation and uncertainty.",
+        "oom": false,
+        "prompt_tokens": 6471,
+        "ttft_s": 1.57,
+        "peak_vram_gib": 9.29,
+        "kv_total_mib": 88.78,
+        "summary_mib": 32.59,
+        "kv_comp_x": 2.28
+      },
+      "D_dualslot_cum_c16": {
+        "score": 53.33,
+        "pred": "Environmental fluctuation and uncertainty.",
+        "oom": false,
+        "prompt_tokens": 6471,
+        "ttft_s": 1.55,
+        "peak_vram_gib": 9.3,
+        "kv_total_mib": 101.03,
+        "summary_mib": 44.84,
+        "kv_comp_x": 2.0
+      },
+      "NEG_pure_merge_c8": {
+        "score": 25.0,
+        "pred": "Environmental variability and network structure.",
+        "oom": false,
+        "prompt_tokens": 6471,
+        "ttft_s": 1.54,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 145.79,
+        "summary_mib": 89.79,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_5_37dfd65b",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "The paper aims to solve nonlinear system vibration problems efficiently."
+      ],
+      "full_kv": {
+        "score": 46.15,
+        "pred": "To solve nonlinear system vibration problems, specifically computing transient responses of nonlinear oscillators under arbitrary irregular excitations.",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 7146,
+        "ttft_s": 1.5,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 30.0,
+        "pred": "To solve dynamic systems characterized by second-order nonlinear ordinary differential equations.",
+        "oom": false,
+        "prompt_tokens": 7146,
+        "rag_context_tokens": 1600,
+        "ttft_s": 0.33,
+        "peak_vram_gib": 9.11
+      },
+      "lux_v08": {
+        "score": 46.15,
+        "pred": "To solve nonlinear system vibration problems, specifically computing transient responses of nonlinear oscillators under arbitrary irregular excitations.",
+        "oom": false,
+        "prompt_tokens": 7146,
+        "ttft_s": 2.77,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1631.2,
+        "kv_comp_ratio": 4.4,
+        "k8v4_cpu_mib": 44.9
+      },
+      "A_v09_nobg": {
+        "score": 46.15,
+        "pred": "To solve nonlinear system vibration problems, specifically computing transient responses of nonlinear oscillators under arbitrary irregular excitations.",
+        "oom": false,
+        "prompt_tokens": 7146,
+        "ttft_s": 1.66,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 69.3,
+        "kv_total_mib": 69.3,
+        "kv_comp_x": 3.22
+      },
+      "C_cumulant_c16": {
+        "score": 46.15,
+        "pred": "To solve nonlinear system vibration problems, specifically computing transient responses of nonlinear oscillators under arbitrary irregular excitations.",
+        "oom": false,
+        "prompt_tokens": 7146,
+        "ttft_s": 1.73,
+        "peak_vram_gib": 9.29,
+        "kv_total_mib": 97.89,
+        "summary_mib": 36.19,
+        "kv_comp_x": 2.28
+      },
+      "D_dualslot_cum_c16": {
+        "score": 46.15,
+        "pred": "To solve nonlinear system vibration problems, specifically computing transient responses of nonlinear oscillators under arbitrary irregular excitations.",
+        "oom": false,
+        "prompt_tokens": 7146,
+        "ttft_s": 1.69,
+        "peak_vram_gib": 9.3,
+        "kv_total_mib": 111.49,
+        "summary_mib": 49.78,
+        "kv_comp_x": 2.0
+      },
+      "NEG_pure_merge_c8": {
+        "score": 20.69,
+        "pred": "To solve the problem of dynamic analysis of nonlinear systems, specifically by computing the response of nonlinear systems under arbitrary irregular excitations.",
+        "oom": false,
+        "prompt_tokens": 7146,
+        "ttft_s": 1.68,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 161.16,
+        "summary_mib": 99.7,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_6_c677827f",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Players can skip dialogue on the quest map by pressing the 'SKIP' button."
+      ],
+      "full_kv": {
+        "score": 42.86,
+        "pred": "By pressing 'SKIP'.",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8773,
+        "ttft_s": 1.87,
+        "peak_vram_gib": 9.47
+      },
+      "bm25_rag": {
+        "score": 42.86,
+        "pred": "By pressing 'SKIP'.",
+        "oom": false,
+        "prompt_tokens": 8773,
+        "rag_context_tokens": 1584,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 42.86,
+        "pred": "By pressing 'SKIP'.",
+        "oom": false,
+        "prompt_tokens": 8773,
+        "ttft_s": 3.48,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1638.0,
+        "kv_comp_ratio": 5.4,
+        "k8v4_cpu_mib": 55.3
+      },
+      "A_v09_nobg": {
+        "score": 42.86,
+        "pred": "By pressing 'SKIP'.",
+        "oom": false,
+        "prompt_tokens": 8773,
+        "ttft_s": 2.11,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 83.28,
+        "kv_total_mib": 83.28,
+        "kv_comp_x": 3.29
+      },
+      "C_cumulant_c16": {
+        "score": 42.86,
+        "pred": "By pressing 'SKIP'.",
+        "oom": false,
+        "prompt_tokens": 8773,
+        "ttft_s": 2.19,
+        "peak_vram_gib": 9.32,
+        "kv_total_mib": 118.92,
+        "summary_mib": 44.55,
+        "kv_comp_x": 2.31
+      },
+      "D_dualslot_cum_c16": {
+        "score": 42.86,
+        "pred": "By pressing 'SKIP'.",
+        "oom": false,
+        "prompt_tokens": 8773,
+        "ttft_s": 2.16,
+        "peak_vram_gib": 9.33,
+        "kv_total_mib": 135.67,
+        "summary_mib": 61.3,
+        "kv_comp_x": 2.02
+      },
+      "NEG_pure_merge_c8": {
+        "score": 26.67,
+        "pred": "By pressing the 'S' key.",
+        "oom": false,
+        "prompt_tokens": 8773,
+        "ttft_s": 2.17,
+        "peak_vram_gib": 9.38,
+        "kv_total_mib": 196.99,
+        "summary_mib": 122.71,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_7_aeb6cb26",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Technological limitations, resistance to exposing data to scrutiny, and desire to hold onto data for personal use."
+      ],
+      "full_kv": {
+        "score": 40.0,
+        "pred": "Technological limitations, resistance to exposing data to scrutiny, fear of lost analysis opportunities, loss of data 'capital', control over data table presentation, and the empha",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8845,
+        "ttft_s": 1.89,
+        "peak_vram_gib": 9.47
+      },
+      "bm25_rag": {
+        "score": 10.71,
+        "pred": "The text states that the extent of data sharing problems in archaeobotany is currently unknown, noting only that data is often withheld in archaeology generally and that primary da",
+        "oom": false,
+        "prompt_tokens": 8845,
+        "rag_context_tokens": 1530,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.1
+      },
+      "lux_v08": {
+        "score": 32.65,
+        "pred": "Technological limitations, resistance to scrutiny, fear of lost analysis opportunities, loss of data 'capital', control over data presentation, emphasis on creating new data, and t",
+        "oom": false,
+        "prompt_tokens": 8845,
+        "ttft_s": 3.19,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1590.8,
+        "kv_comp_ratio": 5.6,
+        "k8v4_cpu_mib": 55.7
+      },
+      "A_v09_nobg": {
+        "score": 40.0,
+        "pred": "Technological limitations, resistance to scrutiny, loss of analysis opportunities, loss of data 'capital', control over data presentation, and an emphasis on creating new data.",
+        "oom": false,
+        "prompt_tokens": 8845,
+        "ttft_s": 2.14,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 84.23,
+        "kv_total_mib": 84.23,
+        "kv_comp_x": 3.28
+      },
+      "C_cumulant_c16": {
+        "score": 40.0,
+        "pred": "Technological limitations, resistance to scrutiny, loss of analysis opportunities, loss of data 'capital', control over data presentation, and an emphasis on creating new data.",
+        "oom": false,
+        "prompt_tokens": 8845,
+        "ttft_s": 2.2,
+        "peak_vram_gib": 9.32,
+        "kv_total_mib": 120.24,
+        "summary_mib": 45.02,
+        "kv_comp_x": 2.3
+      },
+      "D_dualslot_cum_c16": {
+        "score": 40.0,
+        "pred": "Technological limitations, resistance to scrutiny, loss of analysis opportunities, loss of data 'capital', control over data presentation, and an emphasis on creating new data.",
+        "oom": false,
+        "prompt_tokens": 8845,
+        "ttft_s": 2.29,
+        "peak_vram_gib": 9.33,
+        "kv_total_mib": 137.18,
+        "summary_mib": 61.96,
+        "kv_comp_x": 2.01
+      },
+      "NEG_pure_merge_c8": {
+        "score": 40.0,
+        "pred": "Technological limitations, resistance to data exposure due to fear of losing competitive advantage, and the perception that data sharing reduces the perceived value of the research",
+        "oom": false,
+        "prompt_tokens": 8845,
+        "ttft_s": 2.18,
+        "peak_vram_gib": 9.38,
+        "kv_total_mib": 199.0,
+        "summary_mib": 124.02,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_repobench-p_0_78f4afd8",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "    assert dump_key(engine, user) == user_key"
+      ],
+      "full_kv": {
+        "score": 67.44,
+        "pred": "assert user_key == dump_key(engine, user)",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8391,
+        "ttft_s": 1.8,
+        "peak_vram_gib": 9.47
+      },
+      "bm25_rag": {
+        "score": 55.56,
+        "pred": "assert dump_key(user) == {\"id\": {\"S\": \"foo\"}}",
+        "oom": false,
+        "prompt_tokens": 8391,
+        "rag_context_tokens": 1878,
+        "ttft_s": 0.41,
+        "peak_vram_gib": 9.25
+      },
+      "lux_v08": {
+        "score": 67.44,
+        "pred": "assert user_key == dump_key(engine, user)",
+        "oom": false,
+        "prompt_tokens": 8391,
+        "ttft_s": 3.09,
+        "peak_vram_gib": 9.52,
+        "resident_slots": 1893.0,
+        "kv_comp_ratio": 4.4,
+        "k8v4_cpu_mib": 51.2
+      },
+      "A_v09_nobg": {
+        "score": 95.35,
+        "pred": "assert dump_key(engine, user) == user_key",
+        "oom": false,
+        "prompt_tokens": 8391,
+        "ttft_s": 2.04,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 80.04,
+        "kv_total_mib": 80.04,
+        "kv_comp_x": 3.28
+      },
+      "C_cumulant_c16": {
+        "score": 95.35,
+        "pred": "assert dump_key(engine, user) == user_key",
+        "oom": false,
+        "prompt_tokens": 8391,
+        "ttft_s": 2.1,
+        "peak_vram_gib": 9.32,
+        "kv_total_mib": 113.84,
+        "summary_mib": 42.67,
+        "kv_comp_x": 2.3
+      },
+      "D_dualslot_cum_c16": {
+        "score": 95.35,
+        "pred": "assert dump_key(engine, user) == user_key",
+        "oom": false,
+        "prompt_tokens": 8391,
+        "ttft_s": 2.14,
+        "peak_vram_gib": 9.33,
+        "kv_total_mib": 129.87,
+        "summary_mib": 58.7,
+        "kv_comp_x": 2.02
+      },
+      "NEG_pure_merge_c8": {
+        "score": 53.85,
+        "pred": "assert user_key == dump_key(user)",
+        "oom": false,
+        "prompt_tokens": 8391,
+        "ttft_s": 2.07,
+        "peak_vram_gib": 9.38,
+        "kv_total_mib": 188.52,
+        "summary_mib": 117.22,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_repobench-p_1_18ef70ff",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "        self.MyBingoCardManager = BingoCardManager(bot.dbi)"
+      ],
+      "full_kv": {
+        "score": 30.95,
+        "pred": "@command(name=\"generate\")\n    async def generate_bingo_card(self, ctx, event_pokemon='ralts'):\n        try:\n            bingo_card = BingoDataGenerator.generate_card(event_pokemon)",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10389,
+        "ttft_s": 2.26,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 25.74,
+        "pred": "await guild_metadata_table_update.commit()",
+        "oom": false,
+        "prompt_tokens": 10389,
+        "rag_context_tokens": 1536,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.08
+      },
+      "lux_v08": {
+        "score": 56.07,
+        "pred": "self.bingo_data_generator = BingoDataGenerator()\nself.bingo_card_manager = BingoCardManager(self.dbi)\nself.bingo_card_writer = BingoCardWriter(self.dbi)\nself.global_config_cache = ",
+        "oom": false,
+        "prompt_tokens": 10389,
+        "ttft_s": 3.6,
+        "peak_vram_gib": 9.57,
+        "resident_slots": 1792.5,
+        "kv_comp_ratio": 5.8,
+        "k8v4_cpu_mib": 64.5
+      },
+      "A_v09_nobg": {
+        "score": 35.19,
+        "pred": "@commands.command(name=\"bingo\", category=\"Bingo\")\n    async def bingo(self, ctx, pokemon: str = \"ralts\"):\n        try:\n            if not pokemon:\n                raise BadArgument",
+        "oom": false,
+        "prompt_tokens": 10389,
+        "ttft_s": 2.61,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 98.01,
+        "kv_total_mib": 98.01,
+        "kv_comp_x": 3.31
+      },
+      "C_cumulant_c16": {
+        "score": 24.1,
+        "pred": "def __init__(self, bot):\n        self.bot = bot\n        self.dbi = bot.dbi\n        self.utilities = Utilities()",
+        "oom": false,
+        "prompt_tokens": 10389,
+        "ttft_s": 2.62,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 140.33,
+        "summary_mib": 53.07,
+        "kv_comp_x": 2.31
+      },
+      "D_dualslot_cum_c16": {
+        "score": 29.92,
+        "pred": "async def generate_bingo_card(self, user_id, event_pokemon='ralts'):\n        try:\n            Logger.info(f\"generate_bingo_card({user_id}, {event_pokemon})\")\n            bingo_data",
+        "oom": false,
+        "prompt_tokens": 10389,
+        "ttft_s": 2.63,
+        "peak_vram_gib": 9.36,
+        "kv_total_mib": 160.53,
+        "summary_mib": 73.15,
+        "kv_comp_x": 2.02
+      },
+      "NEG_pure_merge_c8": {
+        "score": 28.24,
+        "pred": "async def ping(self, ctx):\n        await ctx.send(\"Pong!\")",
+        "oom": false,
+        "prompt_tokens": 10389,
+        "ttft_s": 2.63,
+        "peak_vram_gib": 9.43,
+        "kv_total_mib": 233.05,
+        "summary_mib": 145.85,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_repobench-p_2_66587096",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "  to_map_and_back(AFO, AmplitudeSine(AmplitudeBase.UNITS_AMPLITUDE, 1., 2., 1.))"
+      ],
+      "full_kv": {
+        "score": 51.47,
+        "pred": "to_map_and_back(DFO, DopplerPoly(100., 1e16, (1, 2, 3)))",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 11910,
+        "ttft_s": 2.6,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 19.8,
+        "pred": "def test_factories():\n  '''\n  Test factories\n  '''\n  to_map_and_back(AFO, AmplitudePoly(AmplitudeBase.UNITS_AMPLITUDE, (1, )))",
+        "oom": false,
+        "prompt_tokens": 11910,
+        "rag_context_tokens": 2312,
+        "ttft_s": 0.52,
+        "peak_vram_gib": 9.55
+      },
+      "lux_v08": {
+        "score": 52.71,
+        "pred": "def to_map_and_back(DFO, DopplerPoly((1, 1, 1))):",
+        "oom": false,
+        "prompt_tokens": 11910,
+        "ttft_s": 4.21,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 2337.2,
+        "kv_comp_ratio": 5.1,
+        "k8v4_cpu_mib": 70.8
+      },
+      "A_v09_nobg": {
+        "score": 94.19,
+        "pred": "to_map_and_back(AFO, AmplitudeSine(AmplitudeBase.UNITS_AMPLITUDE, 0, 1, 1))",
+        "oom": false,
+        "prompt_tokens": 11910,
+        "ttft_s": 3.03,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 111.51,
+        "kv_total_mib": 111.51,
+        "kv_comp_x": 3.34
+      },
+      "C_cumulant_c16": {
+        "score": 95.48,
+        "pred": "to_map_and_back(AFO, AmplitudeSine(AmplitudeBase.UNITS_AMPLITUDE, 1, 1, 1))",
+        "oom": false,
+        "prompt_tokens": 11910,
+        "ttft_s": 3.03,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 160.28,
+        "summary_mib": 60.96,
+        "kv_comp_x": 2.32
+      },
+      "D_dualslot_cum_c16": {
+        "score": 95.48,
+        "pred": "to_map_and_back(AFO, AmplitudeSine(AmplitudeBase.UNITS_AMPLITUDE, 1, 1, 1))",
+        "oom": false,
+        "prompt_tokens": 11910,
+        "ttft_s": 3.04,
+        "peak_vram_gib": 9.36,
+        "kv_total_mib": 183.22,
+        "summary_mib": 83.9,
+        "kv_comp_x": 2.03
+      },
+      "NEG_pure_merge_c8": {
+        "score": 87.01,
+        "pred": "to_map_and_back(AFO, AmplitudePoly(AmplitudeBase.UNITS_AMPLITUDE, (1, 0)))",
+        "oom": false,
+        "prompt_tokens": 11910,
+        "ttft_s": 3.07,
+        "peak_vram_gib": 9.43,
+        "kv_total_mib": 266.99,
+        "summary_mib": 167.8,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_repobench-p_3_f048c757",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "                                       join_keyword=hindi_remind())"
+      ],
+      "full_kv": {
+        "score": 13.33,
+        "pred": "class TexterGetInboxesTests(TestCase):\n    def test_read_inbox(self):\n        inbox_dict = Texter().read_inbox()\n        self.assertIsInstance(inbox_dict, dict)\n\n    def test_read_",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 11994,
+        "ttft_s": 2.61,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 11.88,
+        "pred": "person_name=u'\\u0906\\u0930\\u0935')",
+        "oom": false,
+        "prompt_tokens": 11994,
+        "rag_context_tokens": 1988,
+        "ttft_s": 0.45,
+        "peak_vram_gib": 9.32
+      },
+      "lux_v08": {
+        "score": 9.9,
+        "pred": "person_name=u'\\u0905\\u0930\\u0935',",
+        "oom": false,
+        "prompt_tokens": 11994,
+        "ttft_s": 4.13,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 2052.2,
+        "kv_comp_ratio": 5.8,
+        "k8v4_cpu_mib": 73.3
+      },
+      "A_v09_nobg": {
+        "score": 9.9,
+        "pred": "person_name=u'\\u0906\\u0930\\u0935',",
+        "oom": false,
+        "prompt_tokens": 11994,
+        "ttft_s": 3.02,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 112.45,
+        "kv_total_mib": 112.45,
+        "kv_comp_x": 3.33
+      },
+      "C_cumulant_c16": {
+        "score": 13.33,
+        "pred": "class TexterGetInboxesTests(TestCase):\n    def test_read_inbox(self):\n        inbox_dict = Texter().read_inbox()\n        self.assertIsInstance(inbox_dict, dict)\n\n    def test_read_",
+        "oom": false,
+        "prompt_tokens": 11994,
+        "ttft_s": 3.07,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 161.75,
+        "summary_mib": 61.51,
+        "kv_comp_x": 2.32
+      },
+      "D_dualslot_cum_c16": {
+        "score": 13.33,
+        "pred": "class TexterGetInboxesTests(TestCase):\n    def test_read_inbox(self):\n        inbox_dict = Texter().read_inbox()\n        self.assertIsInstance(inbox_dict, dict)\n\n    def test_read_",
+        "oom": false,
+        "prompt_tokens": 11994,
+        "ttft_s": 3.08,
+        "peak_vram_gib": 9.36,
+        "kv_total_mib": 184.87,
+        "summary_mib": 84.63,
+        "kv_comp_x": 2.03
+      },
+      "NEG_pure_merge_c8": {
+        "score": 9.9,
+        "pred": "person_name=u'\\u0906\\u0930\\u0935',",
+        "oom": false,
+        "prompt_tokens": 11994,
+        "ttft_s": 3.03,
+        "peak_vram_gib": 9.43,
+        "kv_total_mib": 268.85,
+        "summary_mib": 168.86,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_repobench-p_4_711d4c1d",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "        AndroidDeviceDetailsInfo androidDeviceDetailsInfo = new AndroidDeviceDetailsInfo();"
+      ],
+      "full_kv": {
+        "score": 37.21,
+        "pred": "PackageInfo packageInfo = packageInfo;",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8962,
+        "ttft_s": 1.94,
+        "peak_vram_gib": 9.47
+      },
+      "bm25_rag": {
+        "score": 25.45,
+        "pred": "return packageInfo;\n    }",
+        "oom": false,
+        "prompt_tokens": 8962,
+        "rag_context_tokens": 2670,
+        "ttft_s": 0.6,
+        "peak_vram_gib": 9.85
+      },
+      "lux_v08": {
+        "score": 37.21,
+        "pred": "PackageInfo packageInfo = packageInfo;",
+        "oom": false,
+        "prompt_tokens": 8962,
+        "ttft_s": 3.36,
+        "peak_vram_gib": 9.49,
+        "resident_slots": 2757.0,
+        "kv_comp_ratio": 3.3,
+        "k8v4_cpu_mib": 49.4
+      },
+      "A_v09_nobg": {
+        "score": 37.21,
+        "pred": "PackageInfo packageInfo = packageInfo;",
+        "oom": false,
+        "prompt_tokens": 8962,
+        "ttft_s": 2.16,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 85.02,
+        "kv_total_mib": 85.02,
+        "kv_comp_x": 3.29
+      },
+      "C_cumulant_c16": {
+        "score": 37.21,
+        "pred": "PackageInfo packageInfo = packageInfo;",
+        "oom": false,
+        "prompt_tokens": 8962,
+        "ttft_s": 2.2,
+        "peak_vram_gib": 9.32,
+        "kv_total_mib": 121.46,
+        "summary_mib": 45.56,
+        "kv_comp_x": 2.31
+      },
+      "D_dualslot_cum_c16": {
+        "score": 37.21,
+        "pred": "PackageInfo packageInfo = packageInfo;",
+        "oom": false,
+        "prompt_tokens": 8962,
+        "ttft_s": 2.18,
+        "peak_vram_gib": 9.33,
+        "kv_total_mib": 138.58,
+        "summary_mib": 62.69,
+        "kv_comp_x": 2.02
+      },
+      "NEG_pure_merge_c8": {
+        "score": 37.21,
+        "pred": "PackageInfo packageInfo = packageInfo;",
+        "oom": false,
+        "prompt_tokens": 8962,
+        "ttft_s": 2.18,
+        "peak_vram_gib": 9.38,
+        "kv_total_mib": 201.12,
+        "summary_mib": 125.41,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_repobench-p_5_b668c68c",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "    private final KadConfiguration config;"
+      ],
+      "full_kv": {
+        "score": 95.0,
+        "pred": "private final KadConfiguration config;",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 7889,
+        "ttft_s": 1.66,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 44.44,
+        "pred": "private int attempts;",
+        "oom": false,
+        "prompt_tokens": 7889,
+        "rag_context_tokens": 1802,
+        "ttft_s": 0.41,
+        "peak_vram_gib": 9.23
+      },
+      "lux_v08": {
+        "score": 57.97,
+        "pred": "private int conversationId;",
+        "oom": false,
+        "prompt_tokens": 7889,
+        "ttft_s": 2.94,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1815.2,
+        "kv_comp_ratio": 4.3,
+        "k8v4_cpu_mib": 48.4
+      },
+      "A_v09_nobg": {
+        "score": 95.0,
+        "pred": "private final KadConfiguration config;",
+        "oom": false,
+        "prompt_tokens": 7889,
+        "ttft_s": 1.85,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 75.64,
+        "kv_total_mib": 75.64,
+        "kv_comp_x": 3.26
+      },
+      "C_cumulant_c16": {
+        "score": 95.0,
+        "pred": "private final KadConfiguration config;",
+        "oom": false,
+        "prompt_tokens": 7889,
+        "ttft_s": 1.85,
+        "peak_vram_gib": 9.29,
+        "kv_total_mib": 107.31,
+        "summary_mib": 40.02,
+        "kv_comp_x": 2.3
+      },
+      "D_dualslot_cum_c16": {
+        "score": 95.0,
+        "pred": "private final KadConfiguration config;",
+        "oom": false,
+        "prompt_tokens": 7889,
+        "ttft_s": 1.91,
+        "peak_vram_gib": 9.3,
+        "kv_total_mib": 122.34,
+        "summary_mib": 55.05,
+        "kv_comp_x": 2.02
+      },
+      "NEG_pure_merge_c8": {
+        "score": 87.36,
+        "pred": "private final KadConfiguration configuration;",
+        "oom": false,
+        "prompt_tokens": 7889,
+        "ttft_s": 1.87,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 177.31,
+        "summary_mib": 110.02,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_repobench-p_6_e73e7535",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "        pipeline.apply(\"Read live projects\", Read.from(new LiveProjectSource(org)));"
+      ],
+      "full_kv": {
+        "score": 95.0,
+        "pred": "pipeline.apply(\"Read live projects\", Read.from(new LiveProjectSource(org)));",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10173,
+        "ttft_s": 2.21,
+        "peak_vram_gib": 9.55
+      },
+      "bm25_rag": {
+        "score": 87.25,
+        "pred": "pipeline.apply(\"Read live projects\", new LiveProjectSource(org));",
+        "oom": false,
+        "prompt_tokens": 10173,
+        "rag_context_tokens": 3453,
+        "ttft_s": 0.82,
+        "peak_vram_gib": 10.61
+      },
+      "lux_v08": {
+        "score": 95.0,
+        "pred": "pipeline.apply(\"Read live projects\", Read.from(new LiveProjectSource(org)));",
+        "oom": false,
+        "prompt_tokens": 10173,
+        "ttft_s": 3.91,
+        "peak_vram_gib": 9.81,
+        "resident_slots": 3509.0,
+        "kv_comp_ratio": 2.9,
+        "k8v4_cpu_mib": 52.5
+      },
+      "A_v09_nobg": {
+        "score": 95.0,
+        "pred": "pipeline.apply(\"Read live projects\", Read.from(new LiveProjectSource(org)));",
+        "oom": false,
+        "prompt_tokens": 10173,
+        "ttft_s": 2.49,
+        "peak_vram_gib": 9.33,
+        "kv_gpu_mib": 95.98,
+        "kv_total_mib": 95.98,
+        "kv_comp_x": 3.31
+      },
+      "C_cumulant_c16": {
+        "score": 95.0,
+        "pred": "pipeline.apply(\"Read live projects\", Read.from(new LiveProjectSource(org)));",
+        "oom": false,
+        "prompt_tokens": 10173,
+        "ttft_s": 2.5,
+        "peak_vram_gib": 9.36,
+        "kv_total_mib": 137.42,
+        "summary_mib": 51.82,
+        "kv_comp_x": 2.31
+      },
+      "D_dualslot_cum_c16": {
+        "score": 95.0,
+        "pred": "pipeline.apply(\"Read live projects\", Read.from(new LiveProjectSource(org)));",
+        "oom": false,
+        "prompt_tokens": 10173,
+        "ttft_s": 2.62,
+        "peak_vram_gib": 9.38,
+        "kv_total_mib": 156.92,
+        "summary_mib": 71.32,
+        "kv_comp_x": 2.03
+      },
+      "NEG_pure_merge_c8": {
+        "score": 54.55,
+        "pred": "pipeline.apply(ParDo.named(\"Read live projects\")\n    .of(new ExtractState()));",
+        "oom": false,
+        "prompt_tokens": 10173,
+        "ttft_s": 2.51,
+        "peak_vram_gib": 9.45,
+        "kv_total_mib": 228.29,
+        "summary_mib": 142.93,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_repobench-p_7_74dbf83f",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "        DocumentDialog(self, DevisAccueilModifications(self.inscrit, self.current_cotisation[0])).ShowModal()"
+      ],
+      "full_kv": {
+        "score": 28.37,
+        "pred": "def EvtGenerationDevis(self, _):\n        DocumentDialog(self, DevisAccueilModifications(self.inscrit, self.current_cotisation[0])).ShowModal()",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10830,
+        "ttft_s": 2.35,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 96.19,
+        "pred": "DocumentDialog(self, DevisAccueilModifications(self.inscrit, self.current_cotisation[0])).ShowModal()",
+        "oom": false,
+        "prompt_tokens": 10830,
+        "rag_context_tokens": 3063,
+        "ttft_s": 0.72,
+        "peak_vram_gib": 10.21
+      },
+      "lux_v08": {
+        "score": 28.37,
+        "pred": "def EvtGenerationDevis(self, _):",
+        "oom": false,
+        "prompt_tokens": 10830,
+        "ttft_s": 3.96,
+        "peak_vram_gib": 9.6,
+        "resident_slots": 3077.8,
+        "kv_comp_ratio": 3.5,
+        "k8v4_cpu_mib": 59.2
+      },
+      "A_v09_nobg": {
+        "score": 96.19,
+        "pred": "DocumentDialog(self, DevisAccueilModifications(self.inscrit, self.current_cotisation[0])).ShowModal()",
+        "oom": false,
+        "prompt_tokens": 10830,
+        "ttft_s": 2.71,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 101.88,
+        "kv_total_mib": 101.88,
+        "kv_comp_x": 3.32
+      },
+      "C_cumulant_c16": {
+        "score": 96.19,
+        "pred": "DocumentDialog(self, DevisAccueilModifications(self.inscrit, self.current_cotisation[0])).ShowModal()",
+        "oom": false,
+        "prompt_tokens": 10830,
+        "ttft_s": 2.71,
+        "peak_vram_gib": 9.34,
+        "kv_total_mib": 146.15,
+        "summary_mib": 55.33,
+        "kv_comp_x": 2.32
+      },
+      "D_dualslot_cum_c16": {
+        "score": 96.19,
+        "pred": "DocumentDialog(self, DevisAccueilModifications(self.inscrit, self.current_cotisation[0])).ShowModal()",
+        "oom": false,
+        "prompt_tokens": 10830,
+        "ttft_s": 2.73,
+        "peak_vram_gib": 9.36,
+        "kv_total_mib": 166.96,
+        "summary_mib": 76.15,
+        "kv_comp_x": 2.03
+      },
+      "NEG_pure_merge_c8": {
+        "score": 85.84,
+        "pred": "document = DocumentDialog(self, FraisGardeModifications(self.inscrit, self.current_cotisation[0])).ShowModal()\n    if document:\n        self.inscrit = self.current_cotisation[0]",
+        "oom": false,
+        "prompt_tokens": 10830,
+        "ttft_s": 2.73,
+        "peak_vram_gib": 9.43,
+        "kv_total_mib": 243.5,
+        "summary_mib": 152.62,
+        "kv_comp_x": 1.39
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Single_0_66ec1db2",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "C"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 26148,
+        "ttft_s": 6.53,
+        "peak_vram_gib": 10.71
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 26148,
+        "rag_context_tokens": 1693,
+        "ttft_s": 0.38,
+        "peak_vram_gib": 9.18
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 26148,
+        "ttft_s": 8.19,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1761.8,
+        "kv_comp_ratio": 14.8,
+        "k8v4_cpu_mib": 165.5
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 26148,
+        "ttft_s": 8.21,
+        "peak_vram_gib": 9.43,
+        "kv_gpu_mib": 239.02,
+        "kv_total_mib": 239.02,
+        "kv_comp_x": 3.42
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 26148,
+        "ttft_s": 8.31,
+        "peak_vram_gib": 9.52,
+        "kv_total_mib": 346.83,
+        "summary_mib": 134.74,
+        "kv_comp_x": 2.36
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 26148,
+        "ttft_s": 8.3,
+        "peak_vram_gib": 9.57,
+        "kv_total_mib": 397.51,
+        "summary_mib": 185.43,
+        "kv_comp_x": 2.06
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 26148,
+        "ttft_s": 8.28,
+        "peak_vram_gib": 9.73,
+        "kv_total_mib": 582.86,
+        "summary_mib": 370.78,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Single_1_66f37635",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 19597,
+        "ttft_s": 4.6,
+        "peak_vram_gib": 10.16
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 19597,
+        "rag_context_tokens": 1696,
+        "ttft_s": 0.38,
+        "peak_vram_gib": 9.18
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 19597,
+        "ttft_s": 6.37,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1763.2,
+        "kv_comp_ratio": 11.1,
+        "k8v4_cpu_mib": 123.7
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 19597,
+        "ttft_s": 5.61,
+        "peak_vram_gib": 9.38,
+        "kv_gpu_mib": 180.44,
+        "kv_total_mib": 180.44,
+        "kv_comp_x": 3.39
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 19597,
+        "ttft_s": 5.63,
+        "peak_vram_gib": 9.44,
+        "kv_total_mib": 260.98,
+        "summary_mib": 100.66,
+        "kv_comp_x": 2.35
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 19597,
+        "ttft_s": 6.0,
+        "peak_vram_gib": 9.48,
+        "kv_total_mib": 298.86,
+        "summary_mib": 138.54,
+        "kv_comp_x": 2.05
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 19597,
+        "ttft_s": 5.69,
+        "peak_vram_gib": 9.6,
+        "kv_total_mib": 437.32,
+        "summary_mib": 277.19,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_lbv2_ult_Single_0_670fb6a3",
+      "group": "LBv2_Ultra",
+      "metric": "mcq",
+      "answers": [
+        "A"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "",
+        "oom": true,
+        "exceeds_16gib": true,
+        "prompt_tokens": 78062,
+        "ttft_s": null,
+        "peak_vram_gib": 16.0
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 78062,
+        "rag_context_tokens": 3988,
+        "ttft_s": 1.05,
+        "peak_vram_gib": 11.23
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 78062,
+        "ttft_s": 23.48,
+        "peak_vram_gib": 9.57,
+        "resident_slots": 3749.0,
+        "kv_comp_ratio": 20.8,
+        "k8v4_cpu_mib": 496.8
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 78062,
+        "ttft_s": 42.22,
+        "peak_vram_gib": 9.89,
+        "kv_gpu_mib": 705.05,
+        "kv_total_mib": 705.05,
+        "kv_comp_x": 3.46
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 78062,
+        "ttft_s": 42.43,
+        "peak_vram_gib": 10.19,
+        "kv_total_mib": 1028.38,
+        "summary_mib": 404.14,
+        "kv_comp_x": 2.37,
+        "hier_routing_overlap": 0.6553
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 78062,
+        "ttft_s": 42.52,
+        "peak_vram_gib": 10.34,
+        "kv_total_mib": 1180.44,
+        "summary_mib": 556.2,
+        "kv_comp_x": 2.07
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 78062,
+        "ttft_s": 42.47,
+        "peak_vram_gib": 10.86,
+        "kv_total_mib": 1736.49,
+        "summary_mib": 1112.44,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Multi-_0_66fa6867",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 24581,
+        "ttft_s": 6.09,
+        "peak_vram_gib": 10.58
+      },
+      "bm25_rag": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 24581,
+        "rag_context_tokens": 1950,
+        "ttft_s": 0.46,
+        "peak_vram_gib": 9.29
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 24581,
+        "ttft_s": 7.69,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 2022.0,
+        "kv_comp_ratio": 12.2,
+        "k8v4_cpu_mib": 153.9
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 24581,
+        "ttft_s": 7.63,
+        "peak_vram_gib": 9.43,
+        "kv_gpu_mib": 224.99,
+        "kv_total_mib": 224.99,
+        "kv_comp_x": 3.41
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 24581,
+        "ttft_s": 7.74,
+        "peak_vram_gib": 9.52,
+        "kv_total_mib": 326.29,
+        "summary_mib": 126.61,
+        "kv_comp_x": 2.35
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 24581,
+        "ttft_s": 7.71,
+        "peak_vram_gib": 9.57,
+        "kv_total_mib": 373.91,
+        "summary_mib": 174.24,
+        "kv_comp_x": 2.05
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 24581,
+        "ttft_s": 7.74,
+        "peak_vram_gib": 9.73,
+        "kv_total_mib": 548.07,
+        "summary_mib": 348.4,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Multi-_1_66ec21e6",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "A"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 25552,
+        "ttft_s": 6.34,
+        "peak_vram_gib": 10.66
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 25552,
+        "rag_context_tokens": 1747,
+        "ttft_s": 0.39,
+        "peak_vram_gib": 9.19
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 25552,
+        "ttft_s": 8.02,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1796.8,
+        "kv_comp_ratio": 14.2,
+        "k8v4_cpu_mib": 161.4
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 25552,
+        "ttft_s": 7.96,
+        "peak_vram_gib": 9.43,
+        "kv_gpu_mib": 233.95,
+        "kv_total_mib": 233.95,
+        "kv_comp_x": 3.41
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 25552,
+        "ttft_s": 8.02,
+        "peak_vram_gib": 9.52,
+        "kv_total_mib": 338.96,
+        "summary_mib": 131.69,
+        "kv_comp_x": 2.36
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 25552,
+        "ttft_s": 8.09,
+        "peak_vram_gib": 9.57,
+        "kv_total_mib": 388.49,
+        "summary_mib": 181.22,
+        "kv_comp_x": 2.06
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 25552,
+        "ttft_s": 8.03,
+        "peak_vram_gib": 9.73,
+        "kv_total_mib": 569.63,
+        "summary_mib": 362.37,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_lbv2_ult_Multi-_0_66efaf70",
+      "group": "LBv2_Ultra",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "",
+        "oom": true,
+        "exceeds_16gib": true,
+        "prompt_tokens": 75705,
+        "ttft_s": null,
+        "peak_vram_gib": 16.0
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 75705,
+        "rag_context_tokens": 4062,
+        "ttft_s": 1.11,
+        "peak_vram_gib": 11.32
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 75705,
+        "ttft_s": 22.95,
+        "peak_vram_gib": 9.58,
+        "resident_slots": 3841.5,
+        "kv_comp_ratio": 19.7,
+        "k8v4_cpu_mib": 481.3
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 75705,
+        "ttft_s": 40.14,
+        "peak_vram_gib": 9.9,
+        "kv_gpu_mib": 684.13,
+        "kv_total_mib": 684.13,
+        "kv_comp_x": 3.46
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 75705,
+        "ttft_s": 40.39,
+        "peak_vram_gib": 10.19,
+        "kv_total_mib": 997.29,
+        "summary_mib": 391.87,
+        "kv_comp_x": 2.37,
+        "hier_routing_overlap": 0.6263
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 75705,
+        "ttft_s": 40.54,
+        "peak_vram_gib": 10.33,
+        "kv_total_mib": 1144.76,
+        "summary_mib": 539.34,
+        "kv_comp_x": 2.07
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 75705,
+        "ttft_s": 40.42,
+        "peak_vram_gib": 10.83,
+        "kv_total_mib": 1684.02,
+        "summary_mib": 1078.79,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Long I_0_66f68b33",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 30713,
+        "ttft_s": 7.97,
+        "peak_vram_gib": 11.09
+      },
+      "bm25_rag": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 30713,
+        "rag_context_tokens": 2284,
+        "ttft_s": 0.54,
+        "peak_vram_gib": 9.53
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 30713,
+        "ttft_s": 9.57,
+        "peak_vram_gib": 9.59,
+        "resident_slots": 2364.8,
+        "kv_comp_ratio": 13.0,
+        "k8v4_cpu_mib": 192.7
+      },
+      "A_v09_nobg": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 30713,
+        "ttft_s": 10.24,
+        "peak_vram_gib": 9.51,
+        "kv_gpu_mib": 280.45,
+        "kv_total_mib": 280.45,
+        "kv_comp_x": 3.42
+      },
+      "C_cumulant_c16": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 30713,
+        "ttft_s": 10.31,
+        "peak_vram_gib": 9.63,
+        "kv_total_mib": 406.85,
+        "summary_mib": 158.42,
+        "kv_comp_x": 2.36
+      },
+      "D_dualslot_cum_c16": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 30713,
+        "ttft_s": 10.41,
+        "peak_vram_gib": 9.69,
+        "kv_total_mib": 466.44,
+        "summary_mib": 218.01,
+        "kv_comp_x": 2.06
+      },
+      "NEG_pure_merge_c8": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 30713,
+        "ttft_s": 10.35,
+        "peak_vram_gib": 9.89,
+        "kv_total_mib": 684.3,
+        "summary_mib": 436.06,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Long I_1_66f9625f",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "B"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 13230,
+        "ttft_s": 2.91,
+        "peak_vram_gib": 9.62
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 13230,
+        "rag_context_tokens": 1697,
+        "ttft_s": 0.38,
+        "peak_vram_gib": 9.18
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 13230,
+        "ttft_s": 4.53,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1735.8,
+        "kv_comp_ratio": 7.6,
+        "k8v4_cpu_mib": 83.3
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 13230,
+        "ttft_s": 3.42,
+        "peak_vram_gib": 9.32,
+        "kv_gpu_mib": 123.35,
+        "kv_total_mib": 123.35,
+        "kv_comp_x": 3.35
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 13230,
+        "ttft_s": 3.49,
+        "peak_vram_gib": 9.37,
+        "kv_total_mib": 177.43,
+        "summary_mib": 67.6,
+        "kv_comp_x": 2.33
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 13230,
+        "ttft_s": 3.45,
+        "peak_vram_gib": 9.39,
+        "kv_total_mib": 202.86,
+        "summary_mib": 93.04,
+        "kv_comp_x": 2.04
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 13230,
+        "ttft_s": 3.45,
+        "peak_vram_gib": 9.47,
+        "kv_total_mib": 295.83,
+        "summary_mib": 186.19,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_lbv2_ult_Long I_0_6725dbd1",
+      "group": "LBv2_Ultra",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "",
+        "oom": true,
+        "exceeds_16gib": true,
+        "prompt_tokens": 100357,
+        "ttft_s": null,
+        "peak_vram_gib": 16.0
+      },
+      "bm25_rag": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 100357,
+        "rag_context_tokens": 4010,
+        "ttft_s": 1.06,
+        "peak_vram_gib": 11.25
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 100357,
+        "ttft_s": 30.11,
+        "peak_vram_gib": 9.67,
+        "resident_slots": 4278.5,
+        "kv_comp_ratio": 23.5,
+        "k8v4_cpu_mib": 638.8
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 100357,
+        "ttft_s": 64.27,
+        "peak_vram_gib": 10.09,
+        "kv_gpu_mib": 904.86,
+        "kv_total_mib": 904.86,
+        "kv_comp_x": 3.47
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 100357,
+        "ttft_s": 64.57,
+        "peak_vram_gib": 10.48,
+        "kv_total_mib": 1320.82,
+        "summary_mib": 519.89,
+        "kv_comp_x": 2.37,
+        "hier_routing_overlap": 0.7119
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 100357,
+        "ttft_s": 64.67,
+        "peak_vram_gib": 10.67,
+        "kv_total_mib": 1516.44,
+        "summary_mib": 715.52,
+        "kv_comp_x": 2.07
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 100357,
+        "ttft_s": 64.65,
+        "peak_vram_gib": 11.33,
+        "kv_total_mib": 2231.88,
+        "summary_mib": 1430.95,
+        "kv_comp_x": 1.41
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Long-d_0_6719bc01",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 27559,
+        "ttft_s": 7.24,
+        "peak_vram_gib": 10.83
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27559,
+        "rag_context_tokens": 1774,
+        "ttft_s": 0.39,
+        "peak_vram_gib": 9.19
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 27559,
+        "ttft_s": 8.83,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1818.2,
+        "kv_comp_ratio": 15.2,
+        "k8v4_cpu_mib": 174.9
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27559,
+        "ttft_s": 8.85,
+        "peak_vram_gib": 9.45,
+        "kv_gpu_mib": 251.76,
+        "kv_total_mib": 251.76,
+        "kv_comp_x": 3.42
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27559,
+        "ttft_s": 9.01,
+        "peak_vram_gib": 9.55,
+        "kv_total_mib": 365.36,
+        "summary_mib": 142.01,
+        "kv_comp_x": 2.36
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27559,
+        "ttft_s": 8.94,
+        "peak_vram_gib": 9.6,
+        "kv_total_mib": 418.8,
+        "summary_mib": 195.45,
+        "kv_comp_x": 2.06
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27559,
+        "ttft_s": 8.9,
+        "peak_vram_gib": 9.77,
+        "kv_total_mib": 614.17,
+        "summary_mib": 391.0,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Long-d_1_6713066f",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 27716,
+        "ttft_s": 6.89,
+        "peak_vram_gib": 10.84
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 27716,
+        "rag_context_tokens": 1766,
+        "ttft_s": 0.38,
+        "peak_vram_gib": 9.19
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 27716,
+        "ttft_s": 8.39,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1781.2,
+        "kv_comp_ratio": 15.6,
+        "k8v4_cpu_mib": 175.7
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27716,
+        "ttft_s": 9.03,
+        "peak_vram_gib": 9.45,
+        "kv_gpu_mib": 253.09,
+        "kv_total_mib": 253.09,
+        "kv_comp_x": 3.42
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27716,
+        "ttft_s": 9.08,
+        "peak_vram_gib": 9.55,
+        "kv_total_mib": 367.4,
+        "summary_mib": 142.87,
+        "kv_comp_x": 2.36
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27716,
+        "ttft_s": 9.28,
+        "peak_vram_gib": 9.6,
+        "kv_total_mib": 421.15,
+        "summary_mib": 196.62,
+        "kv_comp_x": 2.06
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27716,
+        "ttft_s": 9.8,
+        "peak_vram_gib": 9.77,
+        "kv_total_mib": 617.69,
+        "summary_mib": 393.16,
+        "kv_comp_x": 1.4
+      }
+    },
+    {
+      "id": "pv_lbv2_ult_Code R_0_66f3cb88",
+      "group": "LBv2_Ultra",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "",
+        "oom": true,
+        "exceeds_16gib": true,
+        "prompt_tokens": 102125,
+        "ttft_s": null,
+        "peak_vram_gib": 16.0
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 102125,
+        "rag_context_tokens": 4196,
+        "ttft_s": 1.14,
+        "peak_vram_gib": 11.49
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 102125,
+        "ttft_s": 30.54,
+        "peak_vram_gib": 9.6,
+        "resident_slots": 3857.2,
+        "kv_comp_ratio": 26.5,
+        "k8v4_cpu_mib": 649.0
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 102125,
+        "ttft_s": 66.45,
+        "peak_vram_gib": 10.09,
+        "kv_gpu_mib": 920.92,
+        "kv_total_mib": 920.92,
+        "kv_comp_x": 3.47
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 102125,
+        "ttft_s": 67.72,
+        "peak_vram_gib": 10.48,
+        "kv_total_mib": 1344.18,
+        "summary_mib": 529.03,
+        "kv_comp_x": 2.37,
+        "hier_routing_overlap": 0.7897
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 102125,
+        "ttft_s": 65.62,
+        "peak_vram_gib": 10.67,
+        "kv_total_mib": 1543.24,
+        "summary_mib": 728.1,
+        "kv_comp_x": 2.07
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 102125,
+        "ttft_s": 65.6,
+        "peak_vram_gib": 11.33,
+        "kv_total_mib": 2271.18,
+        "summary_mib": 1456.23,
+        "kv_comp_x": 1.41
+      }
+    },
+    {
+      "id": "pv_lbv2_ult_Long S_0_66f2b5ec",
+      "group": "LBv2_Ultra",
+      "metric": "mcq",
+      "answers": [
+        "C"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "",
+        "oom": true,
+        "exceeds_16gib": true,
+        "prompt_tokens": 110379,
+        "ttft_s": null,
+        "peak_vram_gib": 16.0
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 110379,
+        "rag_context_tokens": 4007,
+        "ttft_s": 1.09,
+        "peak_vram_gib": 11.25
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 110379,
+        "ttft_s": 32.9,
+        "peak_vram_gib": 9.58,
+        "resident_slots": 3594.0,
+        "kv_comp_ratio": 30.7,
+        "k8v4_cpu_mib": 702.9
+      },
+      "A_v09_nobg": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 110379,
+        "ttft_s": 75.42,
+        "peak_vram_gib": 10.16,
+        "kv_gpu_mib": 994.93,
+        "kv_total_mib": 994.93,
+        "kv_comp_x": 3.47
+      },
+      "C_cumulant_c16": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 110379,
+        "ttft_s": 74.85,
+        "peak_vram_gib": 10.58,
+        "kv_total_mib": 1452.45,
+        "summary_mib": 571.86,
+        "kv_comp_x": 2.37,
+        "hier_routing_overlap": 0.5358
+      },
+      "D_dualslot_cum_c16": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 110379,
+        "ttft_s": 74.91,
+        "peak_vram_gib": 10.78,
+        "kv_total_mib": 1667.64,
+        "summary_mib": 787.05,
+        "kv_comp_x": 2.07
+      },
+      "NEG_pure_merge_c8": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 110379,
+        "ttft_s": 74.88,
+        "peak_vram_gib": 11.51,
+        "kv_total_mib": 2454.53,
+        "summary_mib": 1574.13,
+        "kv_comp_x": 1.41
+      }
+    }
+  ]
+}

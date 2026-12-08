@@ -1,11 +1,11 @@
-"""Tokenizer-Agnostic 64-bit UTF-8 Byte-Engram Exact Index (Section 2.4).
+"""Tokenizer-Agnostic 64-bit UTF-8 Byte-Engram Exact Index.
 
-Based on arxiv-2607.29065 + Carbon Math Theorist collision bounds:
+Inspired by arXiv:2607.29065 rolling polynomial hashing:
 - Prime modulus P = 2^61 - 1 (Mersenne prime, field F_P with zero divisors eliminated)
 - Non-zero byte shift h(s) = s + 1 in {1..256} (prevents leading-0x00 collisions)
-- Random base b in F_P^* -> Schwartz-Zippel pair collision <= (w - 1) / (2^61 - 1)
-- Packed 64-bit entries: (40-bit fingerprint << 24) | 24-bit block_id (8 B/entry)
-  giving FPR < 1e-4 even at 1M tokens (N_win <= 1e7, Q_probe = 32, w = 16).
+- Fixed odd base b = 1315423911 in F_P^* -> Schwartz-Zippel pair collision <= (w - 1) / (2^61 - 1)
+- Packed 64-bit entries: (40-bit fingerprint << 24) | 24-bit block_id (8 B/entry);
+  at 1M tokens (N_win <= 1e7, Q_probe = 32), union-bound FPR is ~2.9e-4 (see `expected_collision_fpr`).
 - Block-level deduplication, Winnowing stride, and IDF stop-gram pruning keep memory
   within tens of MB even at 1M context.
 """
@@ -310,8 +310,8 @@ class ByteEngramIndex:
         Rewards blocks where >= 2 DISTINCT query terms co-occur within `+-prox_radius`
         blocks (measuring co-occurrence excess `sum - max`, so any single repeated term
         gets strictly 0.0). Queries `self._postings` directly up to `max_term_df_frac=0.45`
-        so domain-frequent terms (e.g., 'visual' or 'system' in a vision paper) still
-        participate in multi-term synergy without altering `self._packed_sorted` or 2-Hop seeds.
+        so domain-frequent terms still participate in multi-term synergy without altering
+        `self._packed_sorted` or 2-Hop seeds.
 
         Invariants (zero-regression against 2-Hop & Dispersed Quota):
           - `prox_radius=2 < delta_sep=4` and strictly anchored on `cand_anchor_blocks` so
@@ -426,10 +426,10 @@ class ByteEngramIndex:
         """Phase F Zero-Regression Post-2Hop Uncovered-Term Proximity Rescue (Lux v0.5).
 
         Inspects the top-`top_covered_k` blocks already selected by Hop-1 + 2-Hop scoring.
-        - If every informative rare query term (`df <= max_term_df_frac`) is already covered
-          (e.g., HotpotQA / 2WikiMQA / RepoBench-P), returns `{}` (strict zero-op -> zero regression!).
+        - If every informative rare query term (`df <= max_term_df_frac`) is already covered,
+          returns `{}` (no-op).
         - If an informative rare query term has ZERO coverage in the top blocks (e.g. a rarer
-          predicate like 'police' starved by a repeated speaker name across 10 blocks), rescues
+          predicate starved by a repeated entity name across many blocks), rescues
           the single highest-proximity block matching that uncovered term near existing anchors.
         """
         if self._num_blocks < 4 or not existing_scores:

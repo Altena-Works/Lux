@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version v0.7.0 PHOTON-R" src="https://img.shields.io/badge/v0.7.0-PHOTON--R-7A6546?style=for-the-badge&labelColor=1A1714"></a>
+  <a href="CHANGELOG.md"><img alt="Version v0.9.0 PHOTON 2-Tier" src="https://img.shields.io/badge/v0.9.0-PHOTON%202--Tier-0F766E?style=for-the-badge&labelColor=1A1714"></a>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-7A6546?style=for-the-badge&labelColor=1A1714&logo=python&logoColor=F7EED4">
   <img alt="PyTorch CUDA / CPU" src="https://img.shields.io/badge/PyTorch-CUDA%20%2F%20CPU-7A6546?style=for-the-badge&labelColor=1A1714&logo=pytorch&logoColor=F7EED4">
   <a href="LICENSE"><img alt="License Noncommercial 1.2" src="https://img.shields.io/badge/License-Noncommercial%201.2-7A6546?style=for-the-badge&labelColor=1A1714"></a>
@@ -16,25 +16,43 @@
 </p>
 
 <p align="center">
-  <strong>非破壊・超長文 KV 圧縮エンジン · CPU 既定 / CUDA 対応</strong> · <a href="CHANGELOG.md">変更履歴</a><br>
-  <sub>現在の <code>v0.x</code> はアーキテクチャ検討段階のため Python で実装しています。基本方針が固まった <code>v1.0</code> では、マルチプラットフォーム対応とより効率的・安全な動作に向けて推論ランタイムを Rust で書き換える予定です。</sub>
+  <strong>非破壊・PHOTON 2 階層半群 KV 圧縮エンジン · CPU 既定 / CUDA 対応</strong> · <a href="CHANGELOG.md">変更履歴</a><br>
+  <sub>現在の <code>v0.x</code> はアーキテクチャ検証段階のため Python で実装しています（次段で TBCR 長期記憶を統合予定）。基本方針が固まった <code>v1.0</code> では、マルチプラットフォーム対応とより効率的・安全な動作に向けて推論ランタイムを Rust で書き換える予定です。</sub>
 </p>
 
-Lux（内部エンジン名 PHOTON-R）は、既存の学習済み Transformer や GGUF モデルに対し、ベース重みを一切改変せず（100% 凍結）に階層型 KV 圧縮・動的 Raw 復元・高速 CUDAGraph デコードを導入する推論エンジンです。富士通の階層型アーキテクチャ PHOTON（`arXiv:2512.20687`）および `kmizu/photon-plugin` の設計を出発点としています。
+Lux（内部エンジン名 PHOTON-R）は、既存の学習済み Transformer や GGUF モデルに対し、ベース重みを一切改変せず（100% 凍結）に **量子化付きメモリ階層化＋PHOTON 着想の 2 階層半群 KV 合併（複数トークン合併 $C=16 \to 1$ スロット＋2 次キュムラント / Bessel-$I_0$ 背景参加＋KV ヘッド独立の局所展開）** および **GQA-Folded ゼロコピー CUDAGraph デコード** を導入する推論エンジンです。粗階層合併＋密階層局所展開の 2 階層構造は富士通 PHOTON（`arXiv:2512.20687`・事前学習型階層アーキテクチャ）の構想に着想を得つつ、凍結重みへの非破壊後付けの出発点として [kmizu/photon-plugin](https://github.com/kmizu/photon-plugin)（MIT）を、AABB 上界ルーティングに Quest（`arXiv:2406.10774`）、並列分散の結合律合成に Chan らの公式、4-bit 回転量子化に TurboQuant（`arXiv:2504.19874`）を組み合わせています。
 
-- 長文読解（公式 LongBench 含む 57 問）：公開読解 6 群平均 `50.21`（Original Full-KV 比 `101.8%`）、総合 `62.35`（OOM 0 件）を達成しています。ライブ `k8v4` 併用でも `HotpotQA 83.3` / `MultiFieldQA 52.9` / `LBv2 Ultra 83.3%` を回帰ゼロで維持します。
-- 超長文スケーリング（RTX 5070 Ti 16 GB / `Qwen3.5-4B`）：512K を `9.43 GB`・`59.8 tok/s`、1M を `9.59 GB`・`57.1 tok/s`（GPU 常駐 KV `313.2x` 圧縮）で完走します。さらにライブ `k8v4` バッキングにより 256K の CPU RAM を `8.13 → 3.31 GB`（`2.46x`）へ削減し、32K〜256K のバイリンガル再現率 `100%` を確認済みです。
-- 新世代アーキテクチャ対応：ネイティブ HF クラスの Looped Transformer（`Inkling-2-Mini`、誤差 `1.19e-07`）、Sparse MoE（`Qwen3.8-Flash-Next`）、および **DeepSeek MLA（V2/V3/V4.1、無圧縮誤差 `< 1e-5`）** に対応しています。
-- 省メモリ Prefill・蒸留・超巨大モデル対応：PR #12 着想の `lm_head` スキップ（`+7.6%` / `-69 MB`）、KV-Aware Stage-2 蒸留（`15.1 s` で Top-256 KL `-90.5%`・Zero-Breaker `0%`）、Strata KVA（`+25.3%`）、およびマルチシャード GGUF / 分割 HF Safetensors に対応しています。
+## v0.9.0 実測サマリー（RTX 5070 Ti `16 GiB` / `896 GB/s`・100% 凍結重み）
 
-モジュールごとの実装詳細と参考文献は [docs/architecture_and_internals.md](docs/architecture_and_internals.md) に、全実測表と監査ログは [docs/benchmarks.md](docs/benchmarks.md) にまとめています。
+**v0.8.0 からの構造刷新**：v0.8.0 で凍結 107 問の非 OOM 97 問プールが Full-KV `54.57` に対し `43.33`（`-11.25 pt, p=0.0032`）へ低下した失敗解析を踏まえ、「浅層 4/8 層の Raw 破棄」と「再 Prefill による 24 層 GDN（Gated DeltaNet）状態の巻き戻し」を廃止しました。v0.9.0 では **24/24 層 GDN を常時無傷** に保ち、**全 8/8 層 Full-Attention を無破棄の量子化付きメモリ階層（TQ4 冷退避＋`C=16→1` 半群合併）** で維持します（先頭 2 層はデコード時も Dense、深層 6 層は非選出ブロックを `tau_bg=0.0` の合併背景として残しつつ上位 2K トークンを局所展開、二重計上ゼロ）。なお `C=16`・`G=16`・上位 2K・先頭 2 層 Dense・`tq4_mse_v4` は独立検証セット `Proto-Val 45` で選定した固定ハイパーパラメータであり、調整値ゼロと言えるのは背景ロジットのバイアス項 `tau_bg=0.0` のみです。
+
+**凍結 107 問評価セット（`Qwen/Qwen3.5-4B`・厳密因果 Prefill・投機 OFF・v0.8 失敗解析後の再利用／第 2 回評価）**：ハイパーパラメータは独立 `Proto-Val 45` で固定した一方、アーキテクチャ方針（全層保持・GDN 無傷）は v0.8 の同 107 問失敗解析から導いているため、本評価は **再利用評価** として位置づけます。品質の比較は **Full-KV が OOM しない非 OOM 整合プール** で行い、優越性ではなく **事前登録マージン `δ=-3.0` に対する非劣性** を検証しました（統計手続き：両側 paired sign-flip permutation `10,000` 回＋paired bootstrap `95% CI`、部分群 `p` 値は多重比較未補正の探索値）。
+- **主要 `LBv1`（`n=80`、平均展開率 `24.9%` / 合併近似 `75.1%`）**：Full-KV `53.67` / BM25-RAG `41.92` / v0.8 `43.78` → **Lux v0.9 `54.10`（対 Full 差 `+0.43 [-0.13, +1.25]`, `p=0.290`、非劣性 PASS；不一致 11/80 問＝v0.9 優位 6・Full 優位 5・完全一致 69；対 v0.8 `+10.32 pt, p=0.0062`・対 BM25 `+12.18 pt, p=0.0110`）**。
+- **非 OOM 整合プール（`n=97`、平均展開率 `22.1%`；`LBv2 Std 17` 問は平均展開率 `9.0%` / 合併近似 `91.0%`）**：Full-KV `54.57` / BM25 `42.82` / v0.8 `43.33` → **Lux v0.9 `54.93`（対 Full 差 `+0.35 [-0.10, +1.02]`, `p=0.280`、非劣性 PASS；不一致 11/97 問・完全一致 86/97；対 v0.8 `+11.60 pt, p=0.0020`・対 BM25 `+12.11 pt, p=0.0050`）**。
+- **超長文 `LBv2 Ultra`（`n=10`, `76K–151K`、平均展開率 `2.3%` / 合併近似 `97.7%`）**：Full-KV が `10/10` 物理 OOM となる領域を **0/10 OOM（VRAM 内完走 Peak `11.11 GiB` @ `151,405 tok`、PCIe 転送 0）** で完走しましたが、正答率は **`40.0`（BM25 `50.0` に対し `-10.0 pt, p=1.0`, `n=10` のため統計判定不能）** であり、超長文 4 択の精度改善は今後の主要課題です。
+- **リーク全廃 `RULER* 32K`（同一 ID の Full-KV 対比）**：`NIAH_MV` `100.0`（Full `100.0`）・`FWE` `100.0`（Full `100.0`）を維持した一方、多段参照追跡 **`RULER_VT` は Full-KV `50.0` に対し `25.0`（`-25.0 pt`）** へ低下しました。また局所展開を 0 にした負対照（`NEG_pure_merge_c8`）は `Proto-Val LBv1 = 43.01`（対 Full `-13.62 pt, p=0.011`）へ崩壊し、凍結重みでは局所展開が不可欠であることを示しています。
+
+**他アーキテクチャでの小規模予備確認（同一 `C=16→1, tau_bg=0` 構成）**：
+- **Pure Dense 36 層 GQA `Qwen/Qwen2.5-3B-Instruct`（`n=12` 予備確認）**：初回転移で崩壊した原因を切り分けた結果、同チャンク因果マスク欠落（v0.9 新規モジュール限定バグ、修正済）と非 QK-Norm モデル特有の先頭層巨大 `k_proj.bias`（`||k||=196.6`）が判明し、転移先診断に基づき `has_qk_norm` 自動検出による先頭 2 層 BF16 保持規則を追加しました（したがって Zero-Tuning ではありません）。修正後は Full-KV `56.16` / BM25 `44.75` → **Lux v0.9 `56.63`（差 `+0.47 [-1.64, +3.04], p=1.0`, `2.08×` KV 圧縮）** でした。
+- **Pure-NoPE Looped 128-Expert MoE `thinkingmachines/Inkling-2-Mini`（`20.2 GB`・オフロード前提：`GPU 9.48 GiB + CPU 8.19 GiB`・動作確認）**：HotpotQA `n=6` 平均 `72.73`（ただし Full-KV 対照があるのは `n=2` パイロットのみ：Full `54.76` / v0.8 `50.00` / v0.9 `50.00`）、Full-KV が OOM する 32K バイリンガル Needle（易しい検索動作確認）で `EN=True, JA=True`（`13.24 GiB`）を確認しました。
+
+**1.05M Host+GPU 総 KV 実メモリ会計（メモリ確保のみ・品質未検証）と単流・投機の分離実測**：
+- **1.05M 実確保メモリ会計（`Qwen3.5-4B` 全 8/8 層、`BF16 32.00 GiB` 比）**：`C=16→1 + TQ4` は GPU 葉 `5.00 GiB` + 親 `0.31 GiB` + CPU TQ4 `8.13 GiB` = **`13.44 GiB`（`2.38×`）**、`C=32→1 + TQ4` は **`10.78 GiB`（`2.97×`）**、`C=32→1 + TQ3-V2` は **`7.85 GiB`（`4.08×`）** です。**読解品質を実測した上限は `151K`・`C=16 TQ4` までであり、`1.05M` および `C=32 / TQ3-V2` の品質は未検証** です。
+- **短〜中長文の単流 `B=1, K=1` デコード速度（`P3` GQA-Folded ゼロコピー CUDAGraph、`32K`・VRAM 内 `S_cap=512` 固定アリーナ、PCIe CPU→GPU 転送なし）**：重み単体の帯域上限（`896 GB/s ÷ 9.3 GB ≈ 96.1 tok/s`、`Qwen2.5-3B` は `÷ 6.2 GB ≈ 145.2 tok/s`）に対し、`Qwen3.5-4B` は **`73.74 tok/s`（帯域効率 `76.5%`）**、`Qwen2.5-3B` は **`101.74 tok/s`（帯域効率 `70.4%`, `8/8` 一致）** です。151K–1.05M の PCIe 転送込み実測速度は別途計測が必要です。
+- **独立オプション枠（PHOTON 本体と分離・品質評価時は常時 OFF）**：`Qwen3.5-4B` 同梱の凍結 `mtp.*` ドラフター（`230 MiB`）＋Hybrid PLD8/MTP3 投機は、非転写 3 課題で **`106.94–133.95 tok/s`（`1.45–1.82×`）**、転写抽出課題で **`353.51 tok/s`（`4.79×`, 受理率 `98.5%`, `exact_k1=True`）** です。
+
+モジュールごとの実装詳細と構成要素別の出典分離は [docs/architecture_and_internals.md](docs/architecture_and_internals.md) に、全実測表・信頼区間・`box-xray` 照合・限界の詳細は [docs/benchmarks.md](docs/benchmarks.md) にまとめています。
 
 ## アーキテクチャ概要
 
-![Lux v0.7 バージョン色分けアーキテクチャ・進化マップ](figures/measured/lux_v07_architecture.png)
+![Lux v0.9 バージョン色分けアーキテクチャ・進化マップ](figures/measured/lux_v09_architecture.png)
 
 <details>
-<summary>過去バージョン（Lux v0.6 / v0.5 / v0.4 / v0.3）アーキテクチャ図との比較</summary>
+<summary>過去バージョン（Lux v0.8 / v0.7 / v0.6 / v0.5 / v0.4 / v0.3）アーキテクチャ図との比較</summary>
+
+![Lux v0.8 バージョン色分けアーキテクチャ・進化マップ](figures/measured/lux_v08_architecture.png)
+
+![Lux v0.7 バージョン色分けアーキテクチャ・進化マップ](figures/measured/lux_v07_architecture.png)
 
 ![Lux v0.6 バージョン色分けアーキテクチャ・進化マップ](figures/measured/lux_v06_architecture.png)
 
@@ -49,124 +67,93 @@ Lux（内部エンジン名 PHOTON-R）は、既存の学習済み Transformer �
 ## 導入と利用方法
 
 > [!WARNING]
-> CLI の既定デバイスは CPU です。GPU ベンチマークスクリプトを実行する際は、他タスクと GPU が競合しないよう `CUDA_VISIBLE_DEVICES` で対象デバイスを明示してください。
+> CLI の既定デバイスは CPU です。GPU スクリプトを実行する際は `CUDA_VISIBLE_DEVICES` で対象 GPU を明示してください。Windows PowerShell で GPU を完全に隠すには `"-1"` を指定します（空文字 `""` では GPU が隠れません）。
 
-### 1. ソースからのインストール
-
-Python 3.10 以上と仮想環境を用意したうえでインストールします。
+Python 3.10 以上と仮想環境を用意し、コアまたは GPU 依存をインストールします。
 
 ```sh
 python -m venv .venv
 # Windows PowerShell
 .venv\Scripts\Activate.ps1
-# Linux / macOS
-# source .venv/bin/activate
+# Linux / macOS: source .venv/bin/activate
 
-# コア（CPU・GGUF 解析・変換・グラフ生成）
 pip install -e ".[dev]"
-
-# GPU 推論・HuggingFace モデル校正を使う場合
 pip install -e ".[gpu,dev]"
 ```
 
-### 2. CLI の基本操作
-
-インストール後は `lux`（別名 `photon-r`）コマンドを利用できます。
+インストール後は `lux`（別名 `photon-r`）コマンドでプロファイル確認、GGUF 解析・サイドカー変換、および推論を実行できます。
 
 ```sh
-# 対応モデルプロファイル一覧を表示します
 lux info
-
-# CPU のみでの end-to-end 校正＋推論動作確認（MiniQwen3.5）
 lux benchmark-cpu --steps 12
-
-# Mode 1: 未改造 GGUF（単体・分割シャード・シャードディレクトリ対応）を解析しマニフェストを出力します
 lux gguf-view --gguf /path/to/model-dir-or-shard.gguf --manifest-out artifacts/runtime_manifest.json
-
-# Mode 2: 校正済みアダプタをサイドカーまたは単体更新 .gguf として出力します（--force-fresh で再利用を抑止）
 lux gguf-convert --gguf /path/to/model.gguf --adapter artifacts/photon_r_qwen35_4b_v04.safetensors --mode sidecar --out model.photon-r.gguf --force-fresh
-lux gguf-convert --gguf /path/to/model.gguf --adapter artifacts/photon_r_qwen35_4b_v04.safetensors --mode updated_gguf --out model_photon.gguf
-
-# 超巨大モデル向け VRAM / RAM / NVMe 階層設計を自動算出します
 lux giant-plan --model deepseek-v41 --vram-gb 16 --ram-gb 64
-lux giant-plan --model qwen38-fn --vram-gb 16 --ram-gb 64
-
-# GGUF または分割 HF Safetensors ディレクトリからの推論（既定は CPU 安全実行、GPU 利用時は --device cuda --confirm-gpu を明示）
-lux gguf-run --gguf /path/to/model-or-hf-dir --backing-format k8v4 --async-prefetch --prompt "長い文脈..." --query "質問" --max-new-tokens 64
-
-# 実測 JSON から白背景 300 DPI の比較グラフとライトモード HTML レポートを生成します
-lux dashboard --sweep-json figures/measured/qwen35_5070ti_v04_sweep_compat.json --ultralong-json figures/measured/qwen35_5070ti_v04_scaling_rows.json --mainstream-json figures/measured/qwen35_5070ti_v05_mainstream_raw.json --out-dir figures/measured --prefix lux_qwen35_5070ti_v05
+lux gguf-run --gguf /path/to/model-or-hf-dir --sched c3 --backing-format k8v4 --backing-min-depth 0.5 --async-prefetch --prompt "長い文脈..." --query "質問" --max-new-tokens 64
 ```
 
-### 3. Python からの非破壊アタッチ
+Python から任意の HF / GGUF モデルへ可逆アタッチする最小例は次のとおりです。
 
 ```python
 from photon_r.gguf.engine import PhotonGGUFEngine
 from photon_r.retrofit.hf_proxy import attach_photon_r, detach_photon_r
 from photon_r.torch_core.fast_deltanet import fast_deltanet_prefill
 
-# 例 1: 未改造 GGUF（単体・分割シャード・Looped / MoE 含む）をリアルタイム PHOTON View として開きます
 gguf_engine = PhotonGGUFEngine.open_realtime_view("/path/to/model-or-shard.gguf")
 photon_engine = gguf_engine.attach_to_model(model)
 
-# 例 2: 任意の HF モデルに可逆アタッチし、高速 Prefill と CUDAGraph Decode を実行します
 handle = attach_photon_r(model, adapters=adapters, freeze_base=True)
 with fast_deltanet_prefill():
-    # チャンク Prefill + Phase E/F Co-Refresh 後、PhotonCUDAGraphDecoder でデコードします
     pass
 detach_photon_r(handle)
 ```
 
-## 実測ベンチマーク概要（RTX 5070 Ti 16 GB / Qwen3.5-4B）
+## 実測ベンチマーク概要（RTX 5070 Ti `16 GiB` / `896 GB/s`・`Qwen/Qwen3.5-4B`）
 
-2026-12-07 に NVIDIA GeForce RTX 5070 Ti (16 GB) 上で `Qwen/Qwen3.5-4B`（BF16、ベース重み `9.08 GB`・100% 凍結）を用いて計測しました。全条件の数値表、16K アブレーション、および 575,680 回の Zero-Breaker 監査ログは [docs/benchmarks.md](docs/benchmarks.md) に掲載しています。
+### バージョン進化サマリー（GPU スロット比・単流 `B=1, K=1`・監査済み品質）
 
-### バージョン進化サマリー
+| バージョン | 1.05M GPU スロット比（平均スロット/層） | 1.05M Host+GPU 総 KV（うち CPU Backing） | 1.05M 単流 `B=1, K=1` Decode（Peak VRAM） | 品質指標（単一構成・非 OOM 整合） |
+| :--- | ---: | ---: | ---: | :--- |
+| Original Full-KV (`Qwen3.5-4B` BF16) | OOM (`1,052,708`) | `32.13 GiB`（VRAM 上限超過） | OOM（`48K` 急落 / `64K` `16.07 GiB`） | Dev-51: `53.20` / 未見 Held-Out-97: `54.57` |
+| Lux v0.1.0（Leaf `32→2`, `512K` 上限） | `15.8×`（512K 実測） | `~32.1 GiB` BF16 | `5.85 tok/s`（`512K` / `12.83 GiB`） | Dev 公開 6 群: `17.64` |
+| Lux v0.2.0（GPU Arena） | `31.2×`（`33,476`） | `~32.1 GiB` BF16 | `11.15 tok/s`（`512K` / `12.71 GiB`） | — |
+| Lux v0.3.0（Semigroup `Sched A` + CG） | `321.9×`（`3,248`） | `~32.1 GiB` BF16 | `53.06 tok/s`（`9.76 GiB`） | Dev 公開 6 群: `36.00` |
+| Lux v0.4.0（Phase E + Fast Prefill） | `313.2×`（`3,338`） | `~32.1 GiB` BF16 | `57.07 tok/s`（`9.59 GiB`） | Dev 公開 6 群: `47.80`（Ultra `83.3%`†撤回） |
+| Lux v0.5.0–v0.7.0（Phase F/G + `k8v4` + PR#12） | `313.2×`†（v0.4 継承） | `~15.7 GiB`（`k8v4` `13.11 GiB`） | `57.07 tok/s`†（v0.4 継承） | Dev 公開 6 群: `50.21`（Ultra `83.3%`†撤回） |
+| Lux v0.8.0（`Sched C3` + Selective `k8v4`） | `589.4×`（`1,786`） | `9.24 GiB`（`3.48×` / 4/8 層破棄） | `63.38–64.20 tok/s`（`9.63–10.33 GiB`） | Dev-51: `56.88` / 未見 Held-Out-97: `43.33`（BM25 `42.82`） |
+| **Lux v0.9.0（2 階層半群 + P3）** | 葉 `16–32×` / 親 `256–512×` | `13.44 GiB`（`C=16 TQ4`） / `7.85 GiB`（`C=32 TQ3-V2`・**メモリ会計のみ**） | `73.74 tok/s`（`32K` VRAM 内・PCIe なし） | **再利用 97 問非 OOM: `54.93`（Full `54.57` と非劣性 PASS・不一致 11/97・0/10 OOM）** |
 
-| バージョン | 512K KV 圧縮率（Peak VRAM） | 512K Decode / TTFT | 1M 完走（圧縮率 / VRAM / Decode / TTFT） | 公開読解 6 群平均（非 OOM） | 主流 57 問 総合 |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| Original Qwen3.5-4B (Full-KV) | OOM (>16.0 GB) | OOM | OOM | 49.31 | 54.58（7/57 OOM） |
-| Lux v0.1.0（Dual-Slot 1/16） | 15.79x (12.83 GB) | 5.85 tok/s / 406.2 s | 未計測 | 17.64 | 19.15（0/57 OOM） |
-| Lux v0.2.0（GPU Arena） | 16.01x (12.71 GB) | 11.15 tok/s / 329.5 s | 未計測 | — | — |
-| Lux v0.3.0（Semigroup + CG + Phase D） | 283.6x (9.52 GB) | 56.42 tok/s / 178.6 s | 321.9x / 9.76 GB / 53.06 tok/s / 373.7 s | 36.00 | 53.27（0/57 OOM） |
-| Lux v0.4.0（Phase E + Fast Prefill + Looped/MoE） | 283.6x (9.43 GB) | 59.81 tok/s / 148.7 s | 313.2x / 9.59 GB / 57.07 tok/s / 312.7 s | 47.80（97.0%） | 60.91（0/57 OOM） |
-| Lux v0.5.0（Phase F + ネイティブ HF Looped/MoE） | 283.6x (9.43 GB) | 59.81 tok/s / 148.7 s | 313.2x / 9.59 GB / 57.07 tok/s / 312.7 s | 50.21（101.8%） | 62.35（0/57 OOM） |
-| Lux v0.6.0 / v0.6.1（Ultra-Giant / Strata + シャード対応） | 283.6x + k8v4 2.46x | KVA +25.3% · ターン 113x | 313.2x / 9.59 GB / 57.07 tok/s / 312.7 s | 50.21（101.8%） | 62.35（0/57 OOM） |
-| Lux v0.7.0（PR #12 + ライブ k8v4 + Stage-2 + Phase G + MLA） | 283.6x + ライブ k8v4 2.46x | Prefill +7.6% · Stage-2 15s | 313.2x / 9.59 GB / 57.07 tok/s / 312.7 s | 50.21（回帰ゼロ） | 62.35（LBv2 Ultra 83.3%） |
+投機デコード（独立オプション枠の Native MTP + Hybrid PLD8/MTP3：非転写 `106.94–133.95 tok/s` / 転写 `353.51 tok/s`；旧 PLD 単体 `72.89 / 315.00 tok/s`）および静的複製バッチ `B=24`（合計 `519.22 tok/s` / 1 本 `21.63 tok/s`）は単流 `B=1, K=1` と別枠のため上記表には混ぜていません。`†` 付き 1M 値は v0.4 計測の引き継ぎ、`†撤回` は旧 `active_dirty`・MCQ バグによる撤回値です。
 
 ### 主な実測グラフ
 
-![Lux v0.7.0 RTX 5070 Ti 統合実測（PR #12 / Live k8v4 / Stage-2 / LongBench）](figures/measured/lux_v07_benchmark_5070ti.png)
+![Lux v0.1 → v0.9 (PHOTON 着想 2 階層半群) 1.05M キャッシュ進化比較](figures/measured/lux_v01_to_v09_1m_cache_evolution_5070ti.png)
 
-![Lux v0.4 vs Original Qwen3.5-4B 1K〜1M 系統的性能スケーリング](figures/measured/lux_qwen35_5070ti_v04_scaling_overview.png)
+![Lux v0.8.0 → v0.9.0 監査準拠・box-xray 照合サマリー（RTX 5070 Ti 16 GiB）](figures/measured/lux_v09_vs_v08_gains_5070ti.png)
 
-![Lux v0.5 vs Original Qwen3.5-4B 主流 57 問品質比較（3 軸公正比較）](figures/measured/qwen35_5070ti_v05_mainstream_quality.png)
+![Lux v0.9.0 再利用 107 問（v0.8→v0.9）＆Pure Dense Qwen2.5-3B 実測](figures/measured/lux_v09_quality_and_model2_5070ti.png)
 
-![Lux v0.3 → v0.4 → v0.5 公開読解スコア推移](figures/measured/lux_v05_reading_progression.png)
-
-![Lux v0.6 Strata / Sync-Strata / ExStrata 実測（RTX 5070 Ti）](figures/measured/lux_v06_strata_essences_5070ti.png)
+![Lux v0.8 → v0.9 Inkling-2-Mini Looped 128-Expert MoE 実測](figures/measured/lux_v09_inkling2_moe_5070ti.png)
 
 ### 測定結果を読む際の注意点
 
-動的 Raw 復元を無効にした圧縮単体（`Compressed-Only`）では 16K 品質評価が `0.0%` に低下するため、Lux の読解性能は圧縮 KV の大域走査・Zero-Breaker 保証・動的 Raw 復元（CPU 側 `k8v4` バッキング併用）と Clean-State Co-Refresh の組み合わせによって成り立っています。したがって `313.2x` は GPU 常駐 KV スロットの削減率であり、論文（`arXiv:2512.20687`）の 118B 事前学習モデルによるスループット倍率とは前提が異なります（実測の単流 Decode 高速化は `32K` で `4.60x`）。公開読解 6 群平均は `50.21`（Full-KV 比 `101.8%`）に達していますが、12K–58K の 4 択推論である `LongBench v2 Std`（`25.0` vs Full-KV `33.3`）には引き続き改善余地が残っています。
-
-`LongBench v1`（30 問）と `LongBench v2`（18 問）は HuggingFace の公開データをそのまま使用しています。一方、`*RULER-Style 32K`（9 問）と純粋 Zipf 32K（6 問）は NVIDIA RULER の仕様に沿ってローカルで生成した再現ハーネスでの計測であり、1K〜1M および `k8v4` 32K〜256K の `100.0%` 再現率は英日 2 件の抽出課題での結果です。GPU 実機での大規模ベンチマーク完了モデルは `Qwen/Qwen3.5-4B` であり、`Inkling-2-Mini`・`Qwen3.8-Flash-Next`・DeepSeek MLA（CPU テストで無圧縮厳密一致検証済み）および `DeepSeek-V4.1-Flash`（7 分割 322.59 GB GGUF 解析検証済み）の配布実重みでの GPU 実測は未実施です。
+- **評価セット再利用と非劣性の位置づけ**：凍結 107 問は v0.8 の失敗解析に使用済みのため、v0.9 では「完全未見」ではなく **再利用評価** として扱います。品質主張は非 OOM 97 問での **Full-KV に対する非劣性（`δ=-3.0` 事前登録、`CI95 [-0.10, +1.02]`、86/97 問でスコア一致）** に留めます。
+- **量子化付きメモリ階層化と未検証領域**：v0.9 は全 8/8 層の冷ブロックを TQ4 で保持する量子化付きメモリ階層化であり、純粋な不可逆圧縮ではありません（展開 0 の純合併負対照 `NEG_pure_merge_c8` は `Proto-Val LBv1 = 43.01`, `-13.62 pt` へ崩壊）。読解品質を検証したのは `151K`・`C=16 TQ4` までであり、`1.05M` および `C=32 / TQ3-V2` の品質は未検証です。また `P3 73.74 tok/s` は `32K` VRAM 内固定アリーナの速度であり、PCIe CPU→GPU 転送を含みません。
+- **残っている負の結果と未実施比較**：`LBv2 Ultra (n=10, 76K–151K)` は `40.0`（BM25 `50.0`, `p=1.0`）、`RULER_VT 32K` は `25.0`（Full-KV `50.0` 比 `-25.0 pt`）と課題が残ります。外部の Quest / InfLLM / ShadowKV / 単純 Full-KV CPU オフロード実装との同機比較、および `Qwen3.8-Flash-Next` / `DeepSeek-V4.1-Flash` の GPU 実測は未実施です。なお、今回修正した同チャンク因果マスク欠落は v0.9 新規モジュール（`photon_semigroup_kv.py` / `upper_bound_kv.py`）に限定されたバグであり、v0.8.0 の既存計測には影響しません。
 
 ## 開発と検証
 
-CPU のみで全 52 件の単体・結合テスト（PR #12 `lm_head` スキップ、KV-Aware Salience ＆ Stage-2 蒸留、Phase G MCQ、DeepSeek MLA、シャード GGUF / HF Safetensors、ライブ `k8v4` Backing、`photon_r.giant`、実 HF クラス厳密一致、Phase F、Semigroup 512x、Zero-Breaker 等）を実行できます。検証項目の詳細は [docs/architecture_and_internals.md](docs/architecture_and_internals.md#テストと検証範囲) にまとめています。
+CPU のみで全 86 件の単体・結合・回帰・因果・変異テストを実行できます。Windows PowerShell で GPU を完全に無効化するには `CUDA_VISIBLE_DEVICES="-1"` を指定します（`torch.cuda.is_available() == False`）。
 
 ```sh
 # Windows PowerShell (GPU に一切触れずに検証します)
-$env:CUDA_VISIBLE_DEVICES=""
+$env:CUDA_VISIBLE_DEVICES="-1"
 pytest tests -q
 ```
 
 ## 詳細ドキュメント
 
-- [アーキテクチャと詳細実装・参考文献](docs/architecture_and_internals.md)：各モジュールの仕組み、対応状況、テスト範囲、参考文献をまとめています。
-- [実測ベンチマーク詳細](docs/benchmarks.md)：1K〜1M 全条件表、主流 57 問の個別スコア、16K アブレーション、575,680 回 Zero-Breaker 監査ログを掲載しています。
-- [変更履歴](CHANGELOG.md)：v0.1.0 から v0.7.0 までの機能追加と実測値の推移を記録しています。
+各詳細は [アーキテクチャと詳細実装・帰属](docs/architecture_and_internals.md)、[実測ベンチマーク詳細](docs/benchmarks.md)、および [変更履歴](CHANGELOG.md) にまとめています。
 
 ## ライセンス
 

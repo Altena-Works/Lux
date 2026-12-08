@@ -1,0 +1,353 @@
+{
+  "device": "NVIDIA GeForce RTX 5070 Ti",
+  "locked_photon_semigroup": {
+    "block_size": 16,
+    "dual_slot": false,
+    "bg_mode": "cumulant",
+    "tau_bg": 0.0
+  },
+  "qwen25_3b": {
+    "model_id": "Qwen/Qwen2.5-3B-Instruct",
+    "architecture": "Pure Dense 36-Layer GQA (H_q=16, H_kv=2, D=128)",
+    "transfer_rule": "Zero-tuning locked PHOTON Semigroup config (C=16, dual=False, cumulant bg, L0-1 dense, L2-35 Top-2K decode, sink=64)",
+    "n_items": 12,
+    "full_kv_mean": 56.16,
+    "bm25_rag_mean": 44.75,
+    "lux_v09_mean": 56.63,
+    "retention_vs_fullkv_pct": 100.83,
+    "mean_kv_comp_x": 2.08,
+    "paired_v09_vs_fullkv": {
+      "n": 12,
+      "mean_diff": 0.47,
+      "ci95": [
+        -1.64,
+        3.04
+      ],
+      "sign_flip_p": 1.0
+    },
+    "paired_v09_vs_bm25": {
+      "n": 12,
+      "mean_diff": 11.88,
+      "ci95": [
+        0.38,
+        30.78
+      ],
+      "sign_flip_p": 0.1218
+    },
+    "items": [
+      {
+        "id": "q25_hotpotqa_0_480b33cc",
+        "group": "LBv1_HotpotQA",
+        "prompt_tokens": 8307,
+        "full_kv_f1": 100.0,
+        "bm25_rag_f1": 0.0,
+        "lux_v09_f1": 100.0,
+        "lux_v09_comp_x": 2.09,
+        "lux_v09_vram_gib": 6.17,
+        "full_kv_vram_gib": 6.5,
+        "gold": [
+          "Metro Manila"
+        ],
+        "full_pred": "Metro Manila",
+        "lux_pred": "Metro Manila"
+      },
+      {
+        "id": "q25_hotpotqa_1_c5f1f53d",
+        "group": "LBv1_HotpotQA",
+        "prompt_tokens": 7489,
+        "full_kv_f1": 100.0,
+        "bm25_rag_f1": 100.0,
+        "lux_v09_f1": 100.0,
+        "lux_v09_comp_x": 2.08,
+        "lux_v09_vram_gib": 6.14,
+        "full_kv_vram_gib": 6.5,
+        "gold": [
+          "Lake Wallace"
+        ],
+        "full_pred": "Lake Wallace",
+        "lux_pred": "Lake Wallace"
+      },
+      {
+        "id": "q25_hotpotqa_2_afa4eccc",
+        "group": "LBv1_HotpotQA",
+        "prompt_tokens": 8926,
+        "full_kv_f1": 0.0,
+        "bm25_rag_f1": 0.0,
+        "lux_v09_f1": 0.0,
+        "lux_v09_comp_x": 2.09,
+        "lux_v09_vram_gib": 6.17,
+        "full_kv_vram_gib": 6.5,
+        "gold": [
+          "1,693"
+        ],
+        "full_pred": "2,098",
+        "lux_pred": "2,093"
+      },
+      {
+        "id": "q25_hotpotqa_3_c5d6aa8c",
+        "group": "LBv1_HotpotQA",
+        "prompt_tokens": 8027,
+        "full_kv_f1": 0.0,
+        "bm25_rag_f1": 0.0,
+        "lux_v09_f1": 0.0,
+        "lux_v09_comp_x": 2.09,
+        "lux_v09_vram_gib": 6.16,
+        "full_kv_vram_gib": 6.5,
+        "gold": [
+          "37.5"
+        ],
+        "full_pred": "72 feet (22 m)",
+        "lux_pred": "72 feet (22 m)"
+      },
+      {
+        "id": "q25_hotpotqa_4_b84411ac",
+        "group": "LBv1_HotpotQA",
+        "prompt_tokens": 8109,
+        "full_kv_f1": 0.0,
+        "bm25_rag_f1": 0.0,
+        "lux_v09_f1": 0.0,
+        "lux_v09_comp_x": 2.09,
+        "lux_v09_vram_gib": 6.17,
+        "full_kv_vram_gib": 6.5,
+        "gold": [
+          "Jānis Strazdiņš"
+        ],
+        "full_pred": "Georgia Brown",
+        "lux_pred": "Georgia Brown"
+      },
+      {
+        "id": "q25_hotpotqa_5_a30caa5d",
+        "group": "LBv1_HotpotQA",
+        "prompt_tokens": 9229,
+        "full_kv_f1": 100.0,
+        "bm25_rag_f1": 100.0,
+        "lux_v09_f1": 100.0,
+        "lux_v09_comp_x": 2.1,
+        "lux_v09_vram_gib": 6.17,
+        "full_kv_vram_gib": 6.5,
+        "gold": [
+          "The Rebirth"
+        ],
+        "full_pred": "The Rebirth",
+        "lux_pred": "The Rebirth"
+      },
+      {
+        "id": "q25_multifieldqa_en_0_37dfd65b",
+        "group": "LBv1_MultiFieldQA",
+        "prompt_tokens": 7119,
+        "full_kv_f1": 57.14,
+        "bm25_rag_f1": 53.85,
+        "lux_v09_f1": 57.14,
+        "lux_v09_comp_x": 2.07,
+        "lux_v09_vram_gib": 6.14,
+        "full_kv_vram_gib": 6.5,
+        "gold": [
+          "The paper aims to solve nonlinear system vibration problems efficiently."
+        ],
+        "full_pred": "The paper aims to solve nonlinear system vibration problems by computing transient responses of nonlinear oscillators un",
+        "lux_pred": "The paper aims to solve nonlinear system vibration problems by computing transient responses of nonlinear oscillators un"
+      },
+      {
+        "id": "q25_multifieldqa_en_1_7ae0ad8d",
+        "group": "LBv1_MultiFieldQA",
+        "prompt_tokens": 6434,
+        "full_kv_f1": 40.0,
+        "bm25_rag_f1": 47.62,
+        "lux_v09_f1": 52.17,
+        "lux_v09_comp_x": 2.07,
+        "lux_v09_vram_gib": 6.14,
+        "full_kv_vram_gib": 6.5,
+        "gold": [
+          "As the transition probability increases, the learning rate initially rises and then declines."
+        ],
+        "full_pred": "The transition probability of the environment affects the learning rate in the static agent by increasing the learning r",
+        "lux_pred": "As the transition probability of the environment increases, the evolved learning rate η p decreases."
+      },
+      {
+        "id": "q25_multifieldqa_en_2_79ffdceb",
+        "group": "LBv1_MultiFieldQA",
+        "prompt_tokens": 6429,
+        "full_kv_f1": 100.0,
+        "bm25_rag_f1": 100.0,
+        "lux_v09_f1": 100.0,
+        "lux_v09_comp_x": 2.07,
+        "lux_v09_vram_gib": 6.14,
+        "full_kv_vram_gib": 6.5,
+        "gold": [
+          "Environmental fluctuation and uncertainty control the reliance of artificial organisms on plasticity."
+        ],
+        "full_pred": "Environmental fluctuation and uncertainty control the reliance of artificial organisms on plasticity.",
+        "lux_pred": "Environmental fluctuation and uncertainty control the reliance of artificial organisms on plasticity."
+      },
+      {
+        "id": "q25_multifieldqa_en_3_e568cc6d",
+        "group": "LBv1_MultiFieldQA",
+        "prompt_tokens": 7493,
+        "full_kv_f1": 100.0,
+        "bm25_rag_f1": 100.0,
+        "lux_v09_f1": 100.0,
+        "lux_v09_comp_x": 2.08,
+        "lux_v09_vram_gib": 6.14,
+        "full_kv_vram_gib": 6.5,
+        "gold": [
+          "L = 8 and L = 14."
+        ],
+        "full_pred": "L = 8 and L = 14",
+        "lux_pred": "L = 8 and L = 14"
+      },
+      {
+        "id": "q25_multifieldqa_en_4_13b04172",
+        "group": "LBv1_MultiFieldQA",
+        "prompt_tokens": 7500,
+        "full_kv_f1": 22.22,
+        "bm25_rag_f1": 22.22,
+        "lux_v09_f1": 22.22,
+        "lux_v09_comp_x": 2.08,
+        "lux_v09_vram_gib": 6.14,
+        "full_kv_vram_gib": 6.5,
+        "gold": [
+          "Yes, the denoiser works for non-Clifford local noise channels."
+        ],
+        "full_pred": "Yes",
+        "lux_pred": "Yes"
+      },
+      {
+        "id": "q25_multifieldqa_en_5_5b978c8d",
+        "group": "LBv1_MultiFieldQA",
+        "prompt_tokens": 8329,
+        "full_kv_f1": 54.55,
+        "bm25_rag_f1": 13.33,
+        "lux_v09_f1": 48.0,
+        "lux_v09_comp_x": 2.08,
+        "lux_v09_vram_gib": 6.17,
+        "full_kv_vram_gib": 6.5,
+        "gold": [
+          "Low temperature scanning tunneling microscopy and spectroscopy (STM/STS)."
+        ],
+        "full_pred": "Low-temperature scanning tunneling microscopy and spectroscopy (STM/STS) were used to study the quantum dot structures.",
+        "lux_pred": "Low-temperature scanning tunneling microscopy and spectroscopy (STM/STS) were used to study the quantum dot structures i"
+      }
+    ]
+  },
+  "inkling2_mini": {
+    "model_id": "thinkingmachines/Inkling-2-Mini",
+    "architecture": "Pure-NoPE Looped Hybrid SWA/Global + 128-Expert/Top-8 Sparse MoE (24 phys -> 48 logical)",
+    "transfer_rule": "Zero-tuning locked PHOTON Semigroup config (dense_first_2_logical_planes=[5, 11], C=16, dual=False, cumulant bg, Top-2K decode, sink=64)",
+    "hotpotqa_6": {
+      "n_items": 6,
+      "full_kv_mean": 54.76,
+      "bm25_rag_mean": 50.0,
+      "lux_v08_mean": 50.0,
+      "lux_v09_mean": 72.73,
+      "mean_kv_comp_x": 2.29,
+      "items": [
+        {
+          "idx": 0,
+          "id": "a30caa5d",
+          "prompt_tokens": 9645,
+          "full_kv_f1": 100.0,
+          "bm25_rag_f1": 0.0,
+          "lux_v08_f1": 0.0,
+          "lux_v09_f1": 100.0,
+          "lux_v09_comp_x": 2.3,
+          "lux_v09_vram_gib": 12.95,
+          "lux_v09_ttft_s": 43.07,
+          "lux_v09_pred": "The Rebirth",
+          "gold": [
+            "The Rebirth"
+          ]
+        },
+        {
+          "idx": 1,
+          "id": "fddb2049",
+          "prompt_tokens": 9569,
+          "full_kv_f1": 9.52,
+          "bm25_rag_f1": 100.0,
+          "lux_v08_f1": 100.0,
+          "lux_v09_f1": 0.0,
+          "lux_v09_comp_x": 2.29,
+          "lux_v09_vram_gib": 12.95,
+          "lux_v09_ttft_s": 43.26,
+          "lux_v09_pred": "Based on the provided passages, there is no mention of a person who substituted for Simon Pagenaud. However, the passage",
+          "gold": [
+            "Australian Supercars Championship"
+          ]
+        },
+        {
+          "idx": 2,
+          "id": "81d43196",
+          "prompt_tokens": 9657,
+          "full_kv_f1": null,
+          "bm25_rag_f1": null,
+          "lux_v08_f1": null,
+          "lux_v09_f1": 100.0,
+          "lux_v09_comp_x": 2.29,
+          "lux_v09_vram_gib": 12.95,
+          "lux_v09_ttft_s": 43.2,
+          "lux_v09_pred": "100 metres",
+          "gold": [
+            "100 metres"
+          ]
+        },
+        {
+          "idx": 3,
+          "id": "bcd98af3",
+          "prompt_tokens": 9949,
+          "full_kv_f1": null,
+          "bm25_rag_f1": null,
+          "lux_v08_f1": null,
+          "lux_v09_f1": 100.0,
+          "lux_v09_comp_x": 2.29,
+          "lux_v09_vram_gib": 12.95,
+          "lux_v09_ttft_s": 43.16,
+          "lux_v09_pred": "2006",
+          "gold": [
+            "2006"
+          ]
+        },
+        {
+          "idx": 4,
+          "id": "b84411ac",
+          "prompt_tokens": 8492,
+          "full_kv_f1": null,
+          "bm25_rag_f1": null,
+          "lux_v08_f1": null,
+          "lux_v09_f1": 36.36,
+          "lux_v09_comp_x": 2.28,
+          "lux_v09_vram_gib": 12.94,
+          "lux_v09_ttft_s": 38.31,
+          "lux_v09_pred": "Cosmos (band): Jānis Strazdiņš (bass). Cosmos Holidays: not applicable.",
+          "gold": [
+            "Jānis Strazdiņš"
+          ]
+        },
+        {
+          "idx": 5,
+          "id": "6320310a",
+          "prompt_tokens": 10095,
+          "full_kv_f1": null,
+          "bm25_rag_f1": null,
+          "lux_v08_f1": null,
+          "lux_v09_f1": 100.0,
+          "lux_v09_comp_x": 2.3,
+          "lux_v09_vram_gib": 12.95,
+          "lux_v09_ttft_s": 43.93,
+          "lux_v09_pred": "821",
+          "gold": [
+            "821"
+          ]
+        }
+      ]
+    },
+    "needle_32k_bilingual": {
+      "prompt_tokens": 32560,
+      "hit_en": true,
+      "hit_ja": true,
+      "recall_ok": true,
+      "peak_vram_gib": 13.24,
+      "kv_comp_x": 2.34,
+      "ttft_s": 136.51,
+      "answer": "The assigned radio callsign for Weather Station Orion-K is ORION-5046, and the Japanese archive label registered by Kyoto Observatory is 蒼穹回路."
+    }
+  }
+}

@@ -33,18 +33,30 @@ from photon_r.giant.exstrata_gate import (
     evaluate_exstrata_gate,
     plan_giant_hardware_budget,
 )
+from photon_r.giant.sleep_consolidator import (
+    EpisodicReplayBuffer,
+    EpisodicTrace,
+    SleepConsolidationReport,
+    SleepTimeConsolidator,
+    compute_co_refresh_attention_shift_surprise,
+)
 
 __all__ = [
     "AdaptiveExpertCache",
     "AsyncKVPrefetcher",
     "DisjointExpertOwnershipGuard",
+    "EpisodicReplayBuffer",
+    "EpisodicTrace",
     "ExStrataGateReport",
     "GiantHardwarePlan",
     "KVAPrefillPlan",
     "MessageBoundaryCache",
     "QuantizedKVBlock",
+    "SleepConsolidationReport",
+    "SleepTimeConsolidator",
     "TailSkipStats",
     "apply_moe_tail_skip",
+    "compute_co_refresh_attention_shift_surprise",
     "compute_ngram_repetition",
     "dequantize_k8v4",
     "evaluate_exstrata_gate",

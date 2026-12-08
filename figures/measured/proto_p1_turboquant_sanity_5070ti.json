@@ -1,0 +1,109 @@
+{
+  "math_unbiasedness": {
+    "tq4_mse_v4": {
+      "rel_mean_bias": 7e-05,
+      "rel_rmse": 0.0307,
+      "compression_x": 3.94
+    },
+    "tq4_v4": {
+      "rel_mean_bias": -8e-05,
+      "rel_rmse": 0.0643,
+      "compression_x": 3.91
+    },
+    "tq4_v4_noqjl": {
+      "rel_mean_bias": 0.00028,
+      "rel_rmse": 0.0629,
+      "compression_x": 3.94
+    },
+    "tq3_v4": {
+      "rel_mean_bias": 0.00034,
+      "rel_rmse": 0.1173,
+      "compression_x": 4.45
+    },
+    "tq3_v2": {
+      "rel_mean_bias": 0.00034,
+      "rel_rmse": 0.1173,
+      "compression_x": 6.17
+    }
+  },
+  "real_8k_parity": {
+    "full_kv": {
+      "ttft_s": 2.99,
+      "dec_tok_s": 19.3,
+      "peak_gib": 8.93,
+      "ans": "1766\nuser\nWhat is the primary reason for"
+    },
+    "tq4_mse_v4": {
+      "top64_kl": 0.00306,
+      "logit_cos": 0.998187,
+      "top1_match": true,
+      "greedy_match_16": 16,
+      "kv_mib": 89.73,
+      "kv_comp_x": 3.65,
+      "ttft_s": 2.73,
+      "dec_tok_s": 16.2,
+      "peak_gib": 8.75,
+      "ans": "1766\nuser\nWhat is the primary reason for"
+    },
+    "tq4_v4": {
+      "top64_kl": 0.00857,
+      "logit_cos": 0.994806,
+      "top1_match": true,
+      "greedy_match_16": 16,
+      "kv_mib": 90.36,
+      "kv_comp_x": 3.62,
+      "ttft_s": 2.88,
+      "dec_tok_s": 13.7,
+      "peak_gib": 8.79,
+      "ans": "1766\nuser\nWhat is the primary reason for"
+    },
+    "tq4_v4_noqjl": {
+      "top64_kl": 0.00842,
+      "logit_cos": 0.977812,
+      "top1_match": true,
+      "greedy_match_16": 16,
+      "kv_mib": 89.73,
+      "kv_comp_x": 3.65,
+      "ttft_s": 2.67,
+      "dec_tok_s": 13.5,
+      "peak_gib": 8.75,
+      "ans": "1766\nuser\nWhat is the primary reason for"
+    },
+    "tq3_v4": {
+      "top64_kl": 0.0138,
+      "logit_cos": 0.992106,
+      "top1_match": true,
+      "greedy_match_16": 15,
+      "kv_mib": 80.36,
+      "kv_comp_x": 4.07,
+      "ttft_s": 2.89,
+      "dec_tok_s": 14.5,
+      "peak_gib": 8.78,
+      "ans": "1766\nuser\nWhat is the main reason for"
+    },
+    "tq3_v2": {
+      "top64_kl": 0.01754,
+      "logit_cos": 0.970136,
+      "top1_match": true,
+      "greedy_match_16": 10,
+      "kv_mib": 60.36,
+      "kv_comp_x": 5.42,
+      "ttft_s": 2.88,
+      "dec_tok_s": 14.1,
+      "peak_gib": 8.77,
+      "ans": "1766\nuser\nuser\nassistant"
+    }
+  },
+  "stress_131k": {
+    "tokens": 131057,
+    "fmt": "tq4_mse_v4",
+    "kv_gib": 1.07,
+    "bf16_equiv_gib": 4.0,
+    "kv_comp_x": 3.74,
+    "peak_vram_gib": 9.71,
+    "ttft_s": 101.14,
+    "dec_tok_s": 6.1,
+    "needle_hit": true,
+    "output": "ORION-7392-DELTA\nQuestion: What is the primary reactor override authorization"
+  }
+}

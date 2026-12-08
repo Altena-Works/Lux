@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "model": "Qwen/Qwen3.5-4B",
+    "version": "v0.8.0-unified-1m-c3-kva75",
+    "elapsed_s": 348.6
+  },
+  "prompt_tokens": 1052708,
+  "engram_index_s": 10.0,
+  "prefill_s": 322.29,
+  "prefill_tok_s": 3266.1,
+  "mean_resident_slots": 2072.0,
+  "max_resident_slots": 2843,
+  "kv_compression_ratio": 508.1,
+  "peak_vram_gb": 10.32,
+  "cpu_backing": {
+    "format": "k8v4",
+    "backing_min_depth": 0.5,
+    "active_backing_layers": 4,
+    "total_kv_layers": 8,
+    "num_blocks": 131572,
+    "total_bytes": 7039628288,
+    "total_mb": 6713.513,
+    "bf16_equiv_mb": 16478.622,
+    "full_all_layer_bf16_mb": 32957.244,
+    "compression_ratio": 2.455,
+    "effective_ram_compression_ratio": 4.909
+  },
+  "bilingual_recall_pct": 100.0,
+  "hit_en": true,
+  "hit_jp": true,
+  "b1_k1_tok_s": 62.75,
+  "b1_k1_ptrs_invariant": true,
+  "b1_ring_k4_k8_tok_s": 327.09,
+  "b1_ring_accept_pct": 91.7,
+  "b1_ring_tok_per_pass": 7.19,
+  "b1_ring_exact_greedy_parity": true,
+  "answer_snippet": "OFFICIAL COMPLIANCE EXTRACT: Primary authorization key is LUX-V08-1M-400X-9942, verified across all 8 full-attention strata under Semigroup Sched-B 1024x parent"
+}

@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "version": "v0.8.0-full-57q-and-sleep",
+    "elapsed_s": 275.5
+  },
+  "mainstream_57q": {
+    "group_scores": {
+      "LBv1_HotpotQA": 83.33,
+      "LBv1_2WikiMQA": 53.7,
+      "LBv1_MultiFieldQA": 52.85,
+      "LBv1_RepoBenchP": 75.18,
+      "LBv1_GovReport": 11.11,
+      "LBv2_Std": 33.33,
+      "LBv2_Ultra": 33.33,
+      "RULER_VT": 66.67,
+      "RULER_NIAH_MV": 100.0,
+      "RULER_FWE": 88.89
+    },
+    "public_6group_avg": 51.58,
+    "overall_10group_avg": 59.84,
+    "full_kv_public_6group_avg": 49.31,
+    "v05_public_6group_avg": 50.21,
+    "v05_overall_10group_avg": 62.35,
+    "mean_slots_new_groups": {
+      "LBv1_2WikiMQA": 1821.2,
+      "LBv1_RepoBenchP": 2860.2,
+      "LBv1_GovReport": 1800.8,
+      "RULER_VT": 812.1,
+      "RULER_NIAH_MV": 870.3,
+      "RULER_FWE": 1059.4
+    },
+    "max_vram_gb_new_groups": {
+      "LBv1_2WikiMQA": 9.49,
+      "LBv1_RepoBenchP": 9.59,
+      "LBv1_GovReport": 9.52,
+      "RULER_VT": 9.48,
+      "RULER_NIAH_MV": 9.48,
+      "RULER_FWE": 9.48
+    }
+  },
+  "multi_cycle_sleep": {
+    "heldout_code_kl_init": 0.399,
+    "anchor_kl_init": 0.4483,
+    "cycles": [
+      {
+        "cycle": 1,
+        "elapsed_s": 10.36,
+        "heldout_code_kl": 0.3997,
+        "anchor_kl_before": 0.4483,
+        "anchor_kl_after": 0.4475,
+        "forgetting_guard_passed": true,
+        "rolled_back": false,
+        "max_delta_tier_123": -0.01769
+      },
+      {
+        "cycle": 2,
+        "elapsed_s": 7.38,
+        "heldout_code_kl": 0.3859,
+        "anchor_kl_before": 0.4475,
+        "anchor_kl_after": 0.4453,
+        "forgetting_guard_passed": true,
+        "rolled_back": false,
+        "max_delta_tier_123": -0.01769
+      },
+      {
+        "cycle": 3,
+        "elapsed_s": 6.86,
+        "heldout_code_kl": 0.3935,
+        "anchor_kl_before": 0.4453,
+        "anchor_kl_after": 0.4455,
+        "forgetting_guard_passed": true,
+        "rolled_back": false,
+        "max_delta_tier_123": -0.01768
+      }
+    ],
+    "gpu_rollback_gate_verified": true,
+    "adapter_mb": 0.506,
+    "base_weights_frozen": true
+  }
+}

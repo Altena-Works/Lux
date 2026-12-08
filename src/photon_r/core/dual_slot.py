@@ -1,15 +1,17 @@
 """Min-Entropy complementary Dual-Slot mass-preserving split.
 
-Implements the audited Section 2.1 equations:
+Equations:
     m_2 = min(C_b - 1, 1 / max_j pi_j) in [1, C_b - 1]
     m_1 = C_b - m_2                    in [1, C_b - 1]
     alpha_i = m_2 * pi_i               in [0, 1]
     P_1(i) = (1 - alpha_i) / m_1,   P_2(i) = pi_i
 
-Guarantees:
-    - Exact mass conservation: m_1 + m_2 == C_b
+Properties:
+    - Exact mass conservation (up to FP32 rounding): m_1 + m_2 == C_b
     - Strict non-negativity: 0 <= alpha_i <= 1 (unlike Shannon exp(H(pi)) which can exceed 1)
-    - Needle convergence: as pi_{i*} -> 1, m_2 -> 1 and 2-slot LSE error -> O(C_b * exp(-M))
+    - Query-independent salience split: if a single token dominates the prefill salience pi_{i*} -> 1,
+      slot 2 isolates that token (m_2 -> 1); note that salience is computed at prefill time without
+      seeing future queries, so arbitrary query-specific needles still require dynamic Raw restoration.
 """
 
 from __future__ import annotations

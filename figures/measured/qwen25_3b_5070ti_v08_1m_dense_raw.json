@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "model": "Qwen/Qwen2.5-3B-Instruct",
+    "layers": 36,
+    "full_attn_layers": 36,
+    "native_max_pos": 32768,
+    "extrapolation_factor": 32.13,
+    "version": "v0.8.0-qwen25-3b-1m-dense",
+    "elapsed_s": 674.8
+  },
+  "prompt_tokens": 1052891,
+  "engram_index_s": 10.13,
+  "prefill_s": 577.3,
+  "prefill_tok_s": 1823.7,
+  "mean_resident_slots": 1939.0,
+  "max_resident_slots": 2710,
+  "kv_compression_ratio": 543.0,
+  "peak_vram_prefill_gb": 6.97,
+  "cpu_backing": {
+    "format": "k8v4",
+    "backing_min_depth": 0.5,
+    "active_backing_layers": 18,
+    "total_kv_layers": 36,
+    "num_blocks": 592164,
+    "total_bytes": 8034481152,
+    "total_mb": 7662.278,
+    "bf16_equiv_mb": 18649.696,
+    "full_all_layer_bf16_mb": 37299.393,
+    "compression_ratio": 2.434,
+    "effective_ram_compression_ratio": 4.868
+  },
+  "bilingual_recall_pct": 100.0,
+  "hit_en": true,
+  "hit_jp": true,
+  "b1_k1_tok_s": 55.11,
+  "b1_k1_ptrs_invariant": true,
+  "b1_spec_k8": {
+    "tok_s": 306.44,
+    "accept_pct": 92.9,
+    "tok_per_pass": 6.2,
+    "exact_greedy_parity": true
+  },
+  "batched_1m": [
+    {
+      "batch_size": 8,
+      "aggregate_context_tokens": 8423128,
+      "aggregate_tok_s": 216.31,
+      "per_stream_tok_s": 27.04,
+      "speedup_vs_fullkv_32k": 21.63,
+      "peak_vram_gb": 7.69,
+      "exact_parity": true,
+      "ptrs_invariant": true
+    },
+    {
+      "batch_size": 16,
+      "aggregate_context_tokens": 16846256,
+      "aggregate_tok_s": 251.8,
+      "per_stream_tok_s": 15.74,
+      "speedup_vs_fullkv_32k": 25.18,
+      "peak_vram_gb": 8.87,
+      "exact_parity": true,
+      "ptrs_invariant": true
+    },
+    {
+      "batch_size": 24,
+      "aggregate_context_tokens": 25269384,
+      "aggregate_tok_s": 267.5,
+      "per_stream_tok_s": 11.15,
+      "speedup_vs_fullkv_32k": 26.75,
+      "peak_vram_gb": 10.05,
+      "exact_parity": true,
+      "ptrs_invariant": true
+    }
+  ],
+  "answer_snippet": "OFFICIAL COMPLIANCE EXTRACT: Primary authorization key is LUX-V08-1M-400X-9942, verified across all 8 full-attention strata under Semigroup Sched-B 1024x parent"
+}

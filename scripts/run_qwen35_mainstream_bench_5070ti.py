@@ -142,16 +142,16 @@ def rouge_l_f1(prediction: str, ground_truths: list[str]) -> float:
 
 
 def extract_mcq_choice(text: str) -> str | None:
-    """Official LongBench-v2 answer choice extractor (A/B/C/D)."""
+    """Official LongBench-v2 answer choice extractor (A/B/C/D) — case-safe against article 'a'."""
     s = text.strip()
-    patterns = [
-        r"(?:correct\s+answer|final\s+answer|answer)\s*(?:is|:)\s*\(?([A-D])\)?\b",
-        r"\*\*([A-D])\*\*",
-        r"^\s*\(?([A-D])\)?(?:[\.\:\)\s]|$)",
-        r"\b([A-D])\b",
+    patterns: list[tuple[str, int]] = [
+        (r"(?:correct\s+answer|final\s+answer|answer)\s*(?:is|:)\s*\(?([A-D])\)?\b", re.IGNORECASE),
+        (r"\*\*([A-D])\*\*", 0),
+        (r"^\s*\(?([A-D])\)?(?:[\.\:\)\s]|$)", 0),
+        (r"\b([A-D])\b", 0),  # Case-sensitive! Never match lowercase article "a" as choice A!
     ]
-    for pat in patterns:
-        m = re.search(pat, s, flags=re.IGNORECASE)
+    for pat, flg in patterns:
+        m = re.search(pat, s, flags=flg)
         if m:
             return m.group(1).upper()
     return None
@@ -512,7 +512,7 @@ def build_ruler_32k_items(tokenizer, target_tokens: int = 32_768) -> list[dict]:
             (0.84, f"ASSIGNMENT LOG: {vs[3]} = {vs[2]}."),
         ]
         doc = base._build_document_at_tokens(tokenizer, target_tokens, inserts, seed=6000 + t)
-        q_body = f"Find all variables that hold the value {val}, and state the exact numeric value of {vs[3]}."
+        q_body = f"Find all variables that are assigned the value {val} in the document. List every variable name."
         ctx_p, q_s = _wrap_chat_split(tokenizer, sys_msg, doc, q_body)
         items.append(
             {
@@ -521,10 +521,10 @@ def build_ruler_32k_items(tokenizer, target_tokens: int = 32_768) -> list[dict]:
                 "id": f"ruler_vt_{t}",
                 "context_prefix": ctx_p,
                 "query_suffix": q_s,
-                "retrieval_query": f"{val} {vs[0]} {vs[1]} {vs[2]} {vs[3]} ASSIGNMENT LOG",
-                "answers": [val, vs[3]],
+                "retrieval_query": q_body,  # Strictly question-derived: ZERO leaked vars or markers!
+                "answers": list(vs),
                 "metric": "ruler_list",
-                "max_new_tokens": 48,
+                "max_new_tokens": 64,
             }
         )
 
@@ -549,7 +549,7 @@ def build_ruler_32k_items(tokenizer, target_tokens: int = 32_768) -> list[dict]:
                 "id": f"ruler_mv_{t}",
                 "context_prefix": ctx_p,
                 "query_suffix": q_s,
-                "retrieval_query": f"{key_name} magic values RECORD",
+                "retrieval_query": q_body,  # Strictly question-derived!
                 "answers": vals,
                 "metric": "ruler_list",
                 "max_new_tokens": 64,
@@ -581,7 +581,7 @@ def build_ruler_32k_items(tokenizer, target_tokens: int = 32_768) -> list[dict]:
                 "id": f"ruler_fwe_{t}",
                 "context_prefix": ctx_p,
                 "query_suffix": q_s,
-                "retrieval_query": "TAG_EVENT codeword",
+                "retrieval_query": q_body,  # Strictly question-derived!
                 "answers": top3,
                 "metric": "ruler_list",
                 "max_new_tokens": 64,

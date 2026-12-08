@@ -1,13 +1,13 @@
-"""Exact Inclusion-Exclusion merging of Sparse index_topk (Raw) + PHOTON Background + attn_sink.
+"""Linear Residual Subtraction for merging Sparse index_topk (Raw) + PHOTON Background + attn_sink.
 
-Implements Carbon Math Theorist Part 2 (Section A) for DeepSeek-V4.1-Flash-1017:
-- When Sparse Indexer selects tokens S_{t,b} = b intersect S_t inside a compressed block b,
-  those raw tokens are ALREADY in HBM. Subtracting them linearly from block b yields:
+Standalone analytical utility (not currently wired into the main decode loop) for sparse-indexer
+architectures such as DeepSeek-V4.1:
+- When a sparse indexer selects tokens S_{t,b} = b intersect S_t inside a compressed block b,
+  linearly subtracting their fractional masses from block b prevents double-counting:
       m_{1,b}^{res} = m_{1,b} - sum_{i in S_{t,b}} (1 - alpha_i)
       m_{2,b}^{res} = m_{2,b} - sum_{i in S_{t,b}} alpha_i
-      |W_t| + |S_t| + sum_b (m_{1,b}^{res} + m_{2,b}^{res}) == t + 1  (ZERO double-counting!)
-- Integrates DeepSeek-V4.1's native learned `attn_sink` (64 scalars/layer, mass=1, value=0)
-  into the online Softmax denominator alongside per-query-head background gates delta_{l,h}^{bg}.
+      |W_t| + |S_t| + sum_b (m_{1,b}^{res} + m_{2,b}^{res}) == t + 1.
+- Integrates learned `attn_sink` scalars (mass=1, value=0) into the online Softmax denominator.
 """
 
 from __future__ import annotations

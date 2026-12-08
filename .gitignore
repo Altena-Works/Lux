@@ -22,3 +22,8 @@ figures/dashboard/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local agent / private notes
+.agents/
+.project-notes/
+AGENTS.md

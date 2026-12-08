@@ -1,5 +1,7 @@
 """PHOTON-R: Mathematically audited hierarchical Transformer retrofit & long-context engine."""
 
+__version__ = "0.9.0"
+
 from photon_r.retrofit.config import (
     EngineBudget,
     LoopedLayerSchedule,
@@ -14,6 +16,7 @@ from photon_r.retrofit.config import (
 )
 
 __all__ = [
+    "__version__",
     "EngineBudget",
     "LoopedLayerSchedule",
     "ModelProfile",

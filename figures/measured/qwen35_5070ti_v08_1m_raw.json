@@ -1,0 +1,119 @@
+{
+  "meta": {
+    "model_id": "Qwen/Qwen3.5-4B",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "version": "v0.8.0",
+    "total_elapsed_s": 334.9
+  },
+  "g64_zero_breaker_audit": {
+    "group_size": 64,
+    "compression_factor": "2048 -> 2 (1024x)",
+    "parents_audited": 16,
+    "checks": 4096,
+    "violations": 0,
+    "max_excess": -0.0193,
+    "max_mass_err": 0.0001220703125
+  },
+  "exact_1m": {
+    "mode": "Exact Prefill + Sched B",
+    "use_kva_75": false,
+    "prompt_tokens": 1052708,
+    "ttft_s": 341.77,
+    "prefill_tok_per_sec": 3080.2,
+    "engram_index_s": 8.3,
+    "mean_resident_slots": 1916.5,
+    "max_resident_slots": 2559,
+    "kv_compression_ratio": 549.3,
+    "static_arena_cap": 2816,
+    "prefill_peak_vram_gb": 9.63,
+    "k8v4_cpu_gb": 13.11,
+    "bf16_cpu_equiv_gb": 32.18,
+    "k8v4_cpu_ratio": 2.46,
+    "bilingual_recall_pct": 100.0,
+    "b1_k1_tok_per_sec": 64.2,
+    "b1_k1_peak_vram_gb": 9.63,
+    "b1_ptrs_invariant": true,
+    "answer_snippet": "OFFICIAL COMPLIANCE EXTRACT: Primary authorization key is LUX-V08-1M-400X-9942, verified across all 8 full-attention strata under Semigroup Sched-B 1024x parent",
+    "speculative_k4": {
+      "verify_k": 4,
+      "tokens_generated": 107,
+      "tok_per_sec": 168.06,
+      "speedup_vs_b1": 2.62,
+      "speedup_vs_fullkv_32k": 12.84,
+      "acceptance_rate_pct": 86.5,
+      "mean_tokens_per_pass": 4.46,
+      "verify_passes": 24,
+      "single_passes": 0,
+      "exact_greedy_parity": true
+    },
+    "batched_1m": [
+      {
+        "batch_size": 4,
+        "concurrent_context_tokens": 4210832,
+        "aggregate_tok_per_sec": 209.6,
+        "per_stream_tok_per_sec": 52.4,
+        "speedup_vs_v07_1m": 3.67,
+        "speedup_vs_fullkv_32k": 16.0,
+        "peak_vram_gb": 9.73,
+        "ptrs_invariant": true,
+        "exact_b1_prefix_match": true
+      },
+      {
+        "batch_size": 8,
+        "concurrent_context_tokens": 8421664,
+        "aggregate_tok_per_sec": 325.2,
+        "per_stream_tok_per_sec": 40.6,
+        "speedup_vs_v07_1m": 5.7,
+        "speedup_vs_fullkv_32k": 24.8,
+        "peak_vram_gb": 10.65,
+        "ptrs_invariant": true,
+        "exact_b1_prefix_match": true
+      },
+      {
+        "batch_size": 12,
+        "concurrent_context_tokens": 12632496,
+        "aggregate_tok_per_sec": 406.4,
+        "per_stream_tok_per_sec": 33.9,
+        "speedup_vs_v07_1m": 7.12,
+        "speedup_vs_fullkv_32k": 31.1,
+        "peak_vram_gb": 11.57,
+        "ptrs_invariant": true,
+        "exact_b1_prefix_match": true
+      },
+      {
+        "batch_size": 16,
+        "concurrent_context_tokens": 16843328,
+        "aggregate_tok_per_sec": 461.0,
+        "per_stream_tok_per_sec": 28.8,
+        "speedup_vs_v07_1m": 8.08,
+        "speedup_vs_fullkv_32k": 35.2,
+        "peak_vram_gb": 12.49,
+        "ptrs_invariant": true,
+        "exact_b1_prefix_match": true
+      }
+    ]
+  },
+  "kva75_1m": {
+    "mode": "Strata KVA 75% + Sched B",
+    "use_kva_75": true,
+    "prompt_tokens": 1052708,
+    "ttft_s": 315.87,
+    "prefill_tok_per_sec": 3332.7,
+    "engram_index_s": 7.42,
+    "mean_resident_slots": 1946.5,
+    "max_resident_slots": 2589,
+    "kv_compression_ratio": 540.8,
+    "static_arena_cap": 3072,
+    "prefill_peak_vram_gb": 9.63,
+    "k8v4_cpu_gb": 13.11,
+    "bf16_cpu_equiv_gb": 32.18,
+    "k8v4_cpu_ratio": 2.46,
+    "bilingual_recall_pct": 100.0,
+    "b1_k1_tok_per_sec": 62.67,
+    "b1_k1_peak_vram_gb": 9.63,
+    "b1_ptrs_invariant": true,
+    "answer_snippet": "OFFICIAL COMPLIANCE EXTRACT: Primary authorization key is LUX-V08-1M-400X-9942, verified across all 8 full-attention strata under Semigroup Sched-B 1024x parent compaction with zer",
+    "speculative_k4": {},
+    "batched_1m": []
+  }
+}

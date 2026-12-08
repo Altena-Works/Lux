@@ -1,8 +1,79 @@
 # Changelog
 
+## v0.9.0 (2026-12-08)
+
+`v0.8.0` 監査で露呈した未見 Held-Out 品質低下（非 OOM 97 問 `43.33`・対 Full `-11.25 pt`）を根本解消し、富士通 PHOTON（`arXiv:2512.20687`）着想の **PHOTON 2 階層半群マルチトークン合併（`C=16→1` スロット＋2 次キュムラント / Bessel-$I_0$ 背景参加＋KV ヘッド独立 Top-2K 局所展開、`tau_bg=0.0`）**、**全 8/8 層 Full-Attention 無破棄・24/24 層 GDN 常時無傷**、**`P3` GQA-Folded ゼロコピー CUDAGraph デコード**、および **独立オプション Native MTP + Hybrid PLD8/MTP3** を統合したリリースです。ベース重みは 100% 凍結で、全 86 件の CPU 自動テスト（密・疎・純合併の厳密因果チャンク Prefill、BF16 massive-key 上界保証、二重計上ゼロ、階層ルーティング一意性・リコール、MTP 境界検証を含む）を通過しています。
+
+### 追加・修正した主要機能
+- **PHOTON 2 階層半群 KV キャッシュ（`src/photon_r/torch_core/photon_semigroup_kv.py`）**：
+  - 連続 $C=16$ トークンを Chan 並列分散による厳密結合律モノイド $S_B = (n, \mu_k, \sigma_k^2, k_{\min}, k_{\max}, \bar{v})$ へ合併し、親木 $G=16$（$256\times$）まで結合律合成
+  - 非選出 90–99% の冷ブロックを 2 次キュムラント補正（`tau=0.0`）付き合併スロットとして単一 Online Softmax へ参加させ、上位 2K 展開済みブロックは `-∞` マスクで二重計上ゼロを保証
+  - 同一 Prefill チャンクから冷ページへフラッシュされたブロックの因果マスク欠落を検出し、`photon_semigroup_kv.py` および `upper_bound_kv.py` で厳密因果マスクを修正（未来トークン改変時の前方差 `0.0` を単体テストで固定）
+- **4-bit 回転 Lloyd-Max 冷退避＆AABB 上界ルーティング（`torch_core/turboquant_kv.py`, `upper_bound_kv.py`）**：
+  - `tq4_mse_v4` / `tq3_v2` による全 8/8 層冷退避とゼロ `torch.cat` チャンク Prefill を実装。非 QK-Norm モデル（`Qwen2.5-3B` 等）は `has_qk_norm` 自動検出で先頭 2 層 Dense アンカーのみ BF16 を保持
+- **`P3` GQA-Folded ゼロコピーデコード＆独立オプション `P4` Native MTP（`torch_core/cuda_graph_decode.py`, `mtp_drafter.py`, `retrofit/hf_proxy.py`）**：
+  - `repeat_interleave` 展開を排した GQA 畳み込み `bmm` により、単流 `B=1, K=1` の HBM 帯域効率を `Qwen3.5-4B` `76.5%`（`73.74 tok/s`）・`Qwen2.5-3B` `70.4%`（`101.74 tok/s`）へ改善
+  - PHOTON 本体とは独立した任意モジュールとして `Qwen3.5` 同梱凍結 `mtp.*`（`230 MiB`）＋Hybrid PLD8/MTP3 投機を追加（QA 品質評価では常時 OFF）
+- **実測・図表（既存 v0.8 と同一構成で v0.9 を追加・JSON 直読み・Visual QA PASS）**：
+  - [lux_v09_architecture.png](figures/measured/lux_v09_architecture.png)・[lux_v01_to_v09_1m_cache_evolution_5070ti.png](figures/measured/lux_v01_to_v09_1m_cache_evolution_5070ti.png)・[lux_v09_vs_v08_gains_5070ti.png](figures/measured/lux_v09_vs_v08_gains_5070ti.png)・[lux_v09_quality_and_model2_5070ti.png](figures/measured/lux_v09_quality_and_model2_5070ti.png)・[lux_v09_inkling2_moe_5070ti.png](figures/measured/lux_v09_inkling2_moe_5070ti.png) を追加（過去 `v0.3–v0.8` 図は完全保持）
+
+### 主な実測結果（RTX 5070 Ti `16 GiB` / `896 GB/s`・100% 凍結・厳密因果）
+- **凍結 107 問評価セット（`Qwen/Qwen3.5-4B`・v0.8 失敗解析後の再利用／第 2 回評価・投機 OFF）**：
+  - 主要 `LBv1 (n=80, 平均展開 24.9%)`: **`54.10`** vs Full-KV `53.67`（差 `+0.43 [-0.13, +1.25]` 非劣性 `δ=-3.0` PASS、不一致 `11/80`: +6/-5；対 v0.8 `+10.32 pt, p=0.0062`・対 BM25 `+12.18 pt, p=0.0110`）
+  - 非 OOM 整合 (`n=97, 平均展開 22.1%`): **`54.93`** vs Full-KV `54.57`（差 `+0.35 [-0.10, +1.02]` 非劣性 PASS、不一致 `11/97`: +6/-5；`HotpotQA 50.36`・`2WikiMQA 58.69`・`LBv2 Std 58.82` は Full-KV と完全一致）
+  - `LBv2 Ultra (n=10, 76K–151K, 平均展開 2.3%)`: **`40.0`**（`0/10 OOM`, VRAM 内 Peak `11.11 GiB` @ `151,405 tok`；Full-KV `10/10 OOM`、一方 BM25 `50.0` とは `-10.0, p=1.0` で課題残存）
+  - リーク全廃 `RULER* 32K`: `NIAH_MV 100.0`（Full `100.0`） / `FWE 100.0`（Full `100.0`） / `VT 25.0`（Full `50.0` 比 `-25.0 pt`）。負対照 `NEG_pure_merge_c8`（展開 0）は `Proto-Val LBv1 = 43.01`（`-13.62 pt, p=0.011`）
+- **他アーキテクチャでの小規模予備確認（`C=16→1, tau_bg=0`）**：
+  - `Qwen/Qwen2.5-3B-Instruct`（36 層 Dense GQA・`n=12`・転移先診断に基づく `has_qk_norm` 先頭 2 層 BF16 保持適用）: **`56.63`** vs Full-KV `56.16`（`+0.47 [-1.64, +3.04]`） / BM25 `44.75`（`2.08×` KV 圧縮）
+  - `thinkingmachines/Inkling-2-Mini`（Pure-NoPE Looped 128E MoE・オフロード前提・動作確認）: HotpotQA `n=6` `72.73`（Full-KV 対照あり `n=2` では Full `54.76` / v0.9 `50.00`）＋ 32K バイリンガル Needle `EN=True, JA=True`（`13.24 GiB`）
+- **1.05M 実確保メモリ会計（全 8/8 層無破棄・メモリ会計のみ／品質未検証）＆速度分離**：
+  - `1.05M` 総 KV（BF16 `32.00 GiB` 比）：`C=16 TQ4` **`13.44 GiB`（`2.38×`）** / `C=32 TQ4` **`10.78 GiB`（`2.97×`）** / `C=32 TQ3-V2` **`7.85 GiB`（`4.08×`）**（品質検証は `151K C=16 TQ4` まで）
+  - 単流 `B=1, K=1`（`P3`, `32K` VRAM 内 `S_cap=512`・PCIe 転送なし）: `Qwen3.5-4B 73.74 tok/s`（`76.5%` 効率）・`Qwen2.5-3B 101.74 tok/s`（`70.4%` 効率）。独立オプション `MTP + PLD`: 非転写 `106.94–133.95 tok/s` / 転写 `353.51 tok/s`
+- **因果マスク不具合の影響範囲**：同チャンク因果マスク欠落は v0.9 新規モジュール（`photon_semigroup_kv.py` / `upper_bound_kv.py`）に限定された不具合であり、v0.8.0 以前の計測結果には影響しません。
+
+## v0.8.0 (2026-12-08)
+
+1.05M コンテキストにおける **Semigroup `Sched B / C3`（最大 `2,048×` 親圧縮・1.05M GPU スロット比 `589.4×`・Host+GPU 総 KV メモリ会計 `9.24 GiB` / `3.48×`）**、**Selective-Layer `k8v4` CPU Backing（`backing_min_depth=0.50`、浅層 Raw 退避を破棄し Co-Refresh 再 Prefill で補完、CPU Backing 単体 `6.56 GiB` / `4.90×`）**、**`[k, q]` 1-GEMV 融合＋`O(1)` DeltaNet Ring-Buffer 投機デコード `K=4/8`**、**静的複製バッチ 1.05M CUDAGraph（`B=24`・総計 `25.3M tok` で合計 `519.22 tok/s` / 1 本 `21.63 tok/s`）**、**実機 3 アーキテクチャ系統の検証（Hybrid DeltaNet `Qwen3.5-4B` / Pure Dense 36 層 GQA `Qwen2.5-3B-Instruct` / Looped 128-Expert MoE `thinkingmachines/Inkling-2-Mini` オフロード前提）**、**監査準拠の単一固定構成・完全未見 Held-Out 107 問＋同予算 Okapi BM25-RAG 比較**、および **オフライン継続学習アダプタ更新（`SleepTimeConsolidator`・完全分離アンカー 3 サイクル検証）** を統合したリリースです。ベース重みは 100% 凍結で、全 68 件の CPU 自動テストを通過しています（`CUDA_VISIBLE_DEVICES=-1` 実測）。
+
+### 追加した機能と監査修正
+- **Semigroup `Sched B / C3` ＆ Selective-Layer `k8v4` (`torch_core/semigroup_compactor.py`, `ragged_kv.py`, `retrofit/config.py`, `cli.py`)**:
+  - `default_sched_b_groups`（$G \in \{32, 64\}$、`1,024×` 親）および `default_sched_c3_groups`（`[128×4, 32×4]`、`2,048×` 親）を導入。純粋 NoPE（`rotary_dim=0`, `spec.num_pairs == 0`）での残余合成・背景ゲート適用も完全対応
+  - `EngineBudget(semigroup_schedule="c3", raw_backing_min_depth=0.50)` および `lux gguf-run --sched c3 --backing-format k8v4 --backing-min-depth 0.5` を配線（非可逆 `k8v4`、浅層 `d < 0.50` は CPU Raw 退避を破棄）
+  - 潜在エンジンバグ 4 件を修正：(1) `q_len == 1` 時の因果位置マスク欠落、(2) `set_compressed_background_gate` の `saved_comp_bias` 未反映、(3) Pure Dense `probe_only=True` 時の質問内因果自己注意欠落（読み取り専用 `ephemeral_kv` 追加）、(4) sink 専用 `append_kv` 時の `active_dirty` 未設定（および `compact_group > 1` 時の `active_dirty` 修正・無改造 HF オラクル照合スクリプト `scripts/verify_hf_oracle_parity.py` 追加）
+- **`[k, q]` 1-GEMV 融合・`O(1)` DeltaNet Ring-Buffer 投機 `K=4/8`・静的複製バッチ ＆ Pure Dense CUDAGraph (`torch_core/cuda_graph_decode.py`, `speculative_decode.py`, `retrofit/hf_proxy.py`)**:
+  - 24 層 DeltaNet 状態 `S`（FP32 厳密維持）の 1 ステップ HBM 読込を半減する代数融合 `[k, q]` 1-GEMV を実装
+  - `O(1)` 中間状態リングバッファ（`_conv_ring` / `_rec_ring`・`restore_from_ring(acc)`）と適応 `K=4/8` 検証グラフ（ゼロパラメータ `PromptLookupDrafter` 連携）を実装
+  - `expand(batch_size)` による同一文脈の静的複製バッチ CUDAGraph（`B=24`）および Pure Dense GQA（`num_linear_layers == 0`）向け CUDAGraph を実装
+- **自己 RAG 型 Co-Refresh・オフライン継続学習・監査回帰テスト (`torch_core/evidence_refresh.py`, `giant/sleep_consolidator.py`, `tests/test_v08_upgrades.py`)**:
+  - `compute_elastic_refresh_budget`・`fuse_multilayer_block_scores`・`compute_length_scaled_bg_gate` を追加し、評価ハーネスの小文字 `"a"` 誤抽出修正・公式 `fuzz.ratio` 採点・リーク除去済み `RULER*`・同予算 Okapi BM25-RAG 比較を整備
+  - `SleepTimeConsolidator`（オフライン継続学習アダプタ蒸留・忘却ガード自動ロールバック）を実装
+  - docstring / 出典帰属（PHOTON `arXiv:2512.20687` vs `kmizu/photon-plugin`・`kiyo2010/Fujitsu-Kozuchi-PHOTON-Rebuilt-Ver#12`）を実態に合わせて訂正し、非自明変異テストを含む CPU 自動テスト 68 件を整備
+- **実測・図表（JSON 直読み再生成・`box-xray` 算術照合）**：
+  - [lux_v01_to_v08_1m_cache_evolution_5070ti.png](figures/measured/lux_v01_to_v08_1m_cache_evolution_5070ti.png)（GPU スロット比＋Host+GPU 総 KV 会計）・[lux_v08_vs_v07_gains_5070ti.png](figures/measured/lux_v08_vs_v07_gains_5070ti.png)・[lux_v08_quality_and_model2_5070ti.png](figures/measured/lux_v08_quality_and_model2_5070ti.png)・[lux_v08_inkling2_moe_5070ti.png](figures/measured/lux_v08_inkling2_moe_5070ti.png)・[lux_v08_architecture.png](figures/measured/lux_v08_architecture.png) を更新（過去 `v0.3–v0.7` 図は完全保持）
+
+### 主な実測結果（RTX 5070 Ti `16 GiB` / `896 GB/s`・ベース重み 100% 凍結・`GiB` 統一）
+- **1.05M コンテキスト・総メモリ会計・速度分離（`Qwen/Qwen3.5-4B` BF16、`box-xray` 単流上限 `96.1 tok/s`）**：
+  - 凸包下界（Zero-Breaker 恒等式）実アクティベーション監査：`G=64` `0 / 4,096`・`G=128` `0 / 4,096`（構成上の恒等式検証；FP32 RoPE 1M 遠距離では丸め誤差による敵対的 excess 最大 `+0.011` あり）
+  - 無改造 HF オラクル照合（`verify_hf_oracle_parity.py`）：Prefill `cos=0.999689` / 貪欲 **`16/16` 一致**；Lux Eager vs CUDAGraph **`16/16` 一致**（`max_logit_diff=0.54688`, `p95=0.39375`, `mean=0.0328`）
+  - `Sched C3` + Selective `k8v4`（1,052,708 tok）：GPU スロット **`589.4×`**（`1,786` スロット/層・`10.33 GiB` VRAM）、**Host+GPU 総 KV メモリ `9.24 GiB`（BF16 `32.13 GiB` 比 `3.48×`；内訳 GPU Arena `0.12` + CPU `k8v4` `6.56` + CPU 葉 `2.52` + 親 `0.05 GiB`）**
+  - 単流 `B=1, K=1`：`32K` `66.43 tok/s`（`10.90 GiB`・帯域効率 `69%`、理想純 KV 上限 `1.11×`、同一 CG ハーネス比 `2.81×`）、`1.05M` `63.38–64.20 tok/s`。Full-KV は `48K` で WDDM 急落（`0.76 tok/s`）、`64K` で `16.07 GiB` 超過、`96K` 以上は OOM
+  - 投機 `K=4/8`（PLD）：非転写自由要約（`6,135 tok`）**`72.89 tok/s`**（`1.10×`, 受理率 `16.7%`, BF16 `M=1/K+1` 分岐あり）、1.05M 実証拠転写 **`315.00 tok/s`**（受理率 `91.0%`, Lux `K=1` と `106/106` 一致）、Verbatim 天井参考 `348.78 tok/s`
+  - 静的複製バッチ `B=24`（1.05M `expand(24)`・総計 `25.3M tok`）：合計 **`519.22 tok/s`**（**1 本 `21.63 tok/s`**, `15.39 GiB`）
+- **監査準拠・単一固定構成品質評価（`Qwen/Qwen3.5-4B`、Original Full-KV vs 同予算 Okapi BM25-RAG vs Lux v0.8）**：
+  - **完全未見 Held-Out 107 問（凍結報告セット）**：非 OOM 97 問プール Full-KV `54.57` / BM25-RAG `42.82` / Lux v0.8 **`43.33`**（Full-KV 比 `79.4%`・対 Full `-11.25 pt, p=0.0032`・対 BM25 `+0.51 pt, p=0.921`）。全 107 問（`LBv2 Ultra` 10 問で Full-KV 10/10 OOM 含）Full-KV `49.47` / BM25 `43.49` / Lux `43.02`。マルチホップ未見 `HotpotQA (20)` `43.79`（BM25 比 `+13.55`）・`2WikiMQA (20)` `46.47`（BM25 比 `+8.13`）で優位、未見 `MultiFieldQA (20)` `37.18`・`RepoBench-P (20)` `47.70`・`LBv2 Std (17)` `41.18`・`LBv2 Ultra (10)` `40.0`
+  - **開発用 Dev-57 単一構成再計測**：非 OOM 51 問プール Full-KV `53.20` / BM25 `42.10` / Lux **`56.88`**（対 Full `p=0.521`・対 BM25 `p=0.010`）。リーク除去済み `RULER_VT 32K` は Full-KV `50.0` / BM25 `0.0` / Lux **`100.0`**。`LBv2 Ultra (6)` は MCQ バグ修正後 Full-KV OOM / BM25 `66.7` / Lux `33.3`（旧 `v0.4/v0.5/v0.7` の `83.3%` は **`†撤回`**）
+- **第 2 実機モデル系統 — Pure Dense 36 層 GQA `Qwen/Qwen2.5-3B-Instruct`（BF16 `6.2 GB`、`box-xray` 上限 `145.2 tok/s`）**：
+  - 真 OOM 実走（決め打ち廃止）：Full-KV は `64K` 完走（`10.88 GiB / 4.58 tok/s`）、`131K` で `15.97 GiB / 0.29 tok/s`（WDDM 境界）、`264K` で物理 OOM。Lux は `32K` `65.08 tok/s`（`7.68 GiB`）・`131K` `64.99 tok/s`（`11.15 GiB`）・`264K` `64.87 tok/s`（`11.18 GiB`）
+  - `1.05M`（`1,052,826 tok` 文書処理 → 約 `1.2K` 再 Prefill 文脈で回答）：GPU スロット `543.0×`（`1,939`）・`6.97 GiB` VRAM・CPU Backing `7.48 GiB`・`B=1 K=1 55.1`・転写 Spec `K=4/8` **`306.44 tok/s`**（旧誤記 `310.3` 訂正）・静的 `B=24` `267.5 tok/s`（`10.05 GiB`）
+- **第 3 実機モデル系統 — Looped 128-Expert MoE `thinkingmachines/Inkling-2-Mini`（混合 NVFP4+MXFP8、`20.2 GB`、16 GiB 載る（オフロード前提））**：
+  - GPU `9.48 GiB`（dense+L6–17）＋CPU ピン留め `8.19 GiB`（L0–5/L18–23 active-8 転送、HF 公式 dequant 差 `0.000e+00`）で Gate 1（48 パス `cos=0.999903`, `exact_tokens=True`, ループ KV 隔離, MoE 100% 凍結）、Gate 2（非 HotpotQA 合成校正 `16.57 s / 192.4 KB`, 純粋 NoPE 凸包監査 `G=32/64/128` 全 `0/12,288`）、Gate 3（`4K/16K/32K`：Full-KV は `16K` で物理 OOM、Lux は `13.01 GiB` フラット・`32K` で `36.0×` Doc KV 圧縮・`3/3` バイリンガル再現）、および Gate 4（HotpotQA `n=2` パイロット：Full-KV `54.76` / BM25-RAG `50.0` / Lux `50.0`）を実測
+- **完全分離アンカー 3 サイクル `SleepTimeConsolidator`（`Qwen3.5-4B`）**：
+  - 未知コード KL `0.6110 → 0.6089 → 0.6077 → 0.6063`（全サイクル開示）、完全未見一般アンカー KL `0.3878 → 0.3924 → 0.4000 → 0.3932`（`+0.0054 nats` 有界ドリフト）、実機 GPU 強制ロールバック誤差 `0.00e+00`
+- **自動テスト**：全 CPU 自動テスト **68/68 PASS**（`$env:CUDA_VISIBLE_DEVICES="-1"`）
+
 ## v0.7.0 (2026-12-07)
 
-PR #12（`Fujitsu-Kozuchi-PHOTON-Rebuilt-Ver#12`）着想の **`lm_head` スキップ／有界出力 Prefill**、**KV-Aware Salience ゲート＋End-to-End Stage-2 Logit-KL/CE 蒸留トレーナー**、**Phase G 選択肢対照 MCQ レスキュー**、および **ネイティブ DeepSeek MLA（V2/V3/V4.1）プロキシ** を統合し、ライブ `k8v4` CPU Raw Backing＋Dual-Stream 非同期昇格と併せて RTX 5070 Ti 上の実機 `Qwen/Qwen3.5-4B` で一括検証した版です。ベース重みは引き続き 100% 凍結で、全 52 件の CPU 自動テストおよび RTX 5070 Ti 実測で回帰ゼロを達成しています。
+コミュニティ非公式実装 [kiyo2010/Fujitsu-Kozuchi-PHOTON-Rebuilt-Ver PR #12](https://github.com/kiyo2010/Fujitsu-Kozuchi-PHOTON-Rebuilt-Ver/pull/12)（先行する `kmizu/photon-plugin` v0.3.0 と同系統の設計；富士通公式実装ではない）着想の **`lm_head` スキップ／有界出力 Prefill**、**KV-Aware Salience ゲート＋End-to-End Stage-2 Logit-KL/CE 蒸留トレーナー**、**Phase G 選択肢対照 MCQ レスキュー**、および **ネイティブ DeepSeek MLA（V2/V3/V4.1）プロキシ** を統合し、ライブ `k8v4` CPU Raw Backing＋Dual-Stream 非同期昇格と併せて RTX 5070 Ti 上の実機 `Qwen/Qwen3.5-4B` で一括検証した版です。ベース重みは引き続き 100% 凍結で、全 52 件の CPU 自動テストおよび RTX 5070 Ti 実測で回帰ゼロを達成しています。
 
 ### 追加した機能
 - **PR #12 着想の有界出力 Prefill ＆ `lm_head` スキップ (`engine/runtime.py`, `retrofit/trainer.py`)**:
@@ -31,8 +102,8 @@ PR #12（`Fujitsu-Kozuchi-PHOTON-Rebuilt-Ver#12`）着想の **`lm_head` スキ�
   - Zero-Breaker 実アクティベーション監査：**`0 / 5,632` 違反（`0.0000%`、`max_excess = -0.019`）**
   - *(注：Co-Refresh なしの圧縮単体 248K 全語彙 ExStrata 評価 KL は `0.8547 nats / top1=77.6%` であり、凍結重みでの Full-KV 等価品質には引き続き動的 Raw 復元＋Co-Refresh の併用が必要です)*
 - **フル v0.7 スタック（Phase G + `k8v4` + PR #12 + v0.7 アダプタ）での公式 `LongBench v2`**：
-  - `LBv2 Ultra (80K–144K)`：**`83.3%`（5/6 正答、v0.5 完全維持・Full-KV は 6/6 OOM）**、Peak VRAM **`9.49 GB`**、`k8v4` CPU RAM `1.27–1.83 GB`（`2.46x`）
-  - `LBv2 Std (12K–58K)`：`25.0%`（v0.5 `25.0%` と同率・回帰ゼロ。Full-KV `33.3%` との差は今後の改善課題として継続）
+  - `LBv2 Ultra (80K–144K)`：**`83.3%`†撤回**（当時記録値 5/6 正答・Peak VRAM `9.49 GB`、`k8v4` CPU RAM `1.27–1.83 GB`。後に `append_kv` の `active_dirty` 未更新および小文字 `"a"` 誤抽出バグによる偏りと判明したため `v0.8.0` で撤回・再計測）
+  - `LBv2 Std (12K–58K)`：`25.0%`（v0.5 `25.0%` と同率・Full-KV `33.3%`）
 - **自動テスト**：PR #12・KV-Aware Stage-2・Phase G・DeepSeek MLA を含む CPU 自動テスト **52/52 PASS**
 
 ## v0.6.1 (2026-12-07)
@@ -99,8 +170,8 @@ DeepSeek-V4.1（256 GB・384 Expert MoE）や Qwen3.8-Flash-Next（512 Expert Mo
   - 公開読解 6 グループ平均（非 OOM）：**`50.21`**（**Original Full-KV `49.31` を突破し `101.8%` 保持**、v0.4 `47.80` 比 **+5.0%**、v0.3 `36.00` 比 **+39.5%**）
   - **`MultiFieldQA`**：**`52.9`**（v0.4 `40.4` 比 **+12.5 pt / +30.9%**、v0.3 `44.9` 比 **+17.8%**、Full-KV `55.0` の **96.2%**）
   - `RepoBench-P`：**`75.2`**（v0.4 `73.4` 比 **+1.8 pt**、Full-KV `58.0` 超え **+17.2 pt**）、`GovReport`：**`11.2`**（v0.4 `11.0` 超え）、`HotpotQA`：**`83.3`**（Full-KV 同点）、`2WikiMQA`：**`53.7`**
-  - `LongBench-v2 Ultra`（80K–144K）：**`83.3%`**（5/6 正答・`107.8x`・`9.23 GB`、Original は 6/6 OOM）
-  - 10 グループ非加重総合平均：**`62.35`**（v0.4 `60.91` 比 **+2.4%**、v0.3 `53.27` 比 **+17.0%**、Full-KV `54.58` 超え・0/57 OOM）
+  - `LongBench-v2 Ultra`（80K–144K）：**`83.3%`†撤回**（当時記録値 5/6 正答・`107.8x`・`9.23 GB`。後に `active_dirty` 未更新および小文字 `"a"` 誤抽出バグの影響と判明し `v0.8.0` で撤回）
+  - 10 グループ非加重総合平均：**`62.35`†撤回**（上記撤回値および旧 `RULER*` 検索語リークを含む開発時記録；単一固定構成での再計測は `v0.8.0` 節を参照）
 - **自動テスト**：ネイティブ `Inkling2LoopForCausalLM` / `Qwen4ExpForCausalLM` 実クラス検証・Phase F 検証を含む CPU 自動テスト **41/41 PASS**
 
 ## v0.4.0 (2026-12-07)
@@ -127,7 +198,7 @@ DeepSeek-V4.1（256 GB・384 Expert MoE）や Qwen3.8-Flash-Next（512 Expert Mo
   - タグなし純粋 Zipf FWE + Clean NIAH-MV の追加検証ハーネスを導入
 
 ### 主な実測結果（RTX 5070 Ti 16 GB / Qwen3.5-4B）
-- **長文読解（主流 57 問）**：公開読解 6 グループ平均 **`47.80`**（v0.3 `36.00` 比 **+32.8%**・Original Full-KV `49.31` の **97.0%**）、`HotpotQA` **`83.3`**（Full-KV 同点）、`2WikiMQA` **`53.7`**、`RepoBench-P` **`73.4`**（Full-KV 超え +15.4 pt）、`LongBench-v2 Ultra` **`83.3%`**（5/6 正答・`107.8x`・`9.24 GB`）、10 グループ総合 **`60.91`**（Full-KV `54.58` 超え・0/57 OOM）
+- **長文読解（主流 57 問）**：公開読解 6 グループ平均 **`47.80`**（v0.3 `36.00` 比 **+32.8%**・Original Full-KV `49.31` の **97.0%**）、`HotpotQA` **`83.3`**（Full-KV 同点）、`2WikiMQA` **`53.7`**、`RepoBench-P` **`73.4`**、`LongBench-v2 Ultra` **`83.3%`†撤回**（後に `active_dirty` 未更新・MCQ バグの影響と判明し `v0.8.0` で撤回）、10 グループ総合 **`60.91`†撤回**
 - **タグなし純粋 Zipf 32K**：`Zipf_FWE` **`88.9%`**（Original Full-KV `55.6%` 比 +33.3 pt）、`Clean_NIAH_MV` **`100.0%`**（`40.3x`）
 - **1K〜1M 系統的スケーリング**：全 9 条件（1K〜1M）でバイリンガル再現率 **`100.0%`**、Decode **`59.8〜60.2 tok/s`**（1K〜512K）・**`57.07 tok/s`**（1M、v0.3 比 **+7.6%**）、Prefill 512K **`148.66s`**（v0.3 比 **-30.0s / +20.1%**）・1M **`312.71s`**（v0.3 比 **-61.0s / +19.5%**）、Peak VRAM 512K **`9.43 GB`**・1M **`9.59 GB`**（オーバーヘッド **-25.0%**）
 - **Zero-Breaker 監査・テスト**：575,680 回チェックで **違反 0 件（`0.0000%`）**、CPU 自動テスト **36/36 PASS**

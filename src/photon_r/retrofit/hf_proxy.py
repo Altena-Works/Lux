@@ -84,6 +84,43 @@ class PhotonRetrofitHandle:
         return out
 
 
+def _gqa_folded_attention(
+    q_rot: torch.Tensor,
+    k_buf: torch.Tensor,
+    v_buf: torch.Tensor,
+    bias: torch.Tensor,
+    slot_idx_t: torch.Tensor | None,
+    col_ids: torch.Tensor | None,
+    group: int,
+) -> torch.Tensor:
+    """Zero-copy GQA-folded attention for static decode / speculative verify buffers."""
+    bsz, _h_q, seq_len, d_h = q_rot.shape
+    if seq_len > 1:
+        assert col_ids is not None and slot_idx_t is not None
+        future_mask = col_ids.view(1, 1, 1, -1) > slot_idx_t.view(1, 1, seq_len, 1)
+        attn_bias = bias.expand(bsz, -1, seq_len, -1).masked_fill(future_mask, -1e9)
+    else:
+        attn_bias = bias
+
+    if group > 1:
+        h_kv = k_buf.shape[1]
+        inv_sqrt_d = d_h**-0.5
+        q_f = q_rot.reshape(bsz, h_kv, group * seq_len, d_h)
+        scores = torch.matmul(q_f, k_buf.transpose(-1, -2)) * inv_sqrt_d
+        b_f = attn_bias.reshape(bsz, h_kv, group * seq_len, -1)
+        probs = torch.softmax(scores + b_f, dim=-1, dtype=torch.float32).to(q_rot.dtype)
+        return torch.matmul(probs, v_buf).reshape(bsz, h_kv * group, seq_len, d_h)
+
+    return F.scaled_dot_product_attention(
+        q_rot,
+        k_buf,
+        v_buf,
+        attn_mask=attn_bias,
+        dropout_p=0.0,
+        is_causal=False,
+    )
+
+
 def locate_decoder_layers(model: Any) -> Any:
     """Locate the decoder layer ModuleList across Qwen3 / Qwen3.5 / Qwen3.8 / Inkling / VLM wrappers."""
     candidates = [
@@ -433,36 +470,47 @@ class PhotonAttentionProxy(nn.Module):
     def forward(self, *args: Any, **kwargs: Any) -> Any:
         active_lid = self._resolve_active_layer_id(kwargs, advance=True)
 
-        # Lux v0.3 Phase B: Zero-host-sync CUDAGraph static single-token decode path
+        # Lux v0.3/v0.8 Zero-host-sync CUDAGraph static decode path (B>=1 single-step & K-token speculative verify!)
         gs = self._get_graph_state(active_lid)
         if gs is not None:
             hs = kwargs["hidden_states"] if "hidden_states" in kwargs else args[0]
             bsz, seq_len, _ = hs.shape
             arena = gs["arena"]
-            slot_idx_t = gs["slot_idx_t"]
-            zero_bias_1 = gs["zero_bias_1"]
             spec = gs["spec"]
             omega = gs["omega"]
             group = gs["group"]
+            if seq_len > 1 and "verify_slots_by_len" in gs and seq_len in gs["verify_slots_by_len"]:
+                slot_idx_t, zero_bias_use = gs["verify_slots_by_len"][seq_len]
+            elif seq_len > 1 and "verify_slot_idx_t" in gs:
+                slot_idx_t = gs["verify_slot_idx_t"]
+                zero_bias_use = gs["verify_zero_bias"]
+            else:
+                slot_idx_t = gs["slot_idx_t"]
+                zero_bias_use = gs["zero_bias_1"]
 
             q_pre, k_pre, v_states, gate = self._extract_pre_rope_qkv(hs)
             pos_ids = kwargs.get("position_ids")
-            q_positions = pos_ids.reshape(-1)
+            if pos_ids.ndim == 3:
+                q_positions = pos_ids[0, 0, :seq_len]
+            elif pos_ids.ndim == 2:
+                q_positions = pos_ids[0, :seq_len]
+            else:
+                q_positions = pos_ids.reshape(-1)[:seq_len]
             pos_f = q_positions.to(torch.float32)
 
             q_rot = apply_rope_partial_torch(q_pre.to(torch.float32), pos_f, spec, omega=omega).to(torch.bfloat16)
             k_rot = apply_rope_partial_torch(k_pre.to(torch.float32), pos_f, spec, omega=omega).to(torch.bfloat16)
-            arena.write_decode_slot_static(slot_idx_t, k_rot, v_states.to(torch.bfloat16), q_positions, zero_bias_1)
+            arena.write_decode_slot_static(slot_idx_t, k_rot, v_states.to(torch.bfloat16), q_positions, zero_bias_use)
 
-            k_g = arena.k.repeat_interleave(group, dim=1) if group > 1 else arena.k
-            v_g = arena.v.repeat_interleave(group, dim=1) if group > 1 else arena.v
-            attn_out = F.scaled_dot_product_attention(
+            # Lux P3 Zero-Copy GQA-Folded Decode (FlashInfer/FlexDecoding-inspired: 0 repeat_interleave!)
+            attn_out = _gqa_folded_attention(
                 q_rot,
-                k_g,
-                v_g,
-                attn_mask=arena.bias,
-                dropout_p=0.0,
-                is_causal=False,
+                arena.k,
+                arena.v,
+                arena.bias,
+                slot_idx_t if seq_len > 1 else None,
+                gs["col_ids"] if seq_len > 1 else None,
+                group,
             ).to(hs.dtype)
 
             merged = attn_out.transpose(1, 2).contiguous().reshape(bsz, seq_len, -1)
@@ -515,14 +563,14 @@ class PhotonAttentionProxy(nn.Module):
         start_pos = layer_state.total_tokens
         cache_pos = kwargs.get("cache_position", None)
         pos_ids = kwargs.get("position_ids", None)
-        if isinstance(cache_pos, torch.Tensor) and cache_pos.numel() >= seq_len:
-            q_positions = cache_pos.reshape(-1)[:seq_len].to(device=hs.device, dtype=torch.long)
-        elif isinstance(pos_ids, torch.Tensor) and pos_ids.numel() >= seq_len:
+        if isinstance(pos_ids, torch.Tensor) and pos_ids.numel() >= seq_len:
             if pos_ids.ndim == 3:
                 # 3D M-RoPE position_ids (3, B, S) from Qwen3.5 / Qwen3.8-FN
                 q_positions = pos_ids[0, 0, :seq_len].to(device=hs.device, dtype=torch.long)
             else:
                 q_positions = pos_ids.reshape(-1)[:seq_len].to(device=hs.device, dtype=torch.long)
+        elif isinstance(cache_pos, torch.Tensor) and cache_pos.numel() >= seq_len:
+            q_positions = cache_pos.reshape(-1)[:seq_len].to(device=hs.device, dtype=torch.long)
         else:
             q_positions = torch.arange(start_pos, start_pos + seq_len, device=hs.device, dtype=torch.long)
 
@@ -536,6 +584,7 @@ class PhotonAttentionProxy(nn.Module):
                 causal=False,
                 attn_sink_logits=attn_sink,
                 rel_pos_bias_fn=rel_bias_fn,
+                ephemeral_kv=(k_pre, v_states, q_positions),
             )
             self.last_diagnostics = diag
             self.last_diagnostics_by_layer[active_lid] = diag

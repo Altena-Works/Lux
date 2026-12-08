@@ -1,0 +1,39 @@
+{
+  "model_id": "Qwen/Qwen3.5-4B",
+  "item_id": "hotpotqa_0_a30caa5d",
+  "prompt_tokens": 9326,
+  "oracle_seq_tokens": 1276,
+  "bg_gate_used": -25.0,
+  "unmodified_hf_oracle_vs_lux_corefresh": {
+    "prefill_max_logit_diff": 0.3125,
+    "prefill_mean_logit_diff": 0.039052,
+    "prefill_logit_cosine": 0.999689,
+    "top1_first_token_match": true,
+    "greedy_16tok_exact_matches": "16/16",
+    "lux_text": "The Rebirth\nuser\nPassage 1:\nF",
+    "oracle_text": "The Rebirth\nuser\nPassage 1:\nF"
+  },
+  "lux_eager_vs_cudagraph_16tok": {
+    "top1_matches": "16/16",
+    "max_logit_diff": 0.54688,
+    "p95_logit_diff": 0.39375,
+    "mean_logit_diff": 0.032778,
+    "per_step_max_logit_diff": [
+      0.125,
+      0.1719,
+      0.125,
+      0.3281,
+      0.2812,
+      0.1172,
+      0.5469,
+      0.25,
+      0.1572,
+      0.125,
+      0.125,
+      0.2812,
+      0.1719,
+      0.2812,
+      0.1562
+    ]
+  }
+}

@@ -1,0 +1,4437 @@
+{
+  "suite_label": "Disjoint-ProtoVal-45",
+  "model_id": "Qwen/Qwen3.5-4B",
+  "arms": [
+    "full_kv",
+    "bm25_rag",
+    "lux_v08",
+    "p1_tq4_mse",
+    "p2_tq4_ub2k",
+    "lux_tq_quest_2k",
+    "lux_tq_quest_dec2k"
+  ],
+  "elapsed_min": 12.82,
+  "summary": {
+    "groups": {
+      "LBv1_HotpotQA": {
+        "n": 8,
+        "non_oom_n": 8,
+        "full_kv_all_mean": 69.05,
+        "full_kv_non_oom_mean": 69.05,
+        "bm25_rag_all_mean": 44.05,
+        "bm25_rag_non_oom_mean": 44.05,
+        "lux_v08_all_mean": 44.05,
+        "lux_v08_non_oom_mean": 44.05,
+        "p1_tq4_mse_all_mean": 60.71,
+        "p1_tq4_mse_non_oom_mean": 60.71,
+        "p2_tq4_ub2k_all_mean": 57.44,
+        "p2_tq4_ub2k_non_oom_mean": 57.44,
+        "lux_tq_quest_2k_all_mean": 62.5,
+        "lux_tq_quest_2k_non_oom_mean": 62.5,
+        "lux_tq_quest_dec2k_all_mean": 62.5,
+        "lux_tq_quest_dec2k_non_oom_mean": 62.5
+      },
+      "LBv1_2WikiMQA": {
+        "n": 8,
+        "non_oom_n": 8,
+        "full_kv_all_mean": 51.67,
+        "full_kv_non_oom_mean": 51.67,
+        "bm25_rag_all_mean": 16.67,
+        "bm25_rag_non_oom_mean": 16.67,
+        "lux_v08_all_mean": 16.67,
+        "lux_v08_non_oom_mean": 16.67,
+        "p1_tq4_mse_all_mean": 51.67,
+        "p1_tq4_mse_non_oom_mean": 51.67,
+        "p2_tq4_ub2k_all_mean": 39.17,
+        "p2_tq4_ub2k_non_oom_mean": 39.17,
+        "lux_tq_quest_2k_all_mean": 51.67,
+        "lux_tq_quest_2k_non_oom_mean": 51.67,
+        "lux_tq_quest_dec2k_all_mean": 51.67,
+        "lux_tq_quest_dec2k_non_oom_mean": 51.67
+      },
+      "LBv1_MultiFieldQA": {
+        "n": 8,
+        "non_oom_n": 8,
+        "full_kv_all_mean": 53.47,
+        "full_kv_non_oom_mean": 53.47,
+        "bm25_rag_all_mean": 40.28,
+        "bm25_rag_non_oom_mean": 40.28,
+        "lux_v08_all_mean": 54.77,
+        "lux_v08_non_oom_mean": 54.77,
+        "p1_tq4_mse_all_mean": 53.74,
+        "p1_tq4_mse_non_oom_mean": 53.74,
+        "p2_tq4_ub2k_all_mean": 59.64,
+        "p2_tq4_ub2k_non_oom_mean": 59.64,
+        "lux_tq_quest_2k_all_mean": 58.42,
+        "lux_tq_quest_2k_non_oom_mean": 58.42,
+        "lux_tq_quest_dec2k_all_mean": 57.05,
+        "lux_tq_quest_dec2k_non_oom_mean": 57.05
+      },
+      "LBv1_RepoBenchP": {
+        "n": 8,
+        "non_oom_n": 8,
+        "full_kv_all_mean": 52.35,
+        "full_kv_non_oom_mean": 52.35,
+        "bm25_rag_all_mean": 45.79,
+        "bm25_rag_non_oom_mean": 45.79,
+        "lux_v08_all_mean": 50.58,
+        "lux_v08_non_oom_mean": 50.58,
+        "p1_tq4_mse_all_mean": 48.9,
+        "p1_tq4_mse_non_oom_mean": 48.9,
+        "p2_tq4_ub2k_all_mean": 59.05,
+        "p2_tq4_ub2k_non_oom_mean": 59.05,
+        "lux_tq_quest_2k_all_mean": 50.53,
+        "lux_tq_quest_2k_non_oom_mean": 50.53,
+        "lux_tq_quest_dec2k_all_mean": 69.75,
+        "lux_tq_quest_dec2k_non_oom_mean": 69.75
+      },
+      "LBv2_Std": {
+        "n": 8,
+        "non_oom_n": 8,
+        "full_kv_all_mean": 0.0,
+        "full_kv_non_oom_mean": 0.0,
+        "bm25_rag_all_mean": 25.0,
+        "bm25_rag_non_oom_mean": 25.0,
+        "lux_v08_all_mean": 37.5,
+        "lux_v08_non_oom_mean": 37.5,
+        "p1_tq4_mse_all_mean": 12.5,
+        "p1_tq4_mse_non_oom_mean": 12.5,
+        "p2_tq4_ub2k_all_mean": 25.0,
+        "p2_tq4_ub2k_non_oom_mean": 25.0,
+        "lux_tq_quest_2k_all_mean": 25.0,
+        "lux_tq_quest_2k_non_oom_mean": 25.0,
+        "lux_tq_quest_dec2k_all_mean": 12.5,
+        "lux_tq_quest_dec2k_non_oom_mean": 12.5
+      },
+      "LBv2_Ultra": {
+        "n": 5,
+        "non_oom_n": 0,
+        "full_kv_all_mean": 0.0,
+        "full_kv_non_oom_mean": null,
+        "bm25_rag_all_mean": 20.0,
+        "bm25_rag_non_oom_mean": null,
+        "lux_v08_all_mean": 20.0,
+        "lux_v08_non_oom_mean": null,
+        "p1_tq4_mse_all_mean": 0.0,
+        "p1_tq4_mse_non_oom_mean": null,
+        "p2_tq4_ub2k_all_mean": 0.0,
+        "p2_tq4_ub2k_non_oom_mean": null,
+        "lux_tq_quest_2k_all_mean": 0.0,
+        "lux_tq_quest_2k_non_oom_mean": null,
+        "lux_tq_quest_dec2k_all_mean": 0.0,
+        "lux_tq_quest_dec2k_non_oom_mean": null
+      }
+    },
+    "pooled": {
+      "all_n": 45,
+      "non_oom_n": 40,
+      "full_kv_all_mean": 40.27,
+      "full_kv_non_oom_mean": 45.31,
+      "full_kv_vs_bm25_all": {
+        "n": 45,
+        "mean_diff": 7.51,
+        "ci95": [
+          -4.87,
+          20.55
+        ],
+        "sign_flip_p": 0.2734
+      },
+      "full_kv_vs_lux_v08_all": {
+        "n": 45,
+        "mean_diff": 1.86,
+        "ci95": [
+          -10.74,
+          15.1
+        ],
+        "sign_flip_p": 0.809
+      },
+      "bm25_rag_all_mean": 32.76,
+      "bm25_rag_non_oom_mean": 34.36,
+      "bm25_rag_vs_fullkv_non_oom": {
+        "n": 40,
+        "mean_diff": -10.95,
+        "ci95": [
+          -24.38,
+          2.84
+        ],
+        "sign_flip_p": 0.1266
+      },
+      "bm25_rag_vs_lux_v08_all": {
+        "n": 45,
+        "mean_diff": -5.65,
+        "ci95": [
+          -14.16,
+          3.14
+        ],
+        "sign_flip_p": 0.2226
+      },
+      "lux_v08_all_mean": 38.41,
+      "lux_v08_non_oom_mean": 40.71,
+      "lux_v08_vs_fullkv_non_oom": {
+        "n": 40,
+        "mean_diff": -4.59,
+        "ci95": [
+          -18.04,
+          9.25
+        ],
+        "sign_flip_p": 0.54
+      },
+      "lux_v08_vs_bm25_all": {
+        "n": 45,
+        "mean_diff": 5.65,
+        "ci95": [
+          -3.14,
+          14.16
+        ],
+        "sign_flip_p": 0.2226
+      },
+      "p1_tq4_mse_all_mean": 40.45,
+      "p1_tq4_mse_non_oom_mean": 45.5,
+      "p1_tq4_mse_vs_fullkv_non_oom": {
+        "n": 40,
+        "mean_diff": 0.2,
+        "ci95": [
+          -5.45,
+          7.12
+        ],
+        "sign_flip_p": 0.908
+      },
+      "p1_tq4_mse_vs_bm25_all": {
+        "n": 45,
+        "mean_diff": 7.69,
+        "ci95": [
+          -4.25,
+          20.06
+        ],
+        "sign_flip_p": 0.2412
+      },
+      "p1_tq4_mse_vs_lux_v08_all": {
+        "n": 45,
+        "mean_diff": 2.04,
+        "ci95": [
+          -10.48,
+          14.98
+        ],
+        "sign_flip_p": 0.7494
+      },
+      "p2_tq4_ub2k_all_mean": 42.72,
+      "p2_tq4_ub2k_non_oom_mean": 48.06,
+      "p2_tq4_ub2k_vs_fullkv_non_oom": {
+        "n": 40,
+        "mean_diff": 2.75,
+        "ci95": [
+          -8.5,
+          13.77
+        ],
+        "sign_flip_p": 0.6396
+      },
+      "p2_tq4_ub2k_vs_bm25_all": {
+        "n": 45,
+        "mean_diff": 9.96,
+        "ci95": [
+          -1.45,
+          21.54
+        ],
+        "sign_flip_p": 0.1018
+      },
+      "p2_tq4_ub2k_vs_lux_v08_all": {
+        "n": 45,
+        "mean_diff": 4.31,
+        "ci95": [
+          -7.74,
+          16.82
+        ],
+        "sign_flip_p": 0.4972
+      },
+      "lux_tq_quest_2k_all_mean": 44.11,
+      "lux_tq_quest_2k_non_oom_mean": 49.62,
+      "lux_tq_quest_2k_vs_fullkv_non_oom": {
+        "n": 40,
+        "mean_diff": 4.32,
+        "ci95": [
+          -4.5,
+          13.95
+        ],
+        "sign_flip_p": 0.3724
+      },
+      "lux_tq_quest_2k_vs_bm25_all": {
+        "n": 45,
+        "mean_diff": 11.35,
+        "ci95": [
+          0.21,
+          22.79
+        ],
+        "sign_flip_p": 0.0534
+      },
+      "lux_tq_quest_2k_vs_lux_v08_all": {
+        "n": 45,
+        "mean_diff": 5.7,
+        "ci95": [
+          -6.46,
+          18.34
+        ],
+        "sign_flip_p": 0.3782
+      },
+      "lux_tq_quest_dec2k_all_mean": 45.06,
+      "lux_tq_quest_dec2k_non_oom_mean": 50.69,
+      "lux_tq_quest_dec2k_vs_fullkv_non_oom": {
+        "n": 40,
+        "mean_diff": 5.39,
+        "ci95": [
+          -1.53,
+          12.97
+        ],
+        "sign_flip_p": 0.1554
+      },
+      "lux_tq_quest_dec2k_vs_bm25_all": {
+        "n": 45,
+        "mean_diff": 12.3,
+        "ci95": [
+          0.15,
+          24.27
+        ],
+        "sign_flip_p": 0.0586
+      },
+      "lux_tq_quest_dec2k_vs_lux_v08_all": {
+        "n": 45,
+        "mean_diff": 6.65,
+        "ci95": [
+          -6.27,
+          19.66
+        ],
+        "sign_flip_p": 0.33
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "pv_hotpotqa_0_302ee593",
+      "raw_id": "302ee593",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "BBC Formula One"
+      ],
+      "full_kv": {
+        "score": 85.71,
+        "pred": "BBC Formula One coverage",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 6776,
+        "ttft_s": 2.82,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 85.71,
+        "pred": "BBC Formula One coverage",
+        "oom": false,
+        "prompt_tokens": 6776,
+        "rag_context_tokens": 1620,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 85.71,
+        "pred": "BBC Formula One coverage",
+        "oom": false,
+        "prompt_tokens": 6776,
+        "ttft_s": 3.14,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1579.5,
+        "kv_comp_ratio": 4.3,
+        "k8v4_cpu_mib": 42.5
+      },
+      "quest_aabb_2k": {
+        "score": 100.0,
+        "pred": "BBC Formula One",
+        "oom": false,
+        "prompt_tokens": 6776,
+        "ttft_s": 1.84,
+        "peak_vram_gib": 9.39,
+        "kv_gpu_mib": 222.19,
+        "kv_total_mib": 222.19,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 85.71,
+        "pred": "BBC Formula One coverage",
+        "oom": false,
+        "prompt_tokens": 6776,
+        "ttft_s": 1.61,
+        "peak_vram_gib": 9.33,
+        "kv_mib": 69.04,
+        "kv_comp_x": 3.07
+      },
+      "p2_tq4_ub2k": {
+        "score": 100.0,
+        "pred": "BBC Formula One",
+        "oom": false,
+        "prompt_tokens": 6776,
+        "ttft_s": 1.68,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 67.75,
+        "kv_total_mib": 67.75,
+        "kv_comp_x": 3.13
+      },
+      "lux_tq_quest_2k": {
+        "score": 100.0,
+        "pred": "BBC Formula One",
+        "oom": false,
+        "prompt_tokens": 6776,
+        "ttft_s": 3.71,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 65.72,
+        "kv_total_mib": 65.72,
+        "kv_comp_x": 3.22
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 100.0,
+        "pred": "BBC Formula One",
+        "oom": false,
+        "prompt_tokens": 6776,
+        "ttft_s": 3.13,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 65.72,
+        "kv_total_mib": 65.72,
+        "kv_comp_x": 3.22
+      }
+    },
+    {
+      "id": "pv_hotpotqa_1_f5ca9a03",
+      "raw_id": "f5ca9a03",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "1895"
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "1895",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10866,
+        "ttft_s": 2.4,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 100.0,
+        "pred": "1895",
+        "oom": false,
+        "prompt_tokens": 10866,
+        "rag_context_tokens": 1612,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "1919",
+        "oom": false,
+        "prompt_tokens": 10866,
+        "ttft_s": 4.06,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1662.5,
+        "kv_comp_ratio": 6.5,
+        "k8v4_cpu_mib": 68.6
+      },
+      "quest_aabb_2k": {
+        "score": 100.0,
+        "pred": "1895",
+        "oom": false,
+        "prompt_tokens": 10866,
+        "ttft_s": 2.79,
+        "peak_vram_gib": 9.52,
+        "kv_gpu_mib": 356.43,
+        "kv_total_mib": 356.43,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 100.0,
+        "pred": "1895",
+        "oom": false,
+        "prompt_tokens": 10866,
+        "ttft_s": 2.73,
+        "peak_vram_gib": 9.36,
+        "kv_mib": 101.6,
+        "kv_comp_x": 3.34
+      },
+      "p2_tq4_ub2k": {
+        "score": 100.0,
+        "pred": "1895",
+        "oom": false,
+        "prompt_tokens": 10866,
+        "ttft_s": 2.83,
+        "peak_vram_gib": 9.31,
+        "kv_gpu_mib": 106.49,
+        "kv_total_mib": 106.49,
+        "kv_comp_x": 3.19
+      },
+      "lux_tq_quest_2k": {
+        "score": 100.0,
+        "pred": "1895",
+        "oom": false,
+        "prompt_tokens": 10866,
+        "ttft_s": 2.9,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 102.31,
+        "kv_total_mib": 102.31,
+        "kv_comp_x": 3.32
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 100.0,
+        "pred": "1895",
+        "oom": false,
+        "prompt_tokens": 10866,
+        "ttft_s": 2.73,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 102.31,
+        "kv_total_mib": 102.31,
+        "kv_comp_x": 3.32
+      }
+    },
+    {
+      "id": "pv_hotpotqa_2_963e90eb",
+      "raw_id": "963e90eb",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "January 18, 1813"
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "January 18, 1813",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10360,
+        "ttft_s": 2.26,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "Not mentioned in the provided passages.",
+        "oom": false,
+        "prompt_tokens": 10360,
+        "rag_context_tokens": 1632,
+        "ttft_s": 0.36,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "The provided text does not state when the plaintiff, Joseph Glidden, was born.",
+        "oom": false,
+        "prompt_tokens": 10360,
+        "ttft_s": 3.8,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1542.5,
+        "kv_comp_ratio": 6.7,
+        "k8v4_cpu_mib": 65.3
+      },
+      "quest_aabb_2k": {
+        "score": 100.0,
+        "pred": "January 18, 1813",
+        "oom": false,
+        "prompt_tokens": 10360,
+        "ttft_s": 2.66,
+        "peak_vram_gib": 9.52,
+        "kv_gpu_mib": 340.0,
+        "kv_total_mib": 340.0,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 100.0,
+        "pred": "January 18, 1813",
+        "oom": false,
+        "prompt_tokens": 10360,
+        "ttft_s": 2.61,
+        "peak_vram_gib": 9.36,
+        "kv_mib": 133.7,
+        "kv_comp_x": 2.42
+      },
+      "p2_tq4_ub2k": {
+        "score": 100.0,
+        "pred": "January 18, 1813",
+        "oom": false,
+        "prompt_tokens": 10360,
+        "ttft_s": 2.7,
+        "peak_vram_gib": 9.31,
+        "kv_gpu_mib": 102.0,
+        "kv_total_mib": 102.0,
+        "kv_comp_x": 3.17
+      },
+      "lux_tq_quest_2k": {
+        "score": 100.0,
+        "pred": "January 18, 1813",
+        "oom": false,
+        "prompt_tokens": 10360,
+        "ttft_s": 2.73,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 97.38,
+        "kv_total_mib": 97.38,
+        "kv_comp_x": 3.32
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 100.0,
+        "pred": "January 18, 1813",
+        "oom": false,
+        "prompt_tokens": 10360,
+        "ttft_s": 2.66,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 97.38,
+        "kv_total_mib": 97.38,
+        "kv_comp_x": 3.32
+      }
+    },
+    {
+      "id": "pv_hotpotqa_3_3acb0cc0",
+      "raw_id": "3acb0cc0",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Drunter und Dr\u00fcber is a multiplayer board game invented by Klaus Teuber"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "No",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 6455,
+        "ttft_s": 1.37,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "No",
+        "oom": false,
+        "prompt_tokens": 6455,
+        "rag_context_tokens": 1631,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "No",
+        "oom": false,
+        "prompt_tokens": 6455,
+        "ttft_s": 2.67,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1614.5,
+        "kv_comp_ratio": 4.0,
+        "k8v4_cpu_mib": 40.4
+      },
+      "quest_aabb_2k": {
+        "score": 0.0,
+        "pred": "No",
+        "oom": false,
+        "prompt_tokens": 6455,
+        "ttft_s": 1.57,
+        "peak_vram_gib": 9.39,
+        "kv_gpu_mib": 211.63,
+        "kv_total_mib": 211.63,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "No",
+        "oom": false,
+        "prompt_tokens": 6455,
+        "ttft_s": 1.51,
+        "peak_vram_gib": 9.33,
+        "kv_mib": 58.89,
+        "kv_comp_x": 3.43
+      },
+      "p2_tq4_ub2k": {
+        "score": 44.44,
+        "pred": "No. Clans was created by Leo Colovini, but Drunter und Dr\u00fcber was created by Klaus Teuber.",
+        "oom": false,
+        "prompt_tokens": 6455,
+        "ttft_s": 1.62,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 64.7,
+        "kv_total_mib": 64.7,
+        "kv_comp_x": 3.12
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "No",
+        "oom": false,
+        "prompt_tokens": 6455,
+        "ttft_s": 1.65,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 62.77,
+        "kv_total_mib": 62.77,
+        "kv_comp_x": 3.21
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "No",
+        "oom": false,
+        "prompt_tokens": 6455,
+        "ttft_s": 1.52,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 62.77,
+        "kv_total_mib": 62.77,
+        "kv_comp_x": 3.21
+      }
+    },
+    {
+      "id": "pv_hotpotqa_4_40b5d549",
+      "raw_id": "40b5d549",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "the deadpan sketch group"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "Two Episodes of Mash",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10934,
+        "ttft_s": 2.41,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "Two Episodes of Mash",
+        "oom": false,
+        "prompt_tokens": 10934,
+        "rag_context_tokens": 1588,
+        "ttft_s": 0.38,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "Two Episodes of Mash",
+        "oom": false,
+        "prompt_tokens": 10934,
+        "ttft_s": 4.1,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1661.2,
+        "kv_comp_ratio": 6.6,
+        "k8v4_cpu_mib": 69.0
+      },
+      "quest_aabb_2k": {
+        "score": 0.0,
+        "pred": "Two Episodes of Mash",
+        "oom": false,
+        "prompt_tokens": 10934,
+        "ttft_s": 2.83,
+        "peak_vram_gib": 9.52,
+        "kv_gpu_mib": 358.69,
+        "kv_total_mib": 358.69,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "Two Episodes of Mash",
+        "oom": false,
+        "prompt_tokens": 10934,
+        "ttft_s": 2.86,
+        "peak_vram_gib": 9.36,
+        "kv_mib": 103.73,
+        "kv_comp_x": 3.29
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "Two Episodes of Mash",
+        "oom": false,
+        "prompt_tokens": 10934,
+        "ttft_s": 2.84,
+        "peak_vram_gib": 9.31,
+        "kv_gpu_mib": 107.26,
+        "kv_total_mib": 107.26,
+        "kv_comp_x": 3.19
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "Two Episodes of Mash",
+        "oom": false,
+        "prompt_tokens": 10934,
+        "ttft_s": 2.83,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 103.01,
+        "kv_total_mib": 103.01,
+        "kv_comp_x": 3.32
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "Two Episodes of Mash",
+        "oom": false,
+        "prompt_tokens": 10934,
+        "ttft_s": 2.83,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 103.01,
+        "kv_total_mib": 103.01,
+        "kv_comp_x": 3.32
+      }
+    },
+    {
+      "id": "pv_hotpotqa_5_a1cce864",
+      "raw_id": "a1cce864",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Bill Miner"
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "Bill Miner",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 11618,
+        "ttft_s": 2.55,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "None",
+        "oom": false,
+        "prompt_tokens": 11618,
+        "rag_context_tokens": 1587,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "Bill Miner",
+        "oom": false,
+        "prompt_tokens": 11618,
+        "ttft_s": 4.3,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1640.2,
+        "kv_comp_ratio": 7.1,
+        "k8v4_cpu_mib": 73.5
+      },
+      "quest_aabb_2k": {
+        "score": 100.0,
+        "pred": "Bill Miner",
+        "oom": false,
+        "prompt_tokens": 11618,
+        "ttft_s": 3.26,
+        "peak_vram_gib": 9.52,
+        "kv_gpu_mib": 381.04,
+        "kv_total_mib": 381.04,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 100.0,
+        "pred": "Bill Miner",
+        "oom": false,
+        "prompt_tokens": 11618,
+        "ttft_s": 3.07,
+        "peak_vram_gib": 9.36,
+        "kv_mib": 125.08,
+        "kv_comp_x": 2.9
+      },
+      "p2_tq4_ub2k": {
+        "score": 100.0,
+        "pred": "Bill Miner",
+        "oom": false,
+        "prompt_tokens": 11618,
+        "ttft_s": 3.05,
+        "peak_vram_gib": 9.31,
+        "kv_gpu_mib": 113.94,
+        "kv_total_mib": 113.94,
+        "kv_comp_x": 3.19
+      },
+      "lux_tq_quest_2k": {
+        "score": 100.0,
+        "pred": "Bill Miner",
+        "oom": false,
+        "prompt_tokens": 11618,
+        "ttft_s": 3.01,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 108.66,
+        "kv_total_mib": 108.66,
+        "kv_comp_x": 3.34
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 100.0,
+        "pred": "Bill Miner",
+        "oom": false,
+        "prompt_tokens": 11618,
+        "ttft_s": 3.13,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 108.66,
+        "kv_total_mib": 108.66,
+        "kv_comp_x": 3.34
+      }
+    },
+    {
+      "id": "pv_hotpotqa_6_e0a5da95",
+      "raw_id": "e0a5da95",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "an acting career"
+      ],
+      "full_kv": {
+        "score": 66.67,
+        "pred": "Acting",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 11378,
+        "ttft_s": 2.48,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 66.67,
+        "pred": "Acting",
+        "oom": false,
+        "prompt_tokens": 11378,
+        "rag_context_tokens": 1628,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 66.67,
+        "pred": "Acting",
+        "oom": false,
+        "prompt_tokens": 11378,
+        "ttft_s": 4.14,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1607.2,
+        "kv_comp_ratio": 7.1,
+        "k8v4_cpu_mib": 71.8
+      },
+      "quest_aabb_2k": {
+        "score": 66.67,
+        "pred": "Acting",
+        "oom": false,
+        "prompt_tokens": 11378,
+        "ttft_s": 2.91,
+        "peak_vram_gib": 9.52,
+        "kv_gpu_mib": 373.16,
+        "kv_total_mib": 373.16,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "Actor",
+        "oom": false,
+        "prompt_tokens": 11378,
+        "ttft_s": 2.86,
+        "peak_vram_gib": 9.36,
+        "kv_mib": 117.54,
+        "kv_comp_x": 3.03
+      },
+      "p2_tq4_ub2k": {
+        "score": 7.41,
+        "pred": "Based on the provided passages, there is no information linking Brandon James Routh to a career that led him to move to the city where Brian Ralston lives",
+        "oom": false,
+        "prompt_tokens": 11378,
+        "ttft_s": 2.94,
+        "peak_vram_gib": 9.31,
+        "kv_gpu_mib": 111.49,
+        "kv_total_mib": 111.49,
+        "kv_comp_x": 3.19
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "Actor",
+        "oom": false,
+        "prompt_tokens": 11378,
+        "ttft_s": 3.01,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 106.81,
+        "kv_total_mib": 106.81,
+        "kv_comp_x": 3.33
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "Actor",
+        "oom": false,
+        "prompt_tokens": 11378,
+        "ttft_s": 3.03,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 106.81,
+        "kv_total_mib": 106.81,
+        "kv_comp_x": 3.33
+      }
+    },
+    {
+      "id": "pv_hotpotqa_7_e7875d33",
+      "raw_id": "e7875d33",
+      "group": "LBv1_HotpotQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Pac-12 Conference"
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "Pac-12 Conference",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 12306,
+        "ttft_s": 2.82,
+        "peak_vram_gib": 9.6
+      },
+      "bm25_rag": {
+        "score": 100.0,
+        "pred": "Pac-12 Conference",
+        "oom": false,
+        "prompt_tokens": 12306,
+        "rag_context_tokens": 1536,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.08
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "Pac-12 Conference",
+        "oom": false,
+        "prompt_tokens": 12306,
+        "ttft_s": 4.38,
+        "peak_vram_gib": 9.57,
+        "resident_slots": 1644.0,
+        "kv_comp_ratio": 7.5,
+        "k8v4_cpu_mib": 77.8
+      },
+      "quest_aabb_2k": {
+        "score": 100.0,
+        "pred": "Pac-12 Conference",
+        "oom": false,
+        "prompt_tokens": 12306,
+        "ttft_s": 3.18,
+        "peak_vram_gib": 9.62,
+        "kv_gpu_mib": 403.75,
+        "kv_total_mib": 403.75,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 100.0,
+        "pred": "Pac-12 Conference",
+        "oom": false,
+        "prompt_tokens": 12306,
+        "ttft_s": 3.21,
+        "peak_vram_gib": 9.38,
+        "kv_mib": 146.75,
+        "kv_comp_x": 2.62
+      },
+      "p2_tq4_ub2k": {
+        "score": 7.69,
+        "pred": "Based on the provided passages, there is no mention of which conference the team for which Justin Bannan played college football (Colorado) is currently a member of",
+        "oom": false,
+        "prompt_tokens": 12306,
+        "ttft_s": 3.2,
+        "peak_vram_gib": 9.35,
+        "kv_gpu_mib": 120.31,
+        "kv_total_mib": 120.31,
+        "kv_comp_x": 3.2
+      },
+      "lux_tq_quest_2k": {
+        "score": 100.0,
+        "pred": "Pac-12 Conference",
+        "oom": false,
+        "prompt_tokens": 12306,
+        "ttft_s": 3.2,
+        "peak_vram_gib": 9.34,
+        "kv_gpu_mib": 115.3,
+        "kv_total_mib": 115.3,
+        "kv_comp_x": 3.34
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 100.0,
+        "pred": "Pac-12 Conference",
+        "oom": false,
+        "prompt_tokens": 12306,
+        "ttft_s": 3.47,
+        "peak_vram_gib": 9.32,
+        "kv_gpu_mib": 115.3,
+        "kv_total_mib": 115.3,
+        "kv_comp_x": 3.34
+      }
+    },
+    {
+      "id": "pv_2wikimqa_0_c94e0220",
+      "raw_id": "c94e0220",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Melody Of The World"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "Ladies Love Danger",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8098,
+        "ttft_s": 1.72,
+        "peak_vram_gib": 9.48
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "Ladies Love Danger",
+        "oom": false,
+        "prompt_tokens": 8098,
+        "rag_context_tokens": 1587,
+        "ttft_s": 0.37,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "Ladies Love Danger",
+        "oom": false,
+        "prompt_tokens": 8098,
+        "ttft_s": 2.96,
+        "peak_vram_gib": 9.52,
+        "resident_slots": 1579.0,
+        "kv_comp_ratio": 5.1,
+        "k8v4_cpu_mib": 51.0
+      },
+      "quest_aabb_2k": {
+        "score": 0.0,
+        "pred": "Ladies Love Danger",
+        "oom": false,
+        "prompt_tokens": 8098,
+        "ttft_s": 2.03,
+        "peak_vram_gib": 9.47,
+        "kv_gpu_mib": 265.6,
+        "kv_total_mib": 265.6,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "Ladies Love Danger",
+        "oom": false,
+        "prompt_tokens": 8098,
+        "ttft_s": 1.95,
+        "peak_vram_gib": 9.34,
+        "kv_mib": 110.43,
+        "kv_comp_x": 2.29
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "Ladies Love Danger",
+        "oom": false,
+        "prompt_tokens": 8098,
+        "ttft_s": 1.99,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 80.57,
+        "kv_total_mib": 80.57,
+        "kv_comp_x": 3.14
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "Ladies Love Danger",
+        "oom": false,
+        "prompt_tokens": 8098,
+        "ttft_s": 2.0,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 77.13,
+        "kv_total_mib": 77.13,
+        "kv_comp_x": 3.28
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "Ladies Love Danger",
+        "oom": false,
+        "prompt_tokens": 8098,
+        "ttft_s": 2.03,
+        "peak_vram_gib": 9.31,
+        "kv_gpu_mib": 77.13,
+        "kv_total_mib": 77.13,
+        "kv_comp_x": 3.28
+      }
+    },
+    {
+      "id": "pv_2wikimqa_1_55acb15a",
+      "raw_id": "55acb15a",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "East Francia"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "Aachen",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 7246,
+        "ttft_s": 1.53,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "Aachen",
+        "oom": false,
+        "prompt_tokens": 7246,
+        "rag_context_tokens": 1556,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "Louis the German",
+        "oom": false,
+        "prompt_tokens": 7246,
+        "ttft_s": 2.8,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1647.2,
+        "kv_comp_ratio": 4.4,
+        "k8v4_cpu_mib": 45.5
+      },
+      "quest_aabb_2k": {
+        "score": 0.0,
+        "pred": "Aachen",
+        "oom": false,
+        "prompt_tokens": 7246,
+        "ttft_s": 1.75,
+        "peak_vram_gib": 9.39,
+        "kv_gpu_mib": 237.6,
+        "kv_total_mib": 237.6,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "Aachen",
+        "oom": false,
+        "prompt_tokens": 7246,
+        "ttft_s": 1.7,
+        "peak_vram_gib": 9.33,
+        "kv_mib": 83.69,
+        "kv_comp_x": 2.71
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "The provided passages do not contain information regarding the place of birth of Bernard (son of Charles the Fat)'s father, Charles the Fat. They only mention that",
+        "oom": false,
+        "prompt_tokens": 7246,
+        "ttft_s": 1.77,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 72.88,
+        "kv_total_mib": 72.88,
+        "kv_comp_x": 3.11
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "Aachen",
+        "oom": false,
+        "prompt_tokens": 7246,
+        "ttft_s": 1.8,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 69.68,
+        "kv_total_mib": 69.68,
+        "kv_comp_x": 3.25
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "Aachen",
+        "oom": false,
+        "prompt_tokens": 7246,
+        "ttft_s": 1.72,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 69.68,
+        "kv_total_mib": 69.68,
+        "kv_comp_x": 3.25
+      }
+    },
+    {
+      "id": "pv_2wikimqa_2_e8c2e5c8",
+      "raw_id": "e8c2e5c8",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Dhuen Ki Lakeer"
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "Dhuen Ki Lakeer",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 7945,
+        "ttft_s": 1.69,
+        "peak_vram_gib": 9.43
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "Bomma Borusa",
+        "oom": false,
+        "prompt_tokens": 7945,
+        "rag_context_tokens": 1624,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "Bomma Borusa",
+        "oom": false,
+        "prompt_tokens": 7945,
+        "ttft_s": 2.95,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1633.0,
+        "kv_comp_ratio": 4.9,
+        "k8v4_cpu_mib": 50.0
+      },
+      "quest_aabb_2k": {
+        "score": 100.0,
+        "pred": "Dhuen Ki Lakeer",
+        "oom": false,
+        "prompt_tokens": 7945,
+        "ttft_s": 2.0,
+        "peak_vram_gib": 9.41,
+        "kv_gpu_mib": 260.65,
+        "kv_total_mib": 260.65,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 100.0,
+        "pred": "Dhuen Ki Lakeer",
+        "oom": false,
+        "prompt_tokens": 7945,
+        "ttft_s": 1.94,
+        "peak_vram_gib": 9.33,
+        "kv_mib": 105.7,
+        "kv_comp_x": 2.35
+      },
+      "p2_tq4_ub2k": {
+        "score": 100.0,
+        "pred": "Dhuen Ki Lakeer",
+        "oom": false,
+        "prompt_tokens": 7945,
+        "ttft_s": 1.98,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 79.35,
+        "kv_total_mib": 79.35,
+        "kv_comp_x": 3.13
+      },
+      "lux_tq_quest_2k": {
+        "score": 100.0,
+        "pred": "Dhuen Ki Lakeer",
+        "oom": false,
+        "prompt_tokens": 7945,
+        "ttft_s": 1.94,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 75.99,
+        "kv_total_mib": 75.99,
+        "kv_comp_x": 3.27
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 100.0,
+        "pred": "Dhuen Ki Lakeer",
+        "oom": false,
+        "prompt_tokens": 7945,
+        "ttft_s": 1.92,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 75.99,
+        "kv_total_mib": 75.99,
+        "kv_comp_x": 3.27
+      }
+    },
+    {
+      "id": "pv_2wikimqa_3_435fae9b",
+      "raw_id": "435fae9b",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "No Trees In The Street"
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "No Trees In The Street",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 11130,
+        "ttft_s": 2.42,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 100.0,
+        "pred": "No Trees In The Street",
+        "oom": false,
+        "prompt_tokens": 11130,
+        "rag_context_tokens": 1588,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "No Trees In The Street",
+        "oom": false,
+        "prompt_tokens": 11130,
+        "ttft_s": 4.02,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1629.2,
+        "kv_comp_ratio": 6.8,
+        "k8v4_cpu_mib": 70.2
+      },
+      "quest_aabb_2k": {
+        "score": 100.0,
+        "pred": "No Trees In The Street",
+        "oom": false,
+        "prompt_tokens": 11130,
+        "ttft_s": 2.83,
+        "peak_vram_gib": 9.52,
+        "kv_gpu_mib": 365.13,
+        "kv_total_mib": 365.13,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 100.0,
+        "pred": "No Trees In The Street",
+        "oom": false,
+        "prompt_tokens": 11130,
+        "ttft_s": 2.79,
+        "peak_vram_gib": 9.36,
+        "kv_mib": 109.9,
+        "kv_comp_x": 3.16
+      },
+      "p2_tq4_ub2k": {
+        "score": 100.0,
+        "pred": "No Trees In The Street",
+        "oom": false,
+        "prompt_tokens": 11130,
+        "ttft_s": 2.87,
+        "peak_vram_gib": 9.31,
+        "kv_gpu_mib": 109.22,
+        "kv_total_mib": 109.22,
+        "kv_comp_x": 3.18
+      },
+      "lux_tq_quest_2k": {
+        "score": 100.0,
+        "pred": "No Trees In The Street",
+        "oom": false,
+        "prompt_tokens": 11130,
+        "ttft_s": 2.87,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 104.91,
+        "kv_total_mib": 104.91,
+        "kv_comp_x": 3.32
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 100.0,
+        "pred": "No Trees In The Street",
+        "oom": false,
+        "prompt_tokens": 11130,
+        "ttft_s": 2.8,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 104.91,
+        "kv_total_mib": 104.91,
+        "kv_comp_x": 3.32
+      }
+    },
+    {
+      "id": "pv_2wikimqa_4_048e82b6",
+      "raw_id": "048e82b6",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "16 September 1360"
+      ],
+      "full_kv": {
+        "score": 33.33,
+        "pred": "January 16, 1373",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 7795,
+        "ttft_s": 1.63,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 33.33,
+        "pred": "January 16, 1373",
+        "oom": false,
+        "prompt_tokens": 7795,
+        "rag_context_tokens": 1621,
+        "ttft_s": 0.36,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 33.33,
+        "pred": "January 16, 1373",
+        "oom": false,
+        "prompt_tokens": 7795,
+        "ttft_s": 3.09,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1649.2,
+        "kv_comp_ratio": 4.7,
+        "k8v4_cpu_mib": 49.0
+      },
+      "quest_aabb_2k": {
+        "score": 33.33,
+        "pred": "January 16, 1373",
+        "oom": false,
+        "prompt_tokens": 7795,
+        "ttft_s": 1.89,
+        "peak_vram_gib": 9.4,
+        "kv_gpu_mib": 255.85,
+        "kv_total_mib": 255.85,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 33.33,
+        "pred": "January 16, 1373",
+        "oom": false,
+        "prompt_tokens": 7795,
+        "ttft_s": 1.82,
+        "peak_vram_gib": 9.33,
+        "kv_mib": 101.13,
+        "kv_comp_x": 2.41
+      },
+      "p2_tq4_ub2k": {
+        "score": 33.33,
+        "pred": "January 16, 1373",
+        "oom": false,
+        "prompt_tokens": 7795,
+        "ttft_s": 1.93,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 77.54,
+        "kv_total_mib": 77.54,
+        "kv_comp_x": 3.14
+      },
+      "lux_tq_quest_2k": {
+        "score": 33.33,
+        "pred": "January 16, 1373",
+        "oom": false,
+        "prompt_tokens": 7795,
+        "ttft_s": 1.91,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 74.97,
+        "kv_total_mib": 74.97,
+        "kv_comp_x": 3.25
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 33.33,
+        "pred": "January 16, 1373",
+        "oom": false,
+        "prompt_tokens": 7795,
+        "ttft_s": 1.86,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 74.97,
+        "kv_total_mib": 74.97,
+        "kv_comp_x": 3.25
+      }
+    },
+    {
+      "id": "pv_2wikimqa_5_0bcff697",
+      "raw_id": "0bcff697",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "La Trinit\u00e9"
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "La Trinit\u00e9",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8029,
+        "ttft_s": 1.7,
+        "peak_vram_gib": 9.46
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "Not mentioned in the provided passages.",
+        "oom": false,
+        "prompt_tokens": 8029,
+        "rag_context_tokens": 1550,
+        "ttft_s": 0.33,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "France",
+        "oom": false,
+        "prompt_tokens": 8029,
+        "ttft_s": 3.03,
+        "peak_vram_gib": 9.49,
+        "resident_slots": 1629.0,
+        "kv_comp_ratio": 4.9,
+        "k8v4_cpu_mib": 50.6
+      },
+      "quest_aabb_2k": {
+        "score": 100.0,
+        "pred": "La Trinit\u00e9",
+        "oom": false,
+        "prompt_tokens": 8029,
+        "ttft_s": 2.02,
+        "peak_vram_gib": 9.44,
+        "kv_gpu_mib": 263.35,
+        "kv_total_mib": 263.35,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 100.0,
+        "pred": "La Trinit\u00e9",
+        "oom": false,
+        "prompt_tokens": 8029,
+        "ttft_s": 1.91,
+        "peak_vram_gib": 9.33,
+        "kv_mib": 108.27,
+        "kv_comp_x": 2.32
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "Nice metropolitan area",
+        "oom": false,
+        "prompt_tokens": 8029,
+        "ttft_s": 1.98,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 79.78,
+        "kv_total_mib": 79.78,
+        "kv_comp_x": 3.14
+      },
+      "lux_tq_quest_2k": {
+        "score": 100.0,
+        "pred": "La Trinit\u00e9",
+        "oom": false,
+        "prompt_tokens": 8029,
+        "ttft_s": 2.0,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 76.41,
+        "kv_total_mib": 76.41,
+        "kv_comp_x": 3.28
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 100.0,
+        "pred": "La Trinit\u00e9",
+        "oom": false,
+        "prompt_tokens": 8029,
+        "ttft_s": 1.94,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 76.41,
+        "kv_total_mib": 76.41,
+        "kv_comp_x": 3.28
+      }
+    },
+    {
+      "id": "pv_2wikimqa_6_96500ef6",
+      "raw_id": "96500ef6",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "May 19, 1669"
+      ],
+      "full_kv": {
+        "score": 80.0,
+        "pred": "May 19",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 7797,
+        "ttft_s": 1.65,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "Not mentioned in the passages.",
+        "oom": false,
+        "prompt_tokens": 7797,
+        "rag_context_tokens": 1601,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "18 March 1715",
+        "oom": false,
+        "prompt_tokens": 7797,
+        "ttft_s": 3.01,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1624.2,
+        "kv_comp_ratio": 4.8,
+        "k8v4_cpu_mib": 49.0
+      },
+      "quest_aabb_2k": {
+        "score": 80.0,
+        "pred": "May 19",
+        "oom": false,
+        "prompt_tokens": 7797,
+        "ttft_s": 1.99,
+        "peak_vram_gib": 9.4,
+        "kv_gpu_mib": 255.73,
+        "kv_total_mib": 255.73,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 80.0,
+        "pred": "May 19",
+        "oom": false,
+        "prompt_tokens": 7797,
+        "ttft_s": 1.96,
+        "peak_vram_gib": 9.33,
+        "kv_mib": 101.01,
+        "kv_comp_x": 2.41
+      },
+      "p2_tq4_ub2k": {
+        "score": 80.0,
+        "pred": "May 19",
+        "oom": false,
+        "prompt_tokens": 7797,
+        "ttft_s": 1.92,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 77.41,
+        "kv_total_mib": 77.41,
+        "kv_comp_x": 3.15
+      },
+      "lux_tq_quest_2k": {
+        "score": 80.0,
+        "pred": "19 May",
+        "oom": false,
+        "prompt_tokens": 7797,
+        "ttft_s": 1.91,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 74.81,
+        "kv_total_mib": 74.81,
+        "kv_comp_x": 3.26
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 80.0,
+        "pred": "May 19",
+        "oom": false,
+        "prompt_tokens": 7797,
+        "ttft_s": 1.84,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 74.85,
+        "kv_total_mib": 74.85,
+        "kv_comp_x": 3.26
+      }
+    },
+    {
+      "id": "pv_2wikimqa_7_13c4f538",
+      "raw_id": "13c4f538",
+      "group": "LBv1_2WikiMQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Season Of Strangers"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "The Yellow Teddy Bears",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10349,
+        "ttft_s": 2.29,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "The Yellow Teddy Bears",
+        "oom": false,
+        "prompt_tokens": 10349,
+        "rag_context_tokens": 1593,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "The Yellow Teddy Bears",
+        "oom": false,
+        "prompt_tokens": 10349,
+        "ttft_s": 3.89,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1623.5,
+        "kv_comp_ratio": 6.4,
+        "k8v4_cpu_mib": 65.3
+      },
+      "quest_aabb_2k": {
+        "score": 0.0,
+        "pred": "The Yellow Teddy Bears",
+        "oom": false,
+        "prompt_tokens": 10349,
+        "ttft_s": 2.68,
+        "peak_vram_gib": 9.52,
+        "kv_gpu_mib": 339.47,
+        "kv_total_mib": 339.47,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "The Yellow Teddy Bears",
+        "oom": false,
+        "prompt_tokens": 10349,
+        "ttft_s": 2.6,
+        "peak_vram_gib": 9.36,
+        "kv_mib": 133.16,
+        "kv_comp_x": 2.43
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "The Yellow Teddy Bears",
+        "oom": false,
+        "prompt_tokens": 10349,
+        "ttft_s": 2.7,
+        "peak_vram_gib": 9.31,
+        "kv_gpu_mib": 101.47,
+        "kv_total_mib": 101.47,
+        "kv_comp_x": 3.19
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "The Yellow Teddy Bears",
+        "oom": false,
+        "prompt_tokens": 10349,
+        "ttft_s": 2.67,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 97.56,
+        "kv_total_mib": 97.56,
+        "kv_comp_x": 3.31
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "The Yellow Teddy Bears",
+        "oom": false,
+        "prompt_tokens": 10349,
+        "ttft_s": 2.62,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 97.56,
+        "kv_total_mib": 97.56,
+        "kv_comp_x": 3.31
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_0_229b5bf2",
+      "raw_id": "229b5bf2",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "1766."
+      ],
+      "full_kv": {
+        "score": 100.0,
+        "pred": "1766",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10476,
+        "ttft_s": 2.27,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 100.0,
+        "pred": "1766",
+        "oom": false,
+        "prompt_tokens": 10476,
+        "rag_context_tokens": 1631,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "1766",
+        "oom": false,
+        "prompt_tokens": 10476,
+        "ttft_s": 4.03,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1645.5,
+        "kv_comp_ratio": 6.4,
+        "k8v4_cpu_mib": 66.1
+      },
+      "quest_aabb_2k": {
+        "score": 100.0,
+        "pred": "1766",
+        "oom": false,
+        "prompt_tokens": 10476,
+        "ttft_s": 2.66,
+        "peak_vram_gib": 9.52,
+        "kv_gpu_mib": 343.68,
+        "kv_total_mib": 343.68,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 100.0,
+        "pred": "1766",
+        "oom": false,
+        "prompt_tokens": 10476,
+        "ttft_s": 2.63,
+        "peak_vram_gib": 9.36,
+        "kv_mib": 89.39,
+        "kv_comp_x": 3.66
+      },
+      "p2_tq4_ub2k": {
+        "score": 100.0,
+        "pred": "1766",
+        "oom": false,
+        "prompt_tokens": 10476,
+        "ttft_s": 2.69,
+        "peak_vram_gib": 9.31,
+        "kv_gpu_mib": 102.69,
+        "kv_total_mib": 102.69,
+        "kv_comp_x": 3.19
+      },
+      "lux_tq_quest_2k": {
+        "score": 100.0,
+        "pred": "1766",
+        "oom": false,
+        "prompt_tokens": 10476,
+        "ttft_s": 2.67,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 98.7,
+        "kv_total_mib": 98.7,
+        "kv_comp_x": 3.32
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 100.0,
+        "pred": "1766",
+        "oom": false,
+        "prompt_tokens": 10476,
+        "ttft_s": 2.62,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 98.7,
+        "kv_total_mib": 98.7,
+        "kv_comp_x": 3.32
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_1_b5b0eb15",
+      "raw_id": "b5b0eb15",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Electricity is used for transport, heating, lighting, communications, and computation."
+      ],
+      "full_kv": {
+        "score": 45.45,
+        "pred": "Electricity is used in everyday life for transport, heating, lighting, communications, computation, powering electronic devices (such as computers, transistors, and integrated circ",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 1.8,
+        "peak_vram_gib": 9.47
+      },
+      "bm25_rag": {
+        "score": 75.0,
+        "pred": "Transport, heating, lighting, communications, and computation.",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "rag_context_tokens": 1555,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 66.67,
+        "pred": "Electricity is used in transport, heating, lighting, communications, and computation, serving as the backbone of modern industrial society.",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 3.0,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1645.0,
+        "kv_comp_ratio": 5.0,
+        "k8v4_cpu_mib": 52.2
+      },
+      "quest_aabb_2k": {
+        "score": 74.07,
+        "pred": "Electricity is used in everyday life for lighting, heating, refrigeration, communications, transport, computation, and powering electronic devices.",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.1,
+        "peak_vram_gib": 9.46,
+        "kv_gpu_mib": 272.46,
+        "kv_total_mib": 272.46,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 55.56,
+        "pred": "Electricity is used in everyday life for transport, heating, lighting, communications, computation, and powering modern industrial society, including applications in electronics, e",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.02,
+        "peak_vram_gib": 9.34,
+        "kv_mib": 117.29,
+        "kv_comp_x": 2.21
+      },
+      "p2_tq4_ub2k": {
+        "score": 86.96,
+        "pred": "Electricity is used in everyday life for transport, heating, lighting, communications, and computation.",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.14,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 81.99,
+        "kv_total_mib": 81.99,
+        "kv_comp_x": 3.16
+      },
+      "lux_tq_quest_2k": {
+        "score": 74.07,
+        "pred": "Electricity is used in everyday life for lighting, heating, refrigeration, communications, transport, computation, and powering electronic devices.",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.08,
+        "peak_vram_gib": 9.28,
+        "kv_gpu_mib": 79.38,
+        "kv_total_mib": 79.38,
+        "kv_comp_x": 3.26
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 74.07,
+        "pred": "Electricity is used in everyday life for lighting, heating, refrigeration, transport, communications, computation, and powering electronic devices.",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.03,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 79.38,
+        "kv_total_mib": 79.38,
+        "kv_comp_x": 3.26
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_2_4c7891d7",
+      "raw_id": "4c7891d7",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Watt, one joule per second."
+      ],
+      "full_kv": {
+        "score": 33.33,
+        "pred": "The watt",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 1.79,
+        "peak_vram_gib": 9.47
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "None",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "rag_context_tokens": 1619,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.15
+      },
+      "lux_v08": {
+        "score": 33.33,
+        "pred": "The watt",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 3.13,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1623.0,
+        "kv_comp_ratio": 5.1,
+        "k8v4_cpu_mib": 52.2
+      },
+      "quest_aabb_2k": {
+        "score": 33.33,
+        "pred": "The watt",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.1,
+        "peak_vram_gib": 9.46,
+        "kv_gpu_mib": 271.67,
+        "kv_total_mib": 271.67,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 33.33,
+        "pred": "The watt",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.05,
+        "peak_vram_gib": 9.34,
+        "kv_mib": 116.22,
+        "kv_comp_x": 2.23
+      },
+      "p2_tq4_ub2k": {
+        "score": 33.33,
+        "pred": "The watt",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.11,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 82.16,
+        "kv_total_mib": 82.16,
+        "kv_comp_x": 3.15
+      },
+      "lux_tq_quest_2k": {
+        "score": 33.33,
+        "pred": "The watt",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.13,
+        "peak_vram_gib": 9.28,
+        "kv_gpu_mib": 79.34,
+        "kv_total_mib": 79.34,
+        "kv_comp_x": 3.26
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 33.33,
+        "pred": "The watt",
+        "oom": false,
+        "prompt_tokens": 8285,
+        "ttft_s": 2.02,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 79.34,
+        "kv_total_mib": 79.34,
+        "kv_comp_x": 3.26
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_3_7ae0ad8d",
+      "raw_id": "7ae0ad8d",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "As the transition probability increases, the learning rate initially rises and then declines."
+      ],
+      "full_kv": {
+        "score": 66.67,
+        "pred": "The learning rate rapidly rises as the transition probability increases from 0, reaches a peak, and then declines slowly, eventually reaching zero.",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 6476,
+        "ttft_s": 1.37,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 26.67,
+        "pred": "The provided text states that the transition probability (p_tr) is one of three factors controlling the learning rate, but it does not explicitly describe the direction of the rela",
+        "oom": false,
+        "prompt_tokens": 6476,
+        "rag_context_tokens": 1558,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 63.16,
+        "pred": "The evolved learning rate decreases as the transition probability increases.",
+        "oom": false,
+        "prompt_tokens": 6476,
+        "ttft_s": 2.6,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1596.5,
+        "kv_comp_ratio": 4.1,
+        "k8v4_cpu_mib": 40.6
+      },
+      "quest_aabb_2k": {
+        "score": 66.67,
+        "pred": "The learning rate rapidly rises as the transition probability increases from 0, reaches a peak, and then declines slowly, eventually reaching zero.",
+        "oom": false,
+        "prompt_tokens": 6476,
+        "ttft_s": 1.57,
+        "peak_vram_gib": 9.39,
+        "kv_gpu_mib": 213.15,
+        "kv_total_mib": 213.15,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 66.67,
+        "pred": "The learning rate rapidly rises as the transition probability increases from 0, reaches a peak, and then declines slowly, eventually reaching zero.",
+        "oom": false,
+        "prompt_tokens": 6476,
+        "ttft_s": 1.55,
+        "peak_vram_gib": 9.33,
+        "kv_mib": 60.37,
+        "kv_comp_x": 3.35
+      },
+      "p2_tq4_ub2k": {
+        "score": 66.67,
+        "pred": "The learning rate rapidly rises as the transition probability increases from 0, reaches a peak, and then declines slowly, eventually reaching zero.",
+        "oom": false,
+        "prompt_tokens": 6476,
+        "ttft_s": 1.6,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 65.42,
+        "kv_total_mib": 65.42,
+        "kv_comp_x": 3.09
+      },
+      "lux_tq_quest_2k": {
+        "score": 66.67,
+        "pred": "The learning rate rapidly rises as the transition probability increases from 0, reaches a peak, and then declines slowly, eventually reaching zero.",
+        "oom": false,
+        "prompt_tokens": 6476,
+        "ttft_s": 1.58,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 62.81,
+        "kv_total_mib": 62.81,
+        "kv_comp_x": 3.22
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 66.67,
+        "pred": "The learning rate rapidly rises as the transition probability increases from 0, reaches a peak, and then declines slowly, eventually reaching zero.",
+        "oom": false,
+        "prompt_tokens": 6476,
+        "ttft_s": 1.54,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 62.81,
+        "kv_total_mib": 62.81,
+        "kv_comp_x": 3.22
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_4_79ffdceb",
+      "raw_id": "79ffdceb",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Environmental fluctuation and uncertainty control the reliance of artificial organisms on plasticity."
+      ],
+      "full_kv": {
+        "score": 53.33,
+        "pred": "Environmental fluctuation and uncertainty.",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 6471,
+        "ttft_s": 1.39,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 37.04,
+        "pred": "Environmental fluctuation, uncertainty, task complexity, the distance between environments, the noisiness of the reward, and the rate of environmental transition.",
+        "oom": false,
+        "prompt_tokens": 6471,
+        "rag_context_tokens": 1580,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 53.33,
+        "pred": "Environmental fluctuation and uncertainty.",
+        "oom": false,
+        "prompt_tokens": 6471,
+        "ttft_s": 2.63,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1633.5,
+        "kv_comp_ratio": 4.0,
+        "k8v4_cpu_mib": 40.6
+      },
+      "quest_aabb_2k": {
+        "score": 53.33,
+        "pred": "Environmental fluctuation and uncertainty.",
+        "oom": false,
+        "prompt_tokens": 6471,
+        "ttft_s": 1.6,
+        "peak_vram_gib": 9.39,
+        "kv_gpu_mib": 212.29,
+        "kv_total_mib": 212.29,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 53.33,
+        "pred": "Environmental fluctuation and uncertainty.",
+        "oom": false,
+        "prompt_tokens": 6471,
+        "ttft_s": 1.52,
+        "peak_vram_gib": 9.33,
+        "kv_mib": 59.55,
+        "kv_comp_x": 3.4
+      },
+      "p2_tq4_ub2k": {
+        "score": 47.62,
+        "pred": "Based on the passage, the reliance of artificial organisms on plasticity is controlled by **environmental fluctuation and uncertainty**. Specifically, the text identifies three par",
+        "oom": false,
+        "prompt_tokens": 6471,
+        "ttft_s": 1.6,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 65.19,
+        "kv_total_mib": 65.19,
+        "kv_comp_x": 3.1
+      },
+      "lux_tq_quest_2k": {
+        "score": 53.33,
+        "pred": "Environmental fluctuation and uncertainty.",
+        "oom": false,
+        "prompt_tokens": 6471,
+        "ttft_s": 1.57,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 62.72,
+        "kv_total_mib": 62.72,
+        "kv_comp_x": 3.22
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 53.33,
+        "pred": "Environmental fluctuation and uncertainty.",
+        "oom": false,
+        "prompt_tokens": 6471,
+        "ttft_s": 1.51,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 62.72,
+        "kv_total_mib": 62.72,
+        "kv_comp_x": 3.22
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_5_37dfd65b",
+      "raw_id": "37dfd65b",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "The paper aims to solve nonlinear system vibration problems efficiently."
+      ],
+      "full_kv": {
+        "score": 46.15,
+        "pred": "To solve nonlinear system vibration problems, specifically computing transient responses of nonlinear oscillators under arbitrary irregular excitations.",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 7146,
+        "ttft_s": 1.5,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 30.0,
+        "pred": "To solve dynamic systems characterized by second-order nonlinear ordinary differential equations.",
+        "oom": false,
+        "prompt_tokens": 7146,
+        "rag_context_tokens": 1600,
+        "ttft_s": 0.33,
+        "peak_vram_gib": 9.11
+      },
+      "lux_v08": {
+        "score": 46.15,
+        "pred": "To solve nonlinear system vibration problems, specifically computing transient responses of nonlinear oscillators under arbitrary irregular excitations.",
+        "oom": false,
+        "prompt_tokens": 7146,
+        "ttft_s": 2.77,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1631.2,
+        "kv_comp_ratio": 4.4,
+        "k8v4_cpu_mib": 44.9
+      },
+      "quest_aabb_2k": {
+        "score": 57.14,
+        "pred": "The paper aims to solve nonlinear system vibration problems, specifically computing the transient responses of nonlinear oscillators under arbitrary irregular excitations.",
+        "oom": false,
+        "prompt_tokens": 7146,
+        "ttft_s": 1.71,
+        "peak_vram_gib": 9.39,
+        "kv_gpu_mib": 235.05,
+        "kv_total_mib": 235.05,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 46.15,
+        "pred": "To solve nonlinear system vibration problems, specifically computing transient responses of nonlinear oscillators under arbitrary irregular excitations.",
+        "oom": false,
+        "prompt_tokens": 7146,
+        "ttft_s": 1.66,
+        "peak_vram_gib": 9.33,
+        "kv_mib": 81.16,
+        "kv_comp_x": 2.75
+      },
+      "p2_tq4_ub2k": {
+        "score": 57.14,
+        "pred": "The paper aims to solve nonlinear system vibration problems, specifically computing the transient responses of nonlinear oscillators under arbitrary irregular excitations.",
+        "oom": false,
+        "prompt_tokens": 7146,
+        "ttft_s": 1.73,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 71.66,
+        "kv_total_mib": 71.66,
+        "kv_comp_x": 3.12
+      },
+      "lux_tq_quest_2k": {
+        "score": 57.14,
+        "pred": "The paper aims to solve nonlinear system vibration problems, specifically computing the transient responses of nonlinear oscillators under arbitrary irregular excitations.",
+        "oom": false,
+        "prompt_tokens": 7146,
+        "ttft_s": 1.74,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 68.71,
+        "kv_total_mib": 68.71,
+        "kv_comp_x": 3.25
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 46.15,
+        "pred": "To solve nonlinear system vibration problems, specifically computing transient responses of nonlinear oscillators under arbitrary irregular excitations.",
+        "oom": false,
+        "prompt_tokens": 7146,
+        "ttft_s": 1.66,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 69.3,
+        "kv_total_mib": 69.3,
+        "kv_comp_x": 3.22
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_6_c677827f",
+      "raw_id": "c677827f",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Players can skip dialogue on the quest map by pressing the 'SKIP' button."
+      ],
+      "full_kv": {
+        "score": 42.86,
+        "pred": "By pressing 'SKIP'.",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8773,
+        "ttft_s": 1.87,
+        "peak_vram_gib": 9.47
+      },
+      "bm25_rag": {
+        "score": 42.86,
+        "pred": "By pressing 'SKIP'.",
+        "oom": false,
+        "prompt_tokens": 8773,
+        "rag_context_tokens": 1584,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.14
+      },
+      "lux_v08": {
+        "score": 42.86,
+        "pred": "By pressing 'SKIP'.",
+        "oom": false,
+        "prompt_tokens": 8773,
+        "ttft_s": 3.48,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1638.0,
+        "kv_comp_ratio": 5.4,
+        "k8v4_cpu_mib": 55.3
+      },
+      "quest_aabb_2k": {
+        "score": 42.86,
+        "pred": "By pressing 'SKIP'.",
+        "oom": false,
+        "prompt_tokens": 8773,
+        "ttft_s": 2.17,
+        "peak_vram_gib": 9.46,
+        "kv_gpu_mib": 287.76,
+        "kv_total_mib": 287.76,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 42.86,
+        "pred": "By pressing 'SKIP'.",
+        "oom": false,
+        "prompt_tokens": 8773,
+        "ttft_s": 2.12,
+        "peak_vram_gib": 9.34,
+        "kv_mib": 83.85,
+        "kv_comp_x": 3.27
+      },
+      "p2_tq4_ub2k": {
+        "score": 42.86,
+        "pred": "By pressing 'SKIP'.",
+        "oom": false,
+        "prompt_tokens": 8773,
+        "ttft_s": 2.21,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 87.06,
+        "kv_total_mib": 87.06,
+        "kv_comp_x": 3.15
+      },
+      "lux_tq_quest_2k": {
+        "score": 42.86,
+        "pred": "By pressing 'SKIP'.",
+        "oom": false,
+        "prompt_tokens": 8773,
+        "ttft_s": 2.18,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 83.28,
+        "kv_total_mib": 83.28,
+        "kv_comp_x": 3.29
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 42.86,
+        "pred": "By pressing 'SKIP'.",
+        "oom": false,
+        "prompt_tokens": 8773,
+        "ttft_s": 2.11,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 83.28,
+        "kv_total_mib": 83.28,
+        "kv_comp_x": 3.29
+      }
+    },
+    {
+      "id": "pv_multifieldqa_en_7_aeb6cb26",
+      "raw_id": "aeb6cb26",
+      "group": "LBv1_MultiFieldQA",
+      "metric": "qa_f1",
+      "answers": [
+        "Technological limitations, resistance to exposing data to scrutiny, and desire to hold onto data for personal use."
+      ],
+      "full_kv": {
+        "score": 40.0,
+        "pred": "Technological limitations, resistance to exposing data to scrutiny, fear of lost analysis opportunities, loss of data 'capital', control over data table presentation, and the empha",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8845,
+        "ttft_s": 1.89,
+        "peak_vram_gib": 9.47
+      },
+      "bm25_rag": {
+        "score": 10.71,
+        "pred": "The text states that the extent of data sharing problems in archaeobotany is currently unknown, noting only that data is often withheld in archaeology generally and that primary da",
+        "oom": false,
+        "prompt_tokens": 8845,
+        "rag_context_tokens": 1530,
+        "ttft_s": 0.34,
+        "peak_vram_gib": 9.1
+      },
+      "lux_v08": {
+        "score": 32.65,
+        "pred": "Technological limitations, resistance to scrutiny, fear of lost analysis opportunities, loss of data 'capital', control over data presentation, emphasis on creating new data, and t",
+        "oom": false,
+        "prompt_tokens": 8845,
+        "ttft_s": 3.19,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1590.8,
+        "kv_comp_ratio": 5.6,
+        "k8v4_cpu_mib": 55.7
+      },
+      "quest_aabb_2k": {
+        "score": 46.81,
+        "pred": "Reasons for the lack of data sharing in archaeobotany include:\n*   **Technological limitations.**\n*   **Resistance among archaeologists** due to concerns about exposing data to scr",
+        "oom": false,
+        "prompt_tokens": 8845,
+        "ttft_s": 2.24,
+        "peak_vram_gib": 9.46,
+        "kv_gpu_mib": 291.56,
+        "kv_total_mib": 291.56,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 32.0,
+        "pred": "Technological limitations, resistance to scrutiny, fear of lost analysis opportunities, loss of data 'capital', control over data table presentation, emphasis on creating new data,",
+        "oom": false,
+        "prompt_tokens": 8845,
+        "ttft_s": 2.15,
+        "peak_vram_gib": 9.34,
+        "kv_mib": 87.29,
+        "kv_comp_x": 3.17
+      },
+      "p2_tq4_ub2k": {
+        "score": 42.55,
+        "pred": "Based on the passage, reasons for the lack of data sharing in archaeobotany include:\n\n*   **Technological limitations.**\n*   **Resistance among researchers** due to concerns about ",
+        "oom": false,
+        "prompt_tokens": 8845,
+        "ttft_s": 2.21,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 87.88,
+        "kv_total_mib": 87.88,
+        "kv_comp_x": 3.15
+      },
+      "lux_tq_quest_2k": {
+        "score": 40.0,
+        "pred": "Resistance to exposing data to scrutiny, fear of lost analysis opportunities, loss of data 'capital', technological limitations, control over data table presentation, and an emphas",
+        "oom": false,
+        "prompt_tokens": 8845,
+        "ttft_s": 2.2,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 84.54,
+        "kv_total_mib": 84.54,
+        "kv_comp_x": 3.27
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 40.0,
+        "pred": "Technological limitations, resistance to scrutiny, loss of analysis opportunities, loss of data 'capital', control over data presentation, and an emphasis on creating new data.",
+        "oom": false,
+        "prompt_tokens": 8845,
+        "ttft_s": 2.14,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 84.23,
+        "kv_total_mib": 84.23,
+        "kv_comp_x": 3.28
+      }
+    },
+    {
+      "id": "pv_repobench-p_0_78f4afd8",
+      "raw_id": "78f4afd8",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "    assert dump_key(engine, user) == user_key"
+      ],
+      "full_kv": {
+        "score": 67.44,
+        "pred": "assert user_key == dump_key(engine, user)",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8391,
+        "ttft_s": 1.8,
+        "peak_vram_gib": 9.47
+      },
+      "bm25_rag": {
+        "score": 55.56,
+        "pred": "assert dump_key(user) == {\"id\": {\"S\": \"foo\"}}",
+        "oom": false,
+        "prompt_tokens": 8391,
+        "rag_context_tokens": 1878,
+        "ttft_s": 0.41,
+        "peak_vram_gib": 9.25
+      },
+      "lux_v08": {
+        "score": 67.44,
+        "pred": "assert user_key == dump_key(engine, user)",
+        "oom": false,
+        "prompt_tokens": 8391,
+        "ttft_s": 3.09,
+        "peak_vram_gib": 9.52,
+        "resident_slots": 1893.0,
+        "kv_comp_ratio": 4.4,
+        "k8v4_cpu_mib": 51.2
+      },
+      "quest_aabb_2k": {
+        "score": 95.35,
+        "pred": "assert dump_key(engine, user) == user_key",
+        "oom": false,
+        "prompt_tokens": 8391,
+        "ttft_s": 2.01,
+        "peak_vram_gib": 9.47,
+        "kv_gpu_mib": 275.46,
+        "kv_total_mib": 275.46,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 38.1,
+        "pred": "assert user_key == {\"id\": {\"S\": \"foo\"}}",
+        "oom": false,
+        "prompt_tokens": 8391,
+        "ttft_s": 2.04,
+        "peak_vram_gib": 9.34,
+        "kv_mib": 72.14,
+        "kv_comp_x": 3.63
+      },
+      "p2_tq4_ub2k": {
+        "score": 95.35,
+        "pred": "assert dump_key(engine, user) == user_key",
+        "oom": false,
+        "prompt_tokens": 8391,
+        "ttft_s": 2.03,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 82.97,
+        "kv_total_mib": 82.97,
+        "kv_comp_x": 3.16
+      },
+      "lux_tq_quest_2k": {
+        "score": 95.35,
+        "pred": "assert dump_key(engine, user) == user_key",
+        "oom": false,
+        "prompt_tokens": 8391,
+        "ttft_s": 2.06,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 80.04,
+        "kv_total_mib": 80.04,
+        "kv_comp_x": 3.28
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 95.35,
+        "pred": "assert dump_key(engine, user) == user_key",
+        "oom": false,
+        "prompt_tokens": 8391,
+        "ttft_s": 2.04,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 80.04,
+        "kv_total_mib": 80.04,
+        "kv_comp_x": 3.28
+      }
+    },
+    {
+      "id": "pv_repobench-p_1_18ef70ff",
+      "raw_id": "18ef70ff",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "        self.MyBingoCardManager = BingoCardManager(bot.dbi)"
+      ],
+      "full_kv": {
+        "score": 30.95,
+        "pred": "@command(name=\"generate\")\n    async def generate_bingo_card(self, ctx, event_pokemon='ralts'):\n        try:\n            bingo_card = BingoDataGenerator.generate_card(event_pokemon)",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10389,
+        "ttft_s": 2.26,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 25.74,
+        "pred": "await guild_metadata_table_update.commit()",
+        "oom": false,
+        "prompt_tokens": 10389,
+        "rag_context_tokens": 1536,
+        "ttft_s": 0.35,
+        "peak_vram_gib": 9.08
+      },
+      "lux_v08": {
+        "score": 56.07,
+        "pred": "self.bingo_data_generator = BingoDataGenerator()\nself.bingo_card_manager = BingoCardManager(self.dbi)\nself.bingo_card_writer = BingoCardWriter(self.dbi)\nself.global_config_cache = ",
+        "oom": false,
+        "prompt_tokens": 10389,
+        "ttft_s": 3.6,
+        "peak_vram_gib": 9.57,
+        "resident_slots": 1792.5,
+        "kv_comp_ratio": 5.8,
+        "k8v4_cpu_mib": 64.5
+      },
+      "quest_aabb_2k": {
+        "score": 24.1,
+        "pred": "def __init__(self, bot):\n        self.bot = bot\n        self.dbi = bot.dbi\n        self.utilities = Utilities()",
+        "oom": false,
+        "prompt_tokens": 10389,
+        "ttft_s": 2.58,
+        "peak_vram_gib": 9.55,
+        "kv_gpu_mib": 341.71,
+        "kv_total_mib": 341.71,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 30.95,
+        "pred": "@command(name=\"generate\")\n    async def generate_bingo(self, ctx, event_pokemon='dec2019'):\n        try:\n            bingo_card = BingoDataGenerator.generate_card(event_pokemon)",
+        "oom": false,
+        "prompt_tokens": 10389,
+        "ttft_s": 2.65,
+        "peak_vram_gib": 9.36,
+        "kv_mib": 88.01,
+        "kv_comp_x": 3.69
+      },
+      "p2_tq4_ub2k": {
+        "score": 24.1,
+        "pred": "def __init__(self, bot):\n        self.bot = bot\n        self.dbi = bot.dbi\n        self.utilities = Utilities()",
+        "oom": false,
+        "prompt_tokens": 10389,
+        "ttft_s": 2.65,
+        "peak_vram_gib": 9.33,
+        "kv_gpu_mib": 102.21,
+        "kv_total_mib": 102.21,
+        "kv_comp_x": 3.18
+      },
+      "lux_tq_quest_2k": {
+        "score": 24.1,
+        "pred": "def __init__(self, bot):\n        self.bot = bot\n        self.dbi = bot.dbi\n        self.utilities = Utilities()",
+        "oom": false,
+        "prompt_tokens": 10389,
+        "ttft_s": 2.58,
+        "peak_vram_gib": 9.33,
+        "kv_gpu_mib": 98.23,
+        "kv_total_mib": 98.23,
+        "kv_comp_x": 3.31
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 35.19,
+        "pred": "@commands.command(name=\"bingo\", category=\"Bingo\")\n    async def bingo(self, ctx, pokemon: str = \"ralts\"):\n        try:\n            if not pokemon:\n                raise BadArgument",
+        "oom": false,
+        "prompt_tokens": 10389,
+        "ttft_s": 2.61,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 98.01,
+        "kv_total_mib": 98.01,
+        "kv_comp_x": 3.31
+      }
+    },
+    {
+      "id": "pv_repobench-p_2_66587096",
+      "raw_id": "66587096",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "  to_map_and_back(AFO, AmplitudeSine(AmplitudeBase.UNITS_AMPLITUDE, 1., 2., 1.))"
+      ],
+      "full_kv": {
+        "score": 51.47,
+        "pred": "to_map_and_back(DFO, DopplerPoly(100., 1e16, (1, 2, 3)))",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 11910,
+        "ttft_s": 2.6,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 19.8,
+        "pred": "def test_factories():\n  '''\n  Test factories\n  '''\n  to_map_and_back(AFO, AmplitudePoly(AmplitudeBase.UNITS_AMPLITUDE, (1, )))",
+        "oom": false,
+        "prompt_tokens": 11910,
+        "rag_context_tokens": 2312,
+        "ttft_s": 0.52,
+        "peak_vram_gib": 9.55
+      },
+      "lux_v08": {
+        "score": 52.71,
+        "pred": "def to_map_and_back(DFO, DopplerPoly((1, 1, 1))):",
+        "oom": false,
+        "prompt_tokens": 11910,
+        "ttft_s": 4.21,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 2337.2,
+        "kv_comp_ratio": 5.1,
+        "k8v4_cpu_mib": 70.8
+      },
+      "quest_aabb_2k": {
+        "score": 51.2,
+        "pred": "to_map_and_back(DFO, DopplerPoly(0, 0, (1,)))",
+        "oom": false,
+        "prompt_tokens": 11910,
+        "ttft_s": 2.97,
+        "peak_vram_gib": 9.52,
+        "kv_gpu_mib": 391.2,
+        "kv_total_mib": 391.2,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 53.23,
+        "pred": "to_map_and_back(DFO, DopplerPoly((1, 1, 1)))",
+        "oom": false,
+        "prompt_tokens": 11910,
+        "ttft_s": 3.02,
+        "peak_vram_gib": 9.36,
+        "kv_mib": 134.76,
+        "kv_comp_x": 2.76
+      },
+      "p2_tq4_ub2k": {
+        "score": 65.38,
+        "pred": "to_map_and_back(DFO, DopplerPoly(DopplerBase.UNITS_DISTANCE, 0., (1, 1, 1)))",
+        "oom": false,
+        "prompt_tokens": 11910,
+        "ttft_s": 3.0,
+        "peak_vram_gib": 9.31,
+        "kv_gpu_mib": 116.95,
+        "kv_total_mib": 116.95,
+        "kv_comp_x": 3.18
+      },
+      "lux_tq_quest_2k": {
+        "score": 49.65,
+        "pred": "to_map_and_back(DFO, DopplerPoly((1, 1, 1, 1, 1), 100, 1e16))",
+        "oom": false,
+        "prompt_tokens": 11910,
+        "ttft_s": 2.98,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 111.7,
+        "kv_total_mib": 111.7,
+        "kv_comp_x": 3.33
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 94.19,
+        "pred": "to_map_and_back(AFO, AmplitudeSine(AmplitudeBase.UNITS_AMPLITUDE, 0, 1, 1))",
+        "oom": false,
+        "prompt_tokens": 11910,
+        "ttft_s": 3.03,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 111.51,
+        "kv_total_mib": 111.51,
+        "kv_comp_x": 3.34
+      }
+    },
+    {
+      "id": "pv_repobench-p_3_f048c757",
+      "raw_id": "f048c757",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "                                       join_keyword=hindi_remind())"
+      ],
+      "full_kv": {
+        "score": 13.33,
+        "pred": "class TexterGetInboxesTests(TestCase):\n    def test_read_inbox(self):\n        inbox_dict = Texter().read_inbox()\n        self.assertIsInstance(inbox_dict, dict)\n\n    def test_read_",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 11994,
+        "ttft_s": 2.61,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 11.88,
+        "pred": "person_name=u'\\u0906\\u0930\\u0935')",
+        "oom": false,
+        "prompt_tokens": 11994,
+        "rag_context_tokens": 1988,
+        "ttft_s": 0.45,
+        "peak_vram_gib": 9.32
+      },
+      "lux_v08": {
+        "score": 9.9,
+        "pred": "person_name=u'\\u0905\\u0930\\u0935',",
+        "oom": false,
+        "prompt_tokens": 11994,
+        "ttft_s": 4.13,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 2052.2,
+        "kv_comp_ratio": 5.8,
+        "k8v4_cpu_mib": 73.3
+      },
+      "quest_aabb_2k": {
+        "score": 78.52,
+        "pred": "```python\n                                       join_keyword=u'\\u0907\\u0928')\n```",
+        "oom": false,
+        "prompt_tokens": 11994,
+        "ttft_s": 3.14,
+        "peak_vram_gib": 9.52,
+        "kv_gpu_mib": 394.0,
+        "kv_total_mib": 394.0,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 13.33,
+        "pred": "class TexterGetInboxesTests(TestCase):\n    def test_read_inbox(self):\n        inbox_dict = Texter().read_inbox()\n        self.assertIsInstance(inbox_dict, dict)\n\n    def test_read_",
+        "oom": false,
+        "prompt_tokens": 11994,
+        "ttft_s": 3.08,
+        "peak_vram_gib": 9.36,
+        "kv_mib": 138.27,
+        "kv_comp_x": 2.71
+      },
+      "p2_tq4_ub2k": {
+        "score": 19.13,
+        "pred": "self.run_e2e_flow_for_language(language=\"Hindi\",\n                                       person_name=u'\\u0906\\u0930\\u0935',",
+        "oom": false,
+        "prompt_tokens": 11994,
+        "ttft_s": 3.05,
+        "peak_vram_gib": 9.31,
+        "kv_gpu_mib": 117.68,
+        "kv_total_mib": 117.68,
+        "kv_comp_x": 3.19
+      },
+      "lux_tq_quest_2k": {
+        "score": 19.13,
+        "pred": "self.run_e2e_flow_for_language(language=\"Hindi\",\n                                       person_name=u'\\u0906\\u0930\\u0935',",
+        "oom": false,
+        "prompt_tokens": 11994,
+        "ttft_s": 3.02,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 112.89,
+        "kv_total_mib": 112.89,
+        "kv_comp_x": 3.32
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 9.9,
+        "pred": "person_name=u'\\u0906\\u0930\\u0935',",
+        "oom": false,
+        "prompt_tokens": 11994,
+        "ttft_s": 3.02,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 112.45,
+        "kv_total_mib": 112.45,
+        "kv_comp_x": 3.33
+      }
+    },
+    {
+      "id": "pv_repobench-p_4_711d4c1d",
+      "raw_id": "711d4c1d",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "        AndroidDeviceDetailsInfo androidDeviceDetailsInfo = new AndroidDeviceDetailsInfo();"
+      ],
+      "full_kv": {
+        "score": 37.21,
+        "pred": "PackageInfo packageInfo = packageInfo;",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 8962,
+        "ttft_s": 1.94,
+        "peak_vram_gib": 9.47
+      },
+      "bm25_rag": {
+        "score": 25.45,
+        "pred": "return packageInfo;\n    }",
+        "oom": false,
+        "prompt_tokens": 8962,
+        "rag_context_tokens": 2670,
+        "ttft_s": 0.6,
+        "peak_vram_gib": 9.85
+      },
+      "lux_v08": {
+        "score": 37.21,
+        "pred": "PackageInfo packageInfo = packageInfo;",
+        "oom": false,
+        "prompt_tokens": 8962,
+        "ttft_s": 3.36,
+        "peak_vram_gib": 9.49,
+        "resident_slots": 2757.0,
+        "kv_comp_ratio": 3.3,
+        "k8v4_cpu_mib": 49.4
+      },
+      "quest_aabb_2k": {
+        "score": 19.47,
+        "pred": "AppliverySdk.appToken;",
+        "oom": false,
+        "prompt_tokens": 8962,
+        "ttft_s": 2.12,
+        "peak_vram_gib": 9.4,
+        "kv_gpu_mib": 294.06,
+        "kv_total_mib": 294.06,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 37.21,
+        "pred": "PackageInfo packageInfo = packageInfo;",
+        "oom": false,
+        "prompt_tokens": 8962,
+        "ttft_s": 2.18,
+        "peak_vram_gib": 9.34,
+        "kv_mib": 89.86,
+        "kv_comp_x": 3.12
+      },
+      "p2_tq4_ub2k": {
+        "score": 29.79,
+        "pred": "String packageName = packageInfo.getPackageName();",
+        "oom": false,
+        "prompt_tokens": 8962,
+        "ttft_s": 2.13,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 88.95,
+        "kv_total_mib": 88.95,
+        "kv_comp_x": 3.15
+      },
+      "lux_tq_quest_2k": {
+        "score": 29.46,
+        "pred": "AppliveryLog.info(\"Sending feedback\");\n        FeedbackUseCase feedbackUseCase = FeedbackUseCase.Companion.getInstance();\n        feedbackUseCase.sendFeedback(userFeedback, package",
+        "oom": false,
+        "prompt_tokens": 8962,
+        "ttft_s": 2.12,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 85.21,
+        "kv_total_mib": 85.21,
+        "kv_comp_x": 3.29
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 37.21,
+        "pred": "PackageInfo packageInfo = packageInfo;",
+        "oom": false,
+        "prompt_tokens": 8962,
+        "ttft_s": 2.16,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 85.02,
+        "kv_total_mib": 85.02,
+        "kv_comp_x": 3.29
+      }
+    },
+    {
+      "id": "pv_repobench-p_5_b668c68c",
+      "raw_id": "b668c68c",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "    private final KadConfiguration config;"
+      ],
+      "full_kv": {
+        "score": 95.0,
+        "pred": "private final KadConfiguration config;",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 7889,
+        "ttft_s": 1.66,
+        "peak_vram_gib": 9.4
+      },
+      "bm25_rag": {
+        "score": 44.44,
+        "pred": "private int attempts;",
+        "oom": false,
+        "prompt_tokens": 7889,
+        "rag_context_tokens": 1802,
+        "ttft_s": 0.41,
+        "peak_vram_gib": 9.23
+      },
+      "lux_v08": {
+        "score": 57.97,
+        "pred": "private int conversationId;",
+        "oom": false,
+        "prompt_tokens": 7889,
+        "ttft_s": 2.94,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1815.2,
+        "kv_comp_ratio": 4.3,
+        "k8v4_cpu_mib": 48.4
+      },
+      "quest_aabb_2k": {
+        "score": 44.78,
+        "pred": "private int attempts = 0;",
+        "oom": false,
+        "prompt_tokens": 7889,
+        "ttft_s": 1.88,
+        "peak_vram_gib": 9.39,
+        "kv_gpu_mib": 258.88,
+        "kv_total_mib": 258.88,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 95.0,
+        "pred": "private final KadConfiguration config;",
+        "oom": false,
+        "prompt_tokens": 7889,
+        "ttft_s": 1.87,
+        "peak_vram_gib": 9.33,
+        "kv_mib": 103.98,
+        "kv_comp_x": 2.37
+      },
+      "p2_tq4_ub2k": {
+        "score": 95.0,
+        "pred": "private final KadConfiguration config;",
+        "oom": false,
+        "prompt_tokens": 7889,
+        "ttft_s": 1.91,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 78.3,
+        "kv_total_mib": 78.3,
+        "kv_comp_x": 3.15
+      },
+      "lux_tq_quest_2k": {
+        "score": 44.78,
+        "pred": "private int attempts = 0;",
+        "oom": false,
+        "prompt_tokens": 7889,
+        "ttft_s": 1.88,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 75.67,
+        "kv_total_mib": 75.67,
+        "kv_comp_x": 3.26
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 95.0,
+        "pred": "private final KadConfiguration config;",
+        "oom": false,
+        "prompt_tokens": 7889,
+        "ttft_s": 1.85,
+        "peak_vram_gib": 9.27,
+        "kv_gpu_mib": 75.64,
+        "kv_total_mib": 75.64,
+        "kv_comp_x": 3.26
+      }
+    },
+    {
+      "id": "pv_repobench-p_6_e73e7535",
+      "raw_id": "e73e7535",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "        pipeline.apply(\"Read live projects\", Read.from(new LiveProjectSource(org)));"
+      ],
+      "full_kv": {
+        "score": 95.0,
+        "pred": "pipeline.apply(\"Read live projects\", Read.from(new LiveProjectSource(org)));",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10173,
+        "ttft_s": 2.21,
+        "peak_vram_gib": 9.55
+      },
+      "bm25_rag": {
+        "score": 87.25,
+        "pred": "pipeline.apply(\"Read live projects\", new LiveProjectSource(org));",
+        "oom": false,
+        "prompt_tokens": 10173,
+        "rag_context_tokens": 3453,
+        "ttft_s": 0.82,
+        "peak_vram_gib": 10.61
+      },
+      "lux_v08": {
+        "score": 95.0,
+        "pred": "pipeline.apply(\"Read live projects\", Read.from(new LiveProjectSource(org)));",
+        "oom": false,
+        "prompt_tokens": 10173,
+        "ttft_s": 3.91,
+        "peak_vram_gib": 9.81,
+        "resident_slots": 3509.0,
+        "kv_comp_ratio": 2.9,
+        "k8v4_cpu_mib": 52.5
+      },
+      "quest_aabb_2k": {
+        "score": 54.55,
+        "pred": "pipeline.apply(ParDo.named(\"Read live projects\")\n    .of(new LiveProjectSource(org)));",
+        "oom": false,
+        "prompt_tokens": 10173,
+        "ttft_s": 2.47,
+        "peak_vram_gib": 9.51,
+        "kv_gpu_mib": 334.27,
+        "kv_total_mib": 334.27,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 95.0,
+        "pred": "pipeline.apply(\"Read live projects\", Read.from(new LiveProjectSource(org)));",
+        "oom": false,
+        "prompt_tokens": 10173,
+        "ttft_s": 2.5,
+        "peak_vram_gib": 9.36,
+        "kv_mib": 128.03,
+        "kv_comp_x": 2.48
+      },
+      "p2_tq4_ub2k": {
+        "score": 63.41,
+        "pred": "Read.from(new LiveProjectSource(org)));",
+        "oom": false,
+        "prompt_tokens": 10173,
+        "ttft_s": 2.5,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 100.29,
+        "kv_total_mib": 100.29,
+        "kv_comp_x": 3.17
+      },
+      "lux_tq_quest_2k": {
+        "score": 45.59,
+        "pred": "liveProjects.apply(ParDo.named(\"Read live projects\")\n    .of(new ExtractState(errorTag)));",
+        "oom": false,
+        "prompt_tokens": 10173,
+        "ttft_s": 2.48,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 96.2,
+        "kv_total_mib": 96.2,
+        "kv_comp_x": 3.3
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 95.0,
+        "pred": "pipeline.apply(\"Read live projects\", Read.from(new LiveProjectSource(org)));",
+        "oom": false,
+        "prompt_tokens": 10173,
+        "ttft_s": 2.49,
+        "peak_vram_gib": 9.33,
+        "kv_gpu_mib": 95.98,
+        "kv_total_mib": 95.98,
+        "kv_comp_x": 3.31
+      }
+    },
+    {
+      "id": "pv_repobench-p_7_74dbf83f",
+      "raw_id": "74dbf83f",
+      "group": "LBv1_RepoBenchP",
+      "metric": "code_sim",
+      "answers": [
+        "        DocumentDialog(self, DevisAccueilModifications(self.inscrit, self.current_cotisation[0])).ShowModal()"
+      ],
+      "full_kv": {
+        "score": 28.37,
+        "pred": "def EvtGenerationDevis(self, _):\n        DocumentDialog(self, DevisAccueilModifications(self.inscrit, self.current_cotisation[0])).ShowModal()",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 10830,
+        "ttft_s": 2.35,
+        "peak_vram_gib": 9.54
+      },
+      "bm25_rag": {
+        "score": 96.19,
+        "pred": "DocumentDialog(self, DevisAccueilModifications(self.inscrit, self.current_cotisation[0])).ShowModal()",
+        "oom": false,
+        "prompt_tokens": 10830,
+        "rag_context_tokens": 3063,
+        "ttft_s": 0.72,
+        "peak_vram_gib": 10.21
+      },
+      "lux_v08": {
+        "score": 28.37,
+        "pred": "def EvtGenerationDevis(self, _):",
+        "oom": false,
+        "prompt_tokens": 10830,
+        "ttft_s": 3.96,
+        "peak_vram_gib": 9.6,
+        "resident_slots": 3077.8,
+        "kv_comp_ratio": 3.5,
+        "k8v4_cpu_mib": 59.2
+      },
+      "quest_aabb_2k": {
+        "score": 96.19,
+        "pred": "DocumentDialog(self, DevisAccueilModifications(self.inscrit, self.current_cotisation[0])).ShowModal()",
+        "oom": false,
+        "prompt_tokens": 10830,
+        "ttft_s": 2.61,
+        "peak_vram_gib": 9.46,
+        "kv_gpu_mib": 355.91,
+        "kv_total_mib": 355.91,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 28.37,
+        "pred": "def EvtGenerationDevis(self, _):\n        DocumentDialog(self, DevisAccueilModifications(self.inscrit, self.current_cotisation[0])).ShowModal()",
+        "oom": false,
+        "prompt_tokens": 10830,
+        "ttft_s": 2.7,
+        "peak_vram_gib": 9.36,
+        "kv_mib": 101.54,
+        "kv_comp_x": 3.33
+      },
+      "p2_tq4_ub2k": {
+        "score": 80.21,
+        "pred": "document = DevisAccueilModifications(self.inscrit, self.current_cotisation[0])\n    document.setParents(self.current_cotisation[1])\n    document.setFamille(self.inscrit.famille)",
+        "oom": false,
+        "prompt_tokens": 10830,
+        "ttft_s": 2.63,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 106.71,
+        "kv_total_mib": 106.71,
+        "kv_comp_x": 3.17
+      },
+      "lux_tq_quest_2k": {
+        "score": 96.19,
+        "pred": "DocumentDialog(self, DevisAccueilModifications(self.inscrit, self.current_cotisation[0])).ShowModal()",
+        "oom": false,
+        "prompt_tokens": 10830,
+        "ttft_s": 2.64,
+        "peak_vram_gib": 9.29,
+        "kv_gpu_mib": 101.84,
+        "kv_total_mib": 101.84,
+        "kv_comp_x": 3.32
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 96.19,
+        "pred": "DocumentDialog(self, DevisAccueilModifications(self.inscrit, self.current_cotisation[0])).ShowModal()",
+        "oom": false,
+        "prompt_tokens": 10830,
+        "ttft_s": 2.71,
+        "peak_vram_gib": 9.3,
+        "kv_gpu_mib": 101.88,
+        "kv_total_mib": 101.88,
+        "kv_comp_x": 3.32
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Single_0_66ec1db2",
+      "raw_id": "66ec1db2",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "C"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 26148,
+        "ttft_s": 6.53,
+        "peak_vram_gib": 10.71
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 26148,
+        "rag_context_tokens": 1693,
+        "ttft_s": 0.38,
+        "peak_vram_gib": 9.18
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 26148,
+        "ttft_s": 8.19,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1761.8,
+        "kv_comp_ratio": 14.8,
+        "k8v4_cpu_mib": 165.5
+      },
+      "quest_aabb_2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 26148,
+        "ttft_s": 8.16,
+        "peak_vram_gib": 9.99,
+        "kv_gpu_mib": 857.72,
+        "kv_total_mib": 857.72,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 26148,
+        "ttft_s": 8.22,
+        "peak_vram_gib": 9.47,
+        "kv_mib": 245.75,
+        "kv_comp_x": 3.32
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 26148,
+        "ttft_s": 8.29,
+        "peak_vram_gib": 9.45,
+        "kv_gpu_mib": 251.9,
+        "kv_total_mib": 251.9,
+        "kv_comp_x": 3.24
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 26148,
+        "ttft_s": 8.25,
+        "peak_vram_gib": 9.43,
+        "kv_gpu_mib": 239.02,
+        "kv_total_mib": 239.02,
+        "kv_comp_x": 3.42
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 26148,
+        "ttft_s": 8.21,
+        "peak_vram_gib": 9.43,
+        "kv_gpu_mib": 239.02,
+        "kv_total_mib": 239.02,
+        "kv_comp_x": 3.42
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Single_1_66f37635",
+      "raw_id": "66f37635",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 19597,
+        "ttft_s": 4.6,
+        "peak_vram_gib": 10.16
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 19597,
+        "rag_context_tokens": 1696,
+        "ttft_s": 0.38,
+        "peak_vram_gib": 9.18
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 19597,
+        "ttft_s": 6.37,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1763.2,
+        "kv_comp_ratio": 11.1,
+        "k8v4_cpu_mib": 123.7
+      },
+      "quest_aabb_2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 19597,
+        "ttft_s": 5.61,
+        "peak_vram_gib": 9.79,
+        "kv_gpu_mib": 642.76,
+        "kv_total_mib": 642.76,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 19597,
+        "ttft_s": 5.63,
+        "peak_vram_gib": 9.42,
+        "kv_mib": 183.88,
+        "kv_comp_x": 3.33
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 19597,
+        "ttft_s": 5.67,
+        "peak_vram_gib": 9.39,
+        "kv_gpu_mib": 189.88,
+        "kv_total_mib": 189.88,
+        "kv_comp_x": 3.23
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 19597,
+        "ttft_s": 5.75,
+        "peak_vram_gib": 9.38,
+        "kv_gpu_mib": 180.44,
+        "kv_total_mib": 180.44,
+        "kv_comp_x": 3.39
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 19597,
+        "ttft_s": 5.61,
+        "peak_vram_gib": 9.38,
+        "kv_gpu_mib": 180.44,
+        "kv_total_mib": 180.44,
+        "kv_comp_x": 3.39
+      }
+    },
+    {
+      "id": "pv_lbv2_ult_Single_0_670fb6a3",
+      "raw_id": "670fb6a3",
+      "group": "LBv2_Ultra",
+      "metric": "mcq",
+      "answers": [
+        "A"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "",
+        "oom": true,
+        "exceeds_16gib": true,
+        "prompt_tokens": 78062,
+        "ttft_s": null,
+        "peak_vram_gib": 16.0
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 78062,
+        "rag_context_tokens": 3988,
+        "ttft_s": 1.05,
+        "peak_vram_gib": 11.23
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 78062,
+        "ttft_s": 23.48,
+        "peak_vram_gib": 9.57,
+        "resident_slots": 3749.0,
+        "kv_comp_ratio": 20.8,
+        "k8v4_cpu_mib": 496.8
+      },
+      "quest_aabb_2k": {
+        "score": 100.0,
+        "pred": "Based on the text provided, specifically in the section titled \"A Hundred Thousand at Once, an Extension for Fifty Thousand\" and the subsequent investigation of the broadcasting ro",
+        "oom": false,
+        "prompt_tokens": 78062,
+        "ttft_s": 306.44,
+        "peak_vram_gib": 11.7,
+        "kv_gpu_mib": 2563.09,
+        "kv_total_mib": 2563.09,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 78062,
+        "ttft_s": 42.27,
+        "peak_vram_gib": 9.89,
+        "kv_mib": 629.73,
+        "kv_comp_x": 3.87
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "Based on the evidence presented in the text, specifically the section detailing the victim's belongings found in the gymnasium:\n\n1.  **Location of Items:** The text states that the",
+        "oom": false,
+        "prompt_tokens": 78062,
+        "ttft_s": 42.13,
+        "peak_vram_gib": 9.94,
+        "kv_gpu_mib": 745.61,
+        "kv_total_mib": 745.61,
+        "kv_comp_x": 3.27
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 78062,
+        "ttft_s": 42.13,
+        "peak_vram_gib": 9.9,
+        "kv_gpu_mib": 705.05,
+        "kv_total_mib": 705.05,
+        "kv_comp_x": 3.46
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 78062,
+        "ttft_s": 42.22,
+        "peak_vram_gib": 9.89,
+        "kv_gpu_mib": 705.05,
+        "kv_total_mib": 705.05,
+        "kv_comp_x": 3.46
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Multi-_0_66fa6867",
+      "raw_id": "66fa6867",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 24581,
+        "ttft_s": 6.09,
+        "peak_vram_gib": 10.58
+      },
+      "bm25_rag": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 24581,
+        "rag_context_tokens": 1950,
+        "ttft_s": 0.46,
+        "peak_vram_gib": 9.29
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 24581,
+        "ttft_s": 7.69,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 2022.0,
+        "kv_comp_ratio": 12.2,
+        "k8v4_cpu_mib": 153.9
+      },
+      "quest_aabb_2k": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 24581,
+        "ttft_s": 7.44,
+        "peak_vram_gib": 9.93,
+        "kv_gpu_mib": 806.31,
+        "kv_total_mib": 806.31,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 24581,
+        "ttft_s": 7.65,
+        "peak_vram_gib": 9.47,
+        "kv_mib": 244.44,
+        "kv_comp_x": 3.14
+      },
+      "p2_tq4_ub2k": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 24581,
+        "ttft_s": 7.53,
+        "peak_vram_gib": 9.43,
+        "kv_gpu_mib": 237.04,
+        "kv_total_mib": 237.04,
+        "kv_comp_x": 3.24
+      },
+      "lux_tq_quest_2k": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 24581,
+        "ttft_s": 7.58,
+        "peak_vram_gib": 9.41,
+        "kv_gpu_mib": 224.99,
+        "kv_total_mib": 224.99,
+        "kv_comp_x": 3.41
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 24581,
+        "ttft_s": 7.63,
+        "peak_vram_gib": 9.43,
+        "kv_gpu_mib": 224.99,
+        "kv_total_mib": 224.99,
+        "kv_comp_x": 3.41
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Multi-_1_66ec21e6",
+      "raw_id": "66ec21e6",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "A"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 25552,
+        "ttft_s": 6.34,
+        "peak_vram_gib": 10.66
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 25552,
+        "rag_context_tokens": 1747,
+        "ttft_s": 0.39,
+        "peak_vram_gib": 9.19
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 25552,
+        "ttft_s": 8.02,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1796.8,
+        "kv_comp_ratio": 14.2,
+        "k8v4_cpu_mib": 161.4
+      },
+      "quest_aabb_2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 25552,
+        "ttft_s": 7.91,
+        "peak_vram_gib": 9.99,
+        "kv_gpu_mib": 838.21,
+        "kv_total_mib": 838.21,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 25552,
+        "ttft_s": 7.99,
+        "peak_vram_gib": 9.47,
+        "kv_mib": 227.09,
+        "kv_comp_x": 3.52
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 25552,
+        "ttft_s": 8.02,
+        "peak_vram_gib": 9.45,
+        "kv_gpu_mib": 245.81,
+        "kv_total_mib": 245.81,
+        "kv_comp_x": 3.25
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 25552,
+        "ttft_s": 7.98,
+        "peak_vram_gib": 9.43,
+        "kv_gpu_mib": 233.95,
+        "kv_total_mib": 233.95,
+        "kv_comp_x": 3.41
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 25552,
+        "ttft_s": 7.96,
+        "peak_vram_gib": 9.43,
+        "kv_gpu_mib": 233.95,
+        "kv_total_mib": 233.95,
+        "kv_comp_x": 3.41
+      }
+    },
+    {
+      "id": "pv_lbv2_ult_Multi-_0_66efaf70",
+      "raw_id": "66efaf70",
+      "group": "LBv2_Ultra",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "",
+        "oom": true,
+        "exceeds_16gib": true,
+        "prompt_tokens": 75705,
+        "ttft_s": null,
+        "peak_vram_gib": 16.0
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 75705,
+        "rag_context_tokens": 4062,
+        "ttft_s": 1.11,
+        "peak_vram_gib": 11.32
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 75705,
+        "ttft_s": 22.95,
+        "peak_vram_gib": 9.58,
+        "resident_slots": 3841.5,
+        "kv_comp_ratio": 19.7,
+        "k8v4_cpu_mib": 481.3
+      },
+      "quest_aabb_2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 75705,
+        "ttft_s": 181.13,
+        "peak_vram_gib": 11.6,
+        "kv_gpu_mib": 2483.74,
+        "kv_total_mib": 2483.74,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 75705,
+        "ttft_s": 40.19,
+        "peak_vram_gib": 9.87,
+        "kv_mib": 651.43,
+        "kv_comp_x": 3.63
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 75705,
+        "ttft_s": 39.97,
+        "peak_vram_gib": 9.9,
+        "kv_gpu_mib": 722.21,
+        "kv_total_mib": 722.21,
+        "kv_comp_x": 3.28
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 75705,
+        "ttft_s": 39.91,
+        "peak_vram_gib": 9.86,
+        "kv_gpu_mib": 684.13,
+        "kv_total_mib": 684.13,
+        "kv_comp_x": 3.46
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 75705,
+        "ttft_s": 40.14,
+        "peak_vram_gib": 9.9,
+        "kv_gpu_mib": 684.13,
+        "kv_total_mib": 684.13,
+        "kv_comp_x": 3.46
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Long I_0_66f68b33",
+      "raw_id": "66f68b33",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 30713,
+        "ttft_s": 7.97,
+        "peak_vram_gib": 11.09
+      },
+      "bm25_rag": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 30713,
+        "rag_context_tokens": 2284,
+        "ttft_s": 0.54,
+        "peak_vram_gib": 9.53
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 30713,
+        "ttft_s": 9.57,
+        "peak_vram_gib": 9.59,
+        "resident_slots": 2364.8,
+        "kv_comp_ratio": 13.0,
+        "k8v4_cpu_mib": 192.7
+      },
+      "quest_aabb_2k": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 30713,
+        "ttft_s": 10.06,
+        "peak_vram_gib": 10.12,
+        "kv_gpu_mib": 1007.52,
+        "kv_total_mib": 1007.52,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 30713,
+        "ttft_s": 10.28,
+        "peak_vram_gib": 9.53,
+        "kv_mib": 293.19,
+        "kv_comp_x": 3.27
+      },
+      "p2_tq4_ub2k": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 30713,
+        "ttft_s": 10.18,
+        "peak_vram_gib": 9.49,
+        "kv_gpu_mib": 295.0,
+        "kv_total_mib": 295.0,
+        "kv_comp_x": 3.25
+      },
+      "lux_tq_quest_2k": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 30713,
+        "ttft_s": 10.2,
+        "peak_vram_gib": 9.47,
+        "kv_gpu_mib": 280.45,
+        "kv_total_mib": 280.45,
+        "kv_comp_x": 3.42
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 30713,
+        "ttft_s": 10.24,
+        "peak_vram_gib": 9.51,
+        "kv_gpu_mib": 280.45,
+        "kv_total_mib": 280.45,
+        "kv_comp_x": 3.42
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Long I_1_66f9625f",
+      "raw_id": "66f9625f",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "B"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 13230,
+        "ttft_s": 2.91,
+        "peak_vram_gib": 9.62
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 13230,
+        "rag_context_tokens": 1697,
+        "ttft_s": 0.38,
+        "peak_vram_gib": 9.18
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 13230,
+        "ttft_s": 4.53,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1735.8,
+        "kv_comp_ratio": 7.6,
+        "k8v4_cpu_mib": 83.3
+      },
+      "quest_aabb_2k": {
+        "score": 100.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 13230,
+        "ttft_s": 3.44,
+        "peak_vram_gib": 9.59,
+        "kv_gpu_mib": 433.88,
+        "kv_total_mib": 433.88,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 13230,
+        "ttft_s": 3.42,
+        "peak_vram_gib": 9.38,
+        "kv_mib": 127.78,
+        "kv_comp_x": 3.24
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 13230,
+        "ttft_s": 3.49,
+        "peak_vram_gib": 9.33,
+        "kv_gpu_mib": 129.47,
+        "kv_total_mib": 129.47,
+        "kv_comp_x": 3.19
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 13230,
+        "ttft_s": 3.47,
+        "peak_vram_gib": 9.32,
+        "kv_gpu_mib": 123.35,
+        "kv_total_mib": 123.35,
+        "kv_comp_x": 3.35
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 13230,
+        "ttft_s": 3.42,
+        "peak_vram_gib": 9.32,
+        "kv_gpu_mib": 123.35,
+        "kv_total_mib": 123.35,
+        "kv_comp_x": 3.35
+      }
+    },
+    {
+      "id": "pv_lbv2_ult_Long I_0_6725dbd1",
+      "raw_id": "6725dbd1",
+      "group": "LBv2_Ultra",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "",
+        "oom": true,
+        "exceeds_16gib": true,
+        "prompt_tokens": 100357,
+        "ttft_s": null,
+        "peak_vram_gib": 16.0
+      },
+      "bm25_rag": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 100357,
+        "rag_context_tokens": 4010,
+        "ttft_s": 1.06,
+        "peak_vram_gib": 11.25
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 100357,
+        "ttft_s": 30.11,
+        "peak_vram_gib": 9.67,
+        "resident_slots": 4278.5,
+        "kv_comp_ratio": 23.5,
+        "k8v4_cpu_mib": 638.8
+      },
+      "quest_aabb_2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 100357,
+        "ttft_s": 1570.54,
+        "peak_vram_gib": 12.43,
+        "kv_gpu_mib": 3292.56,
+        "kv_total_mib": 3292.56,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 100357,
+        "ttft_s": 64.34,
+        "peak_vram_gib": 10.07,
+        "kv_mib": 850.31,
+        "kv_comp_x": 3.69
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 100357,
+        "ttft_s": 65.79,
+        "peak_vram_gib": 10.16,
+        "kv_gpu_mib": 956.54,
+        "kv_total_mib": 956.54,
+        "kv_comp_x": 3.28
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 100357,
+        "ttft_s": 63.6,
+        "peak_vram_gib": 10.11,
+        "kv_gpu_mib": 904.86,
+        "kv_total_mib": 904.86,
+        "kv_comp_x": 3.47
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 100357,
+        "ttft_s": 64.27,
+        "peak_vram_gib": 10.09,
+        "kv_gpu_mib": 904.86,
+        "kv_total_mib": 904.86,
+        "kv_comp_x": 3.47
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Long-d_0_6719bc01",
+      "raw_id": "6719bc01",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 27559,
+        "ttft_s": 7.24,
+        "peak_vram_gib": 10.83
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27559,
+        "rag_context_tokens": 1774,
+        "ttft_s": 0.39,
+        "peak_vram_gib": 9.19
+      },
+      "lux_v08": {
+        "score": 100.0,
+        "pred": "D",
+        "oom": false,
+        "prompt_tokens": 27559,
+        "ttft_s": 8.83,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1818.2,
+        "kv_comp_ratio": 15.2,
+        "k8v4_cpu_mib": 174.9
+      },
+      "quest_aabb_2k": {
+        "score": 0.0,
+        "pred": "To determine which player wins the most golds, we need to sum the \"utility\" (gold received) for each player across all 20 rounds.\n\n**Game Rules Recap:**\n- If the sum of bids $\\le$ ",
+        "oom": false,
+        "prompt_tokens": 27559,
+        "ttft_s": 8.93,
+        "peak_vram_gib": 10.05,
+        "kv_gpu_mib": 906.06,
+        "kv_total_mib": 906.06,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27559,
+        "ttft_s": 9.0,
+        "peak_vram_gib": 9.49,
+        "kv_mib": 242.18,
+        "kv_comp_x": 3.56
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "To determine which player wins the most golds, we need to sum the \"utility\" (gold received) for each of the players listed in the options: player_0, player_3, player_4, and player_",
+        "oom": false,
+        "prompt_tokens": 27559,
+        "ttft_s": 8.74,
+        "peak_vram_gib": 9.47,
+        "kv_gpu_mib": 265.91,
+        "kv_total_mib": 265.91,
+        "kv_comp_x": 3.24
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27559,
+        "ttft_s": 8.87,
+        "peak_vram_gib": 9.45,
+        "kv_gpu_mib": 251.76,
+        "kv_total_mib": 251.76,
+        "kv_comp_x": 3.42
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27559,
+        "ttft_s": 8.85,
+        "peak_vram_gib": 9.45,
+        "kv_gpu_mib": 251.76,
+        "kv_total_mib": 251.76,
+        "kv_comp_x": 3.42
+      }
+    },
+    {
+      "id": "pv_lbv2_std_Long-d_1_6713066f",
+      "raw_id": "6713066f",
+      "group": "LBv2_Std",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "exceeds_16gib": false,
+        "prompt_tokens": 27716,
+        "ttft_s": 6.89,
+        "peak_vram_gib": 10.84
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 27716,
+        "rag_context_tokens": 1766,
+        "ttft_s": 0.38,
+        "peak_vram_gib": 9.19
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 27716,
+        "ttft_s": 8.39,
+        "peak_vram_gib": 9.48,
+        "resident_slots": 1781.2,
+        "kv_comp_ratio": 15.6,
+        "k8v4_cpu_mib": 175.7
+      },
+      "quest_aabb_2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27716,
+        "ttft_s": 8.78,
+        "peak_vram_gib": 10.05,
+        "kv_gpu_mib": 909.17,
+        "kv_total_mib": 909.17,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27716,
+        "ttft_s": 9.04,
+        "peak_vram_gib": 9.49,
+        "kv_mib": 247.1,
+        "kv_comp_x": 3.51
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27716,
+        "ttft_s": 9.0,
+        "peak_vram_gib": 9.47,
+        "kv_gpu_mib": 266.78,
+        "kv_total_mib": 266.78,
+        "kv_comp_x": 3.25
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27716,
+        "ttft_s": 8.94,
+        "peak_vram_gib": 9.45,
+        "kv_gpu_mib": 253.09,
+        "kv_total_mib": 253.09,
+        "kv_comp_x": 3.42
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 27716,
+        "ttft_s": 9.03,
+        "peak_vram_gib": 9.45,
+        "kv_gpu_mib": 253.09,
+        "kv_total_mib": 253.09,
+        "kv_comp_x": 3.42
+      }
+    },
+    {
+      "id": "pv_lbv2_ult_Code R_0_66f3cb88",
+      "raw_id": "66f3cb88",
+      "group": "LBv2_Ultra",
+      "metric": "mcq",
+      "answers": [
+        "D"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "",
+        "oom": true,
+        "exceeds_16gib": true,
+        "prompt_tokens": 102125,
+        "ttft_s": null,
+        "peak_vram_gib": 16.0
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 102125,
+        "rag_context_tokens": 4196,
+        "ttft_s": 1.14,
+        "peak_vram_gib": 11.49
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 102125,
+        "ttft_s": 30.54,
+        "peak_vram_gib": 9.6,
+        "resident_slots": 3857.2,
+        "kv_comp_ratio": 26.5,
+        "k8v4_cpu_mib": 649.0
+      },
+      "quest_aabb_2k": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 102125,
+        "ttft_s": 1466.24,
+        "peak_vram_gib": 12.42,
+        "kv_gpu_mib": 3350.58,
+        "kv_total_mib": 3350.58,
+        "kv_comp_x": 0.95
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 102125,
+        "ttft_s": 66.27,
+        "peak_vram_gib": 10.07,
+        "kv_mib": 857.92,
+        "kv_comp_x": 3.72
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "C",
+        "oom": false,
+        "prompt_tokens": 102125,
+        "ttft_s": 65.65,
+        "peak_vram_gib": 10.14,
+        "kv_gpu_mib": 973.53,
+        "kv_total_mib": 973.53,
+        "kv_comp_x": 3.28
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 102125,
+        "ttft_s": 65.4,
+        "peak_vram_gib": 10.09,
+        "kv_gpu_mib": 920.92,
+        "kv_total_mib": 920.92,
+        "kv_comp_x": 3.47
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "A",
+        "oom": false,
+        "prompt_tokens": 102125,
+        "ttft_s": 66.45,
+        "peak_vram_gib": 10.09,
+        "kv_gpu_mib": 920.92,
+        "kv_total_mib": 920.92,
+        "kv_comp_x": 3.47
+      }
+    },
+    {
+      "id": "pv_lbv2_ult_Long S_0_66f2b5ec",
+      "raw_id": "66f2b5ec",
+      "group": "LBv2_Ultra",
+      "metric": "mcq",
+      "answers": [
+        "C"
+      ],
+      "full_kv": {
+        "score": 0.0,
+        "pred": "",
+        "oom": true,
+        "exceeds_16gib": true,
+        "prompt_tokens": 110379,
+        "ttft_s": null,
+        "peak_vram_gib": 16.0
+      },
+      "bm25_rag": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 110379,
+        "rag_context_tokens": 4007,
+        "ttft_s": 1.09,
+        "peak_vram_gib": 11.25
+      },
+      "lux_v08": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 110379,
+        "ttft_s": 32.9,
+        "peak_vram_gib": 9.58,
+        "resident_slots": 3594.0,
+        "kv_comp_ratio": 30.7,
+        "k8v4_cpu_mib": 702.9
+      },
+      "p1_tq4_mse": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 110379,
+        "ttft_s": 75.15,
+        "peak_vram_gib": 10.13,
+        "kv_mib": 925.36,
+        "kv_comp_x": 3.73
+      },
+      "p2_tq4_ub2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 110379,
+        "ttft_s": 75.44,
+        "peak_vram_gib": 10.2,
+        "kv_gpu_mib": 1051.85,
+        "kv_total_mib": 1051.85,
+        "kv_comp_x": 3.28
+      },
+      "lux_tq_quest_2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 110379,
+        "ttft_s": 75.48,
+        "peak_vram_gib": 10.15,
+        "kv_gpu_mib": 994.93,
+        "kv_total_mib": 994.93,
+        "kv_comp_x": 3.47
+      },
+      "lux_tq_quest_dec2k": {
+        "score": 0.0,
+        "pred": "B",
+        "oom": false,
+        "prompt_tokens": 110379,
+        "ttft_s": 75.42,
+        "peak_vram_gib": 10.16,
+        "kv_gpu_mib": 994.93,
+        "kv_total_mib": 994.93,
+        "kv_comp_x": 3.47
+      }
+    }
+  ]
+}

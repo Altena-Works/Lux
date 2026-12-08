@@ -1,17 +1,14 @@
-"""Audited Stage-1/Stage-2 Calibration Primitives (WSD + 0.2x Output LR + Capacity Probe).
+"""Stage-1/Stage-2 Calibration Primitives (WSD + 0.2x Output LR + Standalone Synthetic Probe).
 
-Implements Carbon Math Theorist corrections to Section 3.5:
 1. Stage 1 (Query-Covariance Weighted SVD & Layer-wise Attention Output Reconstruction):
-   Instead of isotropic residual-stream PCA-64, computes per-KV-head centroid mu_K and
-   query-covariance weighted basis Sigma_Q^{1/2} (K - mu_K) so low-variance high-salience
-   Needle directions aligned with frozen W_Q are preserved.
-2. Stage 2 (Linger & Lose Dwell-Instability Prevention, arxiv-2609.32902):
-   - WSD schedule (Warmup -> Stable -> 10% linear/cosine Cooldown) instead of naive cosine.
-   - Separate 0.2x LR multiplier for output-projection heads (`Phrase Draft Head` output and
-     `ChunkEnc` projection weights) to prevent unchecked norm growth on unpredictable facts.
-3. Synthetic Multi-Needle Knowledge Capacity Probe (arxiv-2404.05405):
-   Generates `(entity, attribute, value)` tuples with known entropy bits to monitor true
-   Retained Knowledge Capacity during calibration rather than relying on validation loss alone.
+   Computes per-KV-head centroid mu_K and query-covariance weighted basis Sigma_Q^{1/2} (K - mu_K).
+2. Stage 2 (WSD Schedule inspired by arXiv:2609.32902):
+   - WSD schedule (Warmup -> Stable -> 10% linear/cosine Cooldown).
+   - Separate 0.2x output-head LR multiplier (note: arXiv:2609.32902 uses 1/10–1/20x for output
+     heads; Lux uses 0.2x as a conservative default for tiny adapter heads).
+3. Standalone Synthetic Multi-Needle Probe (loosely inspired by arXiv:2404.05405; note that the
+   paper studies parametric weight capacity whereas this helper tests in-context retrieval, and
+   is an optional standalone diagnostic not called automatically during Stage-1/Stage-2 calibration).
 """
 
 from __future__ import annotations

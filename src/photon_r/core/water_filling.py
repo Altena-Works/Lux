@@ -1,13 +1,12 @@
-"""KKT Water-Filling Global Prior VRAM Budget Allocator (Section 2.5).
+"""Water-Filling Global Prior VRAM Budget Allocator.
 
-Solves the strictly convex continuous relaxation (and exact epsilon -> 0+ discrete water-filling):
+Solves the strictly convex continuous relaxation (and LP-relaxation greedy discrete allocation at eps == 0):
     min_{p_{l,b} in Delta^3}  -sum_{l,b,r} p_{l,b}(r) * S(l,b) * g_r
                               + beta * KL(p_bar || pi_p)
                               + eps * sum_{l,b} KL(p_{l,b} || u)
     s.t.  sum_{l,b,r} p_{l,b}(r) * c_r <= B_VRAM
 
-Automatically & continuously unifies Needle retrieval (sharp S -> Tier-0 focused) and
-Global Summarization (flat S -> broad Tier-1 promotion) with zero ad-hoc entropy thresholds.
+Continuously interpolates between focused Tier-0 promotion (sharp S) and broad Tier-1 promotion (flat S).
 """
 
 from __future__ import annotations
@@ -170,11 +169,10 @@ def solve_water_filling(
             total_utility=total_util,
         )
 
-    # Exact discrete KKT water-filling (eps == 0):
+    # Discrete LP-relaxation greedy water-filling (eps == 0):
     # Each entry starts at Tier 3 and has 3 possible incremental upgrades (3->2, 2->1, 1->0)
     # with strictly decreasing marginal utility/cost ratios S * r_32 > S * r_21 > S * r_10.
-    # Sorting all 3*n marginal upgrades by ratio gives the exact greedy KKT water-filling solution!
-    # Also find exact dual water level lambda* via the cutoff ratio.
+    # Sorting all 3*n marginal upgrades by ratio gives a fast greedy allocation with cutoff lambda*.
     tiers_flat = np.full(n, 3, dtype=np.int8)
     rem_budget = budget_vram - min_possible_cost
 

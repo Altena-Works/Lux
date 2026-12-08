@@ -1,13 +1,12 @@
-"""Frozen-Target Phrase-Level Speculative Decoder (PHOTON Top-Down Parallel Chunk Decoder).
+"""Frozen-Target Phrase-Level Speculative Decoder Scaffolding (inspired by arXiv:2611.12464).
 
-Based on arxiv-2611.12464:
-- Keeps base Transformer & its tokenizer 100% frozen.
-- Tiny MLP draft head (hidden -> 257 -> V_draft; 8K entries ~ 3.4M params) predicts multi-token
-  phrases / code snippets / Japanese expressions in a separate draft vocabulary.
-- Builds a bounded Prefix Tree (capped at max_tree_nodes <= 16 for DeepSeek-V4.1 --cpu-moe
-  bandwidth sweet spot) with exact causal tree mask.
-- Target model verifies all tree nodes in ONE forward pass -> 100% lossless greedy equivalence
-  to the target proxy!
+Notes on current status:
+- Base Transformer & its tokenizer remain 100% frozen.
+- `PhraseDraftHead` is an uncalibrated MLP scaffolding module (not pre-trained in v0.8; production
+  lossless speculative decoding in v0.8 uses `PromptLookupDrafter` in `speculative_decode.py`).
+- Builds a bounded Prefix Tree (`max_tree_nodes <= 16`) with causal tree masks; note that
+  `engine/runtime.py` currently verifies the primary branch only (full multi-branch tree
+  verification is not yet wired in v0.8).
 """
 
 from __future__ import annotations

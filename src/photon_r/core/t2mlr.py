@@ -1,14 +1,16 @@
-"""FP32 Pre-RMSNorm Sinkhorn Hyper-Connection T2MLR Bridge (Section 2.6).
+"""FP32 Pre-RMSNorm Sinkhorn Hyper-Connection T2MLR Bridge.
 
-Implements the Carbon Math Theorist stability guarantees for T = 10^5..10^6 steps:
-1. Strictly FP32 state & decay rates (BF16 rounds beta >= 0.9922 to 1.0, freezing H_k >= 128!).
+Stability design for long-horizon recurrent streams (T = 10^5..10^6 steps):
+1. Strictly FP32 state & decay rates (BF16 7-bit mantissa rounds beta = exp(-1/H) to 1.0
+   for H >= 512, freezing long-horizon decay).
 2. Pre-RMSNorm on incoming hidden state BEFORE EMA mixing (prevents norm-spike amnesia and
    effective decay distortion from post-mixing RMSNorm).
-3. Doubly-stochastic Sinkhorn-Knopp mixing matrix M_t (||M_t||_2 <= 1) guaranteeing a common
-   quadratic Lyapunov function V(S) = ||S||_F^2 even under time-varying input-dependent M_t!
+3. Doubly-stochastic Sinkhorn-Knopp mixing matrix M_t (||M_t||_2 <= 1 in the limit; finite
+   iterations leave a small residual tolerance) providing an approximately contractive
+   quadratic Lyapunov energy V(S) = ||S||_F^2.
 4. Log-spaced constant-Q horizons H_k in [H_min, H_max], beta_k = exp(-1 / H_k) < 1.
 5. Gate bias initialized at -7.0 (near-identity mapping at start of calibration).
-6. Chunk-boundary update mode for conflict-free compatibility with Phrase Speculative Decoding.
+6. Chunk-boundary update mode for compatibility with chunked prefill / speculative decode.
 """
 
 from __future__ import annotations
@@ -23,7 +25,7 @@ def sinkhorn_knopp(
     eps: float = 1e-12,
     tol: float = 1e-7,
 ) -> np.ndarray:
-    """Project (K, K) real logits onto the Birkhoff polytope (doubly stochastic -> ||M||_2 <= 1)."""
+    """Project (K, K) real logits onto the Birkhoff polytope (approximately doubly stochastic up to `tol`)."""
     x = np.asarray(logits, dtype=np.float64)
     shifted = x - np.max(x)
     m = np.exp(shifted) + eps

@@ -1,0 +1,28 @@
+{
+  "README.md": {
+    "total_claims": 27,
+    "verdict_counts": {
+      "判定不能": 15,
+      "あり得る": 12
+    },
+    "usage_counts": {
+      "比較:不可": 13,
+      "再現:未実施": 2,
+      "単体:信頼": 12
+    },
+    "contradictions": []
+  },
+  "docs/benchmarks.md": {
+    "total_claims": 108,
+    "verdict_counts": {
+      "判定不能": 50,
+      "あり得る": 58
+    },
+    "usage_counts": {
+      "比較:不可": 38,
+      "再現:未実施": 12,
+      "単体:信頼": 58
+    },
+    "contradictions": []
+  }
+}

@@ -238,6 +238,8 @@ def cmd_gguf_run(args: argparse.Namespace) -> int:
     )
     budget = EngineBudget(
         raw_backing_format=str(args.backing_format),
+        raw_backing_min_depth=float(getattr(args, "backing_min_depth", 0.0)),
+        semigroup_schedule=str(getattr(args, "sched", "none")),
         enable_async_kv_prefetch=bool(args.async_prefetch),
     )
     gguf_eng, photon_eng, tokenizer = PhotonGGUFEngine.load_hf_gguf_engine(
@@ -364,7 +366,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_gr.add_argument("--block-size", type=int, default=32)
     p_gr.add_argument("--recent-window", type=int, default=128)
     p_gr.add_argument("--bypass-below", type=int, default=0)
-    p_gr.add_argument("--backing-format", choices=["bf16", "k8v4", "k8", "k4"], default="bf16")
+    p_gr.add_argument("--backing-format", choices=["bf16", "k8v4", "k8", "k4", "none"], default="bf16")
+    p_gr.add_argument(
+        "--backing-min-depth",
+        type=float,
+        default=0.0,
+        help="Lux v0.8 selective-layer CPU backing threshold (e.g. 0.50 halves 1M CPU RAM to 6.56 GB)",
+    )
+    p_gr.add_argument(
+        "--sched",
+        choices=["none", "a", "b", "c3"],
+        default="none",
+        help="Semigroup KV compaction schedule (a=G16/32, b=G32/64, c3=G128/32 for >570x 1M KV)",
+    )
     p_gr.add_argument("--async-prefetch", action="store_true", help="Enable dual-stream async H2D KV promotion")
     p_gr.add_argument("--device", type=str, default="cpu", help="Target device (default: cpu)")
     p_gr.add_argument("--confirm-gpu", action="store_true", help="Required flag when --device starts with cuda")

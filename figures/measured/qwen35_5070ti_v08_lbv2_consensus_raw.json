@@ -1,0 +1,243 @@
+{
+  "meta": {
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "version": "v0.8.0-multilayer-consensus-3840",
+    "elapsed_s": 389.2
+  },
+  "lbv2_std": {
+    "summary": {
+      "raw_gen": {
+        "acc_pct": 25.0,
+        "correct": 3,
+        "total": 12,
+        "choice_dist": {
+          "A": 4,
+          "B": 4,
+          "C": 1,
+          "D": 3
+        }
+      },
+      "cyclic_4shift": {
+        "acc_pct": 25.0,
+        "correct": 3,
+        "total": 12,
+        "choice_dist": {
+          "A": 4,
+          "B": 4,
+          "C": 1,
+          "D": 3
+        }
+      }
+    },
+    "rows": [
+      {
+        "id": "lbv2_66ebca1e5a",
+        "domain": "Single-Document QA",
+        "gt": "A",
+        "raw_gen": "D",
+        "cyclic_4shift": "D",
+        "ev_tokens": 3831,
+        "mean_slots": 4168.8,
+        "peak_vram_gb": 10.34
+      },
+      {
+        "id": "lbv2_66eefa2f82",
+        "domain": "Single-Document QA",
+        "gt": "A",
+        "raw_gen": "A",
+        "cyclic_4shift": "A",
+        "ev_tokens": 3795,
+        "mean_slots": 4039.5,
+        "peak_vram_gb": 10.43
+      },
+      {
+        "id": "lbv2_66f96115bb",
+        "domain": "Multi-Document QA",
+        "gt": "D",
+        "raw_gen": "B",
+        "cyclic_4shift": "B",
+        "ev_tokens": 3841,
+        "mean_slots": 4403.5,
+        "peak_vram_gb": 10.49
+      },
+      {
+        "id": "lbv2_66f95126bb",
+        "domain": "Multi-Document QA",
+        "gt": "C",
+        "raw_gen": "C",
+        "cyclic_4shift": "C",
+        "ev_tokens": 3836,
+        "mean_slots": 4113.0,
+        "peak_vram_gb": 10.45
+      },
+      {
+        "id": "lbv2_66ec3a4682",
+        "domain": "Long In-context Learning",
+        "gt": "A",
+        "raw_gen": "A",
+        "cyclic_4shift": "A",
+        "ev_tokens": 3844,
+        "mean_slots": 4109.8,
+        "peak_vram_gb": 10.47
+      },
+      {
+        "id": "lbv2_66ece35882",
+        "domain": "Long In-context Learning",
+        "gt": "C",
+        "raw_gen": "D",
+        "cyclic_4shift": "D",
+        "ev_tokens": 3828,
+        "mean_slots": 4085.8,
+        "peak_vram_gb": 10.44
+      },
+      {
+        "id": "lbv2_671b1480bb",
+        "domain": "Long-dialogue History Understanding",
+        "gt": "A",
+        "raw_gen": "B",
+        "cyclic_4shift": "B",
+        "ev_tokens": 3806,
+        "mean_slots": 4000.8,
+        "peak_vram_gb": 10.43
+      },
+      {
+        "id": "lbv2_671b1335bb",
+        "domain": "Long-dialogue History Understanding",
+        "gt": "C",
+        "raw_gen": "A",
+        "cyclic_4shift": "A",
+        "ev_tokens": 3824,
+        "mean_slots": 4018.0,
+        "peak_vram_gb": 10.43
+      },
+      {
+        "id": "lbv2_66f3ad9382",
+        "domain": "Code Repository Understanding",
+        "gt": "C",
+        "raw_gen": "A",
+        "cyclic_4shift": "A",
+        "ev_tokens": 3858,
+        "mean_slots": 4205.8,
+        "peak_vram_gb": 10.48
+      },
+      {
+        "id": "lbv2_6708a096bb",
+        "domain": "Code Repository Understanding",
+        "gt": "D",
+        "raw_gen": "B",
+        "cyclic_4shift": "B",
+        "ev_tokens": 3847,
+        "mean_slots": 4300.5,
+        "peak_vram_gb": 10.48
+      },
+      {
+        "id": "lbv2_66ed2c8782",
+        "domain": "Long Structured Data Understanding",
+        "gt": "A",
+        "raw_gen": "D",
+        "cyclic_4shift": "D",
+        "ev_tokens": 3814,
+        "mean_slots": 4108.2,
+        "peak_vram_gb": 10.44
+      },
+      {
+        "id": "lbv2_67062a63bb",
+        "domain": "Long Structured Data Understanding",
+        "gt": "C",
+        "raw_gen": "B",
+        "cyclic_4shift": "B",
+        "ev_tokens": 3809,
+        "mean_slots": 4216.8,
+        "peak_vram_gb": 10.45
+      }
+    ]
+  },
+  "lbv2_ultra": {
+    "summary": {
+      "raw_gen": {
+        "acc_pct": 50.0,
+        "correct": 3,
+        "total": 6,
+        "choice_dist": {
+          "A": 2,
+          "B": 1,
+          "C": 1,
+          "D": 2
+        }
+      },
+      "cyclic_4shift": {
+        "acc_pct": 50.0,
+        "correct": 3,
+        "total": 6,
+        "choice_dist": {
+          "A": 2,
+          "B": 1,
+          "C": 1,
+          "D": 2
+        }
+      }
+    },
+    "rows": [
+      {
+        "id": "lbv2_66ec31eb82",
+        "domain": "Single-Document QA",
+        "gt": "B",
+        "raw_gen": "D",
+        "cyclic_4shift": "D",
+        "ev_tokens": 3870,
+        "mean_slots": 4333.2,
+        "peak_vram_gb": 10.36
+      },
+      {
+        "id": "lbv2_670646aebb",
+        "domain": "Multi-Document QA",
+        "gt": "B",
+        "raw_gen": "C",
+        "cyclic_4shift": "C",
+        "ev_tokens": 3830,
+        "mean_slots": 4433.2,
+        "peak_vram_gb": 10.45
+      },
+      {
+        "id": "lbv2_66ed173482",
+        "domain": "Long In-context Learning",
+        "gt": "A",
+        "raw_gen": "A",
+        "cyclic_4shift": "A",
+        "ev_tokens": 3857,
+        "mean_slots": 4388.8,
+        "peak_vram_gb": 10.48
+      },
+      {
+        "id": "lbv2_6719dc46bb",
+        "domain": "Long-dialogue History Understanding",
+        "gt": "B",
+        "raw_gen": "B",
+        "cyclic_4shift": "B",
+        "ev_tokens": 3808,
+        "mean_slots": 4342.0,
+        "peak_vram_gb": 10.39
+      },
+      {
+        "id": "lbv2_66ec364482",
+        "domain": "Code Repository Understanding",
+        "gt": "D",
+        "raw_gen": "D",
+        "cyclic_4shift": "D",
+        "ev_tokens": 3869,
+        "mean_slots": 4642.8,
+        "peak_vram_gb": 10.5
+      },
+      {
+        "id": "lbv2_6724c4aabb",
+        "domain": "Long Structured Data Understanding",
+        "gt": "B",
+        "raw_gen": "A",
+        "cyclic_4shift": "A",
+        "ev_tokens": 3737,
+        "mean_slots": 4274.0,
+        "peak_vram_gb": 10.41
+      }
+    ]
+  }
+}

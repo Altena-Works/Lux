@@ -214,7 +214,9 @@ class EngineBudget:
     breaker_consecutive_steps: int = 3
     engram_window_sizes: tuple[int, ...] = (8, 16)
     engram_winnow_stride: int = 4
-    raw_backing_format: str = "bf16"  # "bf16" | "k8v4" | "k8" | "k4"
+    raw_backing_format: str = "bf16"  # "bf16" | "k8v4" | "k8" | "k4" | "none"
+    raw_backing_min_depth: float = 0.0  # Lux v0.8: e.g. 0.50 -> selective-layer backing (2x less CPU RAM)
+    semigroup_schedule: str = "none"  # "none" | "a" | "b" | "c3"
     enable_async_kv_prefetch: bool = False
 
 

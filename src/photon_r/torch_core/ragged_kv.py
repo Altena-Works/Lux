@@ -40,6 +40,8 @@ from photon_r.torch_core.semigroup_compactor import (
     compose_semigroup_parent_batch,
     compose_semigroup_parents_vectorized,
     default_sched_a_groups,
+    default_sched_b_groups,
+    default_sched_c3_groups,
     parent_to_arena_slots,
 )
 
@@ -236,13 +238,13 @@ class _ContiguousKVArena:
 
     def write_decode_slot_static(
         self,
-        slot_idx_t: torch.Tensor,  # (1,) int64 tensor on GPU (CUDAGraph-safe!)
-        k_rot_1: torch.Tensor,     # (B, H_kv, 1, D) bf16
-        v_1: torch.Tensor,         # (B, H_kv, 1, D) bf16
-        pos_1: torch.Tensor,       # (1,) int64
-        zero_bias_1: torch.Tensor, # (B, H_q, 1, 1) bf16 zeros
+        slot_idx_t: torch.Tensor,  # (K,) int64 tensor on GPU (CUDAGraph-safe for K=1 or speculative K>1!)
+        k_rot_1: torch.Tensor,     # (B, H_kv, K, D) bf16
+        v_1: torch.Tensor,         # (B, H_kv, K, D) bf16
+        pos_1: torch.Tensor,       # (K,) int64
+        zero_bias_1: torch.Tensor, # (B, H_q, 1, K) bf16 zeros
     ) -> None:
-        """CUDAGraph-capturable in-place single-token KV write (zero host sync, static data_ptr)."""
+        """CUDAGraph-capturable in-place K-token KV write (zero host sync, static data_ptr)."""
         self.k.index_copy_(2, slot_idx_t, k_rot_1)
         self.v.index_copy_(2, slot_idx_t, v_1)
         self.bias.index_copy_(3, slot_idx_t, zero_bias_1)
@@ -326,7 +328,7 @@ class _LayerRaggedState:
         compact_group: int = 1,
         static_arena_cap: int | None = None,
     ) -> None:
-        if backing_format not in ("bf16", "k8v4", "k8", "k4"):
+        if backing_format not in ("bf16", "k8v4", "k8", "k4", "none"):
             raise ValueError(f"Unsupported backing_format: {backing_format!r}")
         self.layer_id = layer_id
         self.adapter = adapter
@@ -417,6 +419,8 @@ class _LayerRaggedState:
             cursor += take
 
         if cursor >= length:
+            if self._arena is not None:
+                self._arena.active_dirty = True
             return newly_closed
 
         # 2. Append remainder to Tier-0 Staging Tail
@@ -486,19 +490,23 @@ class _LayerRaggedState:
                 else None
             )
 
+            skip_backing = self.backing_format == "none"
             use_q_backing = (self.backing_format in ("k8v4", "k8", "k4")) and (not torch.is_grad_enabled())
             q_chunk_cpu: QuantizedKVBlock | None = None
             bk_cpu_all: torch.Tensor | None = None
             bv_cpu_all: torch.Tensor | None = None
-            if use_q_backing:
+            if skip_backing:
+                bp_cpu_all = bp_all.detach().to(device="cpu", non_blocking=(device.type == "cuda"))
+            elif use_q_backing:
                 q_chunk_cpu = quantize_k8v4(
                     bk_all.detach(), bv_all.detach(), fmt=self.backing_format
                 ).to_cpu(non_blocking=(device.type == "cuda"))
+                bp_cpu_all = bp_all.detach().to(device="cpu", non_blocking=(device.type == "cuda"))
             else:
                 offload_dtype = torch.bfloat16 if store_bf16 else self.backing_dtype
                 bk_cpu_all = bk_all.detach().to(device="cpu", dtype=offload_dtype, non_blocking=(device.type == "cuda"))
                 bv_cpu_all = bv_all.detach().to(device="cpu", dtype=offload_dtype, non_blocking=(device.type == "cuda"))
-            bp_cpu_all = bp_all.detach().to(device="cpu", non_blocking=(device.type == "cuda"))
+                bp_cpu_all = bp_all.detach().to(device="cpu", non_blocking=(device.type == "cuda"))
 
             # Single-copy Contiguous GPU Arena write (leaf mode when compact_group == 1 or naive_mode)
             use_semigroup = (self.compact_group > 1) and (not self.naive_mode)
@@ -589,24 +597,25 @@ class _LayerRaggedState:
                 s1 = s0 + self.block_size
                 start_p = bp_starts[j]
                 p_bar_j = float(start_p) + 0.5 * float(self.block_size - 1)
-                if q_chunk_cpu is not None:
-                    self.raw_backing[bid] = _RawTorchBlock(
-                        block_id=bid,
-                        start_pos=start_p,
-                        keys_pre_cpu=None,
-                        values_cpu=None,
-                        positions=bp_cpu_all[s0:s1],
-                        k8v4_cpu=q_chunk_cpu.slice_seq(s0, s1),
-                    )
-                else:
-                    assert bk_cpu_all is not None and bv_cpu_all is not None
-                    self.raw_backing[bid] = _RawTorchBlock(
-                        block_id=bid,
-                        start_pos=start_p,
-                        keys_pre_cpu=bk_cpu_all[:, :, s0:s1, :],
-                        values_cpu=bv_cpu_all[:, :, s0:s1, :],
-                        positions=bp_cpu_all[s0:s1],
-                    )
+                if not skip_backing:
+                    if q_chunk_cpu is not None:
+                        self.raw_backing[bid] = _RawTorchBlock(
+                            block_id=bid,
+                            start_pos=start_p,
+                            keys_pre_cpu=None,
+                            values_cpu=None,
+                            positions=bp_cpu_all[s0:s1],
+                            k8v4_cpu=q_chunk_cpu.slice_seq(s0, s1),
+                        )
+                    else:
+                        assert bk_cpu_all is not None and bv_cpu_all is not None
+                        self.raw_backing[bid] = _RawTorchBlock(
+                            block_id=bid,
+                            start_pos=start_p,
+                            keys_pre_cpu=bk_cpu_all[:, :, s0:s1, :],
+                            values_cpu=bv_cpu_all[:, :, s0:s1, :],
+                            positions=bp_cpu_all[s0:s1],
+                        )
                 # Clone only the few recent blocks that survive demotion so the 2048-tok bk_all frees immediately
                 if j >= keep_raw_from:
                     self.raw_resident[bid] = (
@@ -662,6 +671,8 @@ class _LayerRaggedState:
 
             if use_semigroup:
                 self._flush_semigroup_parents(device=device, batch_size=bsz, store_bf16=store_bf16)
+            if self._arena is not None:
+                self._arena.active_dirty = True
 
             rem = int(self.tail_k.shape[2]) - use_len
             if rem == 0:
@@ -683,6 +694,8 @@ class _LayerRaggedState:
         if not defer_demote:
             demoted = self._demote_old_blocks()
         if n_full > 0 or demoted:
+            if self._arena is not None:
+                self._arena.active_dirty = True
             self._invalidate_packed_cache()
         return newly_closed
 
@@ -957,6 +970,8 @@ class _LayerRaggedState:
     def finalize_demotions(self) -> None:
         """Apply deferred demotions after attention + speculative rollback complete."""
         if self._demote_old_blocks():
+            if self._arena is not None:
+                self._arena.active_dirty = True
             self._invalidate_packed_cache()
 
     def rollback_tokens(self, num_reject: int) -> None:
@@ -973,6 +988,8 @@ class _LayerRaggedState:
                 self.tail_k = self.tail_k[:, :, :keep, :]  # type: ignore[index]
                 self.tail_v = self.tail_v[:, :, :keep, :]  # type: ignore[index]
                 self.tail_pos = self.tail_pos[:keep]
+                if self._arena is not None:
+                    self._arena.active_dirty = True
                 return
             rem -= tail_n
             self.tail_k = self.tail_v = self.tail_pos = None
@@ -980,7 +997,7 @@ class _LayerRaggedState:
         while rem > 0 and self.descriptors:
             bid = len(self.descriptors) - 1
             self.descriptors.pop()
-            raw = self.raw_backing.pop(bid)
+            raw = self.raw_backing.pop(bid, None)
             res = self.raw_resident.pop(bid, None)
             self._raw_bids.discard(bid)
             self.compressed_t2.pop(bid, None)
@@ -992,9 +1009,12 @@ class _LayerRaggedState:
             keep = self.block_size - rem
             if res is not None:
                 bk, bv, bp = res
-            else:
+            elif raw is not None:
                 bk, bv = raw.materialize(device="cpu")
                 bp = raw.positions
+            else:
+                rem = 0
+                break
             self.tail_k = bk[:, :, :keep, :]
             self.tail_v = bv[:, :, :keep, :]
             self.tail_pos = bp[:keep]
@@ -1011,6 +1031,8 @@ class _LayerRaggedState:
                 self._arena.truncate_compressed(len(self.parents))
         elif self._arena is not None:
             self._arena.truncate_compressed(len(self.descriptors))
+        if self._arena is not None:
+            self._arena.active_dirty = True
         self._invalidate_packed_cache()
 
     def _demote_old_blocks(self) -> bool:
@@ -1033,9 +1055,11 @@ class _LayerRaggedState:
     def raw_backing_bytes(self) -> int:
         return sum(rb.nbytes() for rb in self.raw_backing.values())
 
-    def promote_to_raw(self, block_id: int, device: torch.device | str, *, circuit_breaker: bool = False) -> None:
+    def promote_to_raw(self, block_id: int, device: torch.device | str, *, circuit_breaker: bool = False) -> bool:
         if block_id not in self.raw_resident:
-            raw = self.raw_backing[block_id]
+            raw = self.raw_backing.get(block_id)
+            if raw is None:
+                return False
             res_dtype = torch.bfloat16 if (not torch.is_grad_enabled() and torch.device(device).type == "cuda") else torch.float32
             rk, rv = raw.materialize(device=device, dtype=res_dtype)
             self.raw_resident[block_id] = (
@@ -1057,7 +1081,10 @@ class _LayerRaggedState:
                 self._arena.active_dirty = True
             else:
                 self._arena.mask_block_compressed(block_id)
+        if self._arena is not None:
+            self._arena.active_dirty = True
         self._invalidate_packed_cache()
+        return True
 
     def demote_to_tier2(self, block_id: int, *, force: bool = False) -> bool:
         if not force and block_id in self._promoted_step:
@@ -1078,6 +1105,8 @@ class _LayerRaggedState:
                 self._arena.active_dirty = True
             else:
                 self._arena.unmask_block_compressed(block_id)
+        if self._arena is not None:
+            self._arena.active_dirty = True
         self._invalidate_packed_cache()
         return True
 
@@ -1116,10 +1145,13 @@ class _LayerRaggedState:
             return
         self.compressed_bg_gate = g_new
         if self._arena is not None and self._arena.comp_end > 0:
-            # Shift only live (non-masked) compressed bias entries by delta
+            # Shift both live arena bias AND saved_comp_bias so subsequent demotions stay gated!
             c_slice = self._arena.bias[:, :, :, : self._arena.comp_end]
             live_mask = c_slice > (_ARENA_MASK_VAL * 0.5)
             c_slice[live_mask] = (c_slice[live_mask].float() + delta).to(c_slice.dtype)
+            sb_slice = self._arena.saved_comp_bias[:, :, :, : self._arena.comp_end]
+            sb_live = sb_slice > (_ARENA_MASK_VAL * 0.5)
+            sb_slice[sb_live] = (sb_slice[sb_live].float() + delta).to(sb_slice.dtype)
             self._arena.active_dirty = True
 
     def verify_total_token_mass(self, device: torch.device | str = "cpu") -> float:
@@ -1425,6 +1457,8 @@ class _LayerRaggedState:
                     mu_f = apply_dc_filter_torch(mu_k, comp_pc_t, comp_ps_t, spec)  # type: ignore[arg-type]
                     ck_eff = apply_rope_partial_torch(comp_k_t + mu_f, comp_pbar_t, spec, omega=omega)
                     lm = torch.log(torch.clamp(comp_m_t, min=1e-9))  # type: ignore[arg-type]
+                    if self.compressed_bg_gate != 0.0:
+                        lm = lm + self.compressed_bg_gate
                 k_parts.append(ck_eff.to(torch.bfloat16))
                 v_parts.append(comp_v_t.to(torch.bfloat16))
                 pos_parts.append(comp_end_t)  # type: ignore[arg-type]
@@ -1580,6 +1614,7 @@ def ragged_attention_forward(
     causal: bool = True,
     attn_sink_logits: torch.Tensor | None = None,
     rel_pos_bias_fn: Any = None,
+    ephemeral_kv: tuple[torch.Tensor, torch.Tensor, torch.Tensor] | None = None,
 ) -> tuple[torch.Tensor, AttentionDiagnostics]:
     """Exact FP32 Online-Softmax Ragged Attention over Sink + Mixed-Tier Page Table + Staging Tail.
 
@@ -1616,6 +1651,7 @@ def ragged_attention_forward(
         and attn_sink_logits is None
         and rel_pos_bias_fn is None
         and q_pre.device.type == "cuda"
+        and (ephemeral_kv is None or layer_state._arena is not None)
     ):
         q_bf16 = q_rot.to(torch.bfloat16)
         arena = layer_state.get_synced_arena(device, batch_size=b_sz, num_q_heads=h_q)
@@ -1629,9 +1665,28 @@ def ragged_attention_forward(
             v_view = arena.v[:, :, :n_pad, :]
             b_view = arena.bias[:, :, :, :n_pad]
             p_view = arena.pos[:n_pad]
+            if ephemeral_kv is not None:
+                ek_pre, ev_t, epos = ephemeral_kv
+                ek_rot = apply_rope_partial_torch(
+                    ek_pre.to(torch.float32), epos.to(device=device, dtype=torch.float32), spec, omega=omega
+                ).to(torch.bfloat16)
+                k_cat_e = torch.cat([k_view, ek_rot], dim=2)
+                v_cat_e = torch.cat([v_view, ev_t.to(device=device, dtype=torch.bfloat16)], dim=2)
+                k_sdpa = k_cat_e.repeat_interleave(group, dim=1) if group > 1 else k_cat_e
+                v_sdpa = v_cat_e.repeat_interleave(group, dim=1) if group > 1 else v_cat_e
+                e_len = int(ek_rot.shape[2])
+                e_zero = torch.zeros((b_sz, h_q, 1, e_len), device=device, dtype=b_view.dtype)
+                b_cat_e = torch.cat([b_view, e_zero], dim=3).expand(b_sz, h_q, q_len, -1).clone()
+                if q_len > 1 and e_len == q_len:
+                    tri = torch.triu(torch.ones((q_len, e_len), device=device, dtype=torch.bool), diagonal=1)
+                    b_cat_e[:, :, :, n_pad:] = b_cat_e[:, :, :, n_pad:].masked_fill(tri.view(1, 1, q_len, e_len), _ARENA_MASK_VAL)
+                out_fast = F.scaled_dot_product_attention(
+                    q_bf16, k_sdpa, v_sdpa, attn_mask=b_cat_e, dropout_p=0.0, is_causal=False
+                ).to(orig_dtype)
+                return out_fast, AttentionDiagnostics(mean_entropy=0.0, compressed_block_max_attn={})
             k_sdpa = k_view.repeat_interleave(group, dim=1) if group > 1 else k_view
             v_sdpa = v_view.repeat_interleave(group, dim=1) if group > 1 else v_view
-            if (not causal) or q_len == 1:
+            if not causal:
                 out_fast = F.scaled_dot_product_attention(
                     q_bf16,
                     k_sdpa,
@@ -1736,7 +1791,7 @@ def ragged_attention_forward(
                 )
             out_fast = torch.cat(out_chunks, dim=2).to(orig_dtype)
         else:
-            if causal and q_len > 1:
+            if causal:
                 cmask = pos_cat.view(1, 1, 1, -1) > q_pos.view(1, 1, -1, 1)
                 attn_bias = add_bias.expand(b_sz, h_q, q_len, -1).masked_fill(cmask, float("-inf"))
             else:
@@ -1826,6 +1881,8 @@ def ragged_attention_forward(
             log_m = torch.log(torch.clamp(_expand_kv(comp_m.unsqueeze(-1)).squeeze(-1), min=1e-9))  # (B, H_q, N_comp)
             bias_slots = tier_bias[:, comp_tier].unsqueeze(0).unsqueeze(2)  # (1, H_q, 1, N_comp)
             logits = dots * inv_sqrt_d + log_m.unsqueeze(2) + bias_slots
+            if layer_state.compressed_bg_gate != 0.0:
+                logits = logits + layer_state.compressed_bg_gate
         if rel_pos_bias_fn is not None:
             logits = logits + rel_pos_bias_fn(q_pos, comp_pbar.round().to(device=device, dtype=torch.long)).to(torch.float32)
 
@@ -1843,6 +1900,28 @@ def ragged_attention_forward(
     # 3. Tier-0 Staging Tail (Raw)
     if layer_state.tail_k is not None and layer_state.tail_v is not None and layer_state.tail_pos is not None:
         _append_raw_segment(layer_state.tail_k, layer_state.tail_v, layer_state.tail_pos)
+
+    # 4. Optional read-only Ephemeral Self-KV (for `probe_only=True`: allows causal intra-query attention!)
+    if ephemeral_kv is not None:
+        ek_pre, ev_t, epos = ephemeral_kv
+        ek_rot = apply_rope_partial_torch(
+            ek_pre.to(device=device, dtype=torch.float32),
+            epos.to(device=device, dtype=torch.float32),
+            spec,
+            omega=omega,
+        )
+        ek_exp = _expand_kv(ek_rot)
+        ev_exp = _expand_kv(ev_t.to(device=device, dtype=torch.float32))
+        e_logits = torch.matmul(q_rot, ek_exp.transpose(-1, -2)) * inv_sqrt_d
+        if rel_pos_bias_fn is not None:
+            e_logits = e_logits + rel_pos_bias_fn(q_pos, epos.to(device=device, dtype=torch.long)).to(torch.float32)
+        e_len = int(ek_rot.shape[2])
+        if q_len > 1 and e_len == q_len:
+            tri = torch.triu(torch.ones((q_len, e_len), device=device, dtype=torch.bool), diagonal=1)
+            e_logits = e_logits.masked_fill(tri.view(1, 1, q_len, e_len), float("-inf"))
+        logit_chunks.append(e_logits)
+        value_chunks.append(ev_exp)
+        cursor += e_len
 
     all_logits = torch.cat(logit_chunks, dim=-1)  # (B, H_q, Q, S_tot)
     all_values = torch.cat(value_chunks, dim=-2)  # (B, H_q, S_tot, D)
@@ -1927,9 +2006,12 @@ class TorchRaggedKVCache:
         *,
         compact_groups: dict[int, int] | None = None,
         use_sched_a: bool = False,
+        use_sched_b: bool = False,
+        use_sched_c3: bool = False,
         static_arena_cap: int | None = None,
         promote_min_depth: float = 0.0,
         backing_format: str | None = None,
+        backing_min_depth: float | None = None,
     ) -> None:
         self.profile = profile
         self.adapters = adapters
@@ -1937,14 +2019,23 @@ class TorchRaggedKVCache:
         self.budget = budget if budget is not None else EngineBudget()
         self.promote_min_depth = float(promote_min_depth)
         self.backing_format = str(backing_format if backing_format is not None else self.budget.raw_backing_format)
+        self.backing_min_depth = float(
+            self.budget.raw_backing_min_depth if backing_min_depth is None else backing_min_depth
+        )
 
+        sched_cfg = str(getattr(self.budget, "semigroup_schedule", "none")).lower()
         if compact_groups is not None:
             grp_map = dict(compact_groups)
-        elif use_sched_a:
+        elif use_sched_c3 or sched_cfg in ("c3", "sched_c3"):
+            grp_map = default_sched_c3_groups(profile)
+        elif use_sched_b or sched_cfg in ("b", "sched_b"):
+            grp_map = default_sched_b_groups(profile)
+        elif use_sched_a or sched_cfg in ("a", "sched_a"):
             grp_map = default_sched_a_groups(profile)
         else:
             grp_map = {lid: 1 for lid in profile.kv_source_layers}
 
+        denom_d = float(max(1, profile.logical_num_layers - 1))
         self.layer_states: dict[int, _LayerRaggedState] = {
             lid: _LayerRaggedState(
                 layer_id=lid,
@@ -1956,7 +2047,7 @@ class TorchRaggedKVCache:
                 hysteresis_ttl=self.budget.hysteresis_ttl_steps,
                 breaker_thresh=self.budget.breaker_attention_threshold,
                 breaker_consecutive=self.budget.breaker_consecutive_steps,
-                backing_format=self.backing_format,
+                backing_format=(self.backing_format if (float(lid) / denom_d) >= self.backing_min_depth else "none"),
                 compact_group=grp_map.get(lid, 1),
                 static_arena_cap=static_arena_cap,
             )
@@ -1987,6 +2078,8 @@ class TorchRaggedKVCache:
         """Return CPU raw backing telemetry (actual MB vs BF16-equivalent MB & compression ratio)."""
         total_b = self.raw_backing_bytes()
         n_blks = sum(len(st.raw_backing) for st in self.layer_states.values())
+        active_layers = sum(1 for st in self.layer_states.values() if st.backing_format != "none")
+        total_layers = len(self.layer_states)
         bf16_b = 0
         for st in self.layer_states.values():
             for rb in st.raw_backing.values():
@@ -1994,13 +2087,19 @@ class TorchRaggedKVCache:
                     bf16_b += rb.k8v4_cpu.bf16_equiv_bytes + int(rb.positions.numel() * rb.positions.element_size())
                 else:
                     bf16_b += rb.nbytes()
+        full_bf16_b = int(round(float(bf16_b) * float(total_layers) / float(max(1, active_layers)))) if active_layers > 0 else 0
         return {
             "format": self.backing_format,
+            "backing_min_depth": round(self.backing_min_depth, 3),
+            "active_backing_layers": active_layers,
+            "total_kv_layers": total_layers,
             "num_blocks": n_blks,
             "total_bytes": total_b,
             "total_mb": round(total_b / (1024.0 * 1024.0), 3),
             "bf16_equiv_mb": round(bf16_b / (1024.0 * 1024.0), 3),
+            "full_all_layer_bf16_mb": round(full_bf16_b / (1024.0 * 1024.0), 3),
             "compression_ratio": round(float(bf16_b) / float(max(1, total_b)), 3),
+            "effective_ram_compression_ratio": round(float(full_bf16_b) / float(max(1, total_b)), 3),
         }
 
     def set_compressed_background_gate(self, gate_bias: float) -> None:
@@ -2157,7 +2256,12 @@ class TorchRaggedKVCache:
         promoted_map: dict[int, list[int]] = {}
 
         if use_dispersed_quota:
-            active_lids = [lid for lid in lids if (float(lid) / denom_depth) >= self.promote_min_depth]
+            active_lids = [
+                lid
+                for lid in lids
+                if (float(lid) / denom_depth) >= self.promote_min_depth
+                and self.layer_states[lid].backing_format != "none"
+            ]
             n_active = max(1, len(active_lids))
             per_layer_k = (
                 int(k_raw_per_layer)
@@ -2170,7 +2274,7 @@ class TorchRaggedKVCache:
                 recent_blocks = max(1, st.recent_window_tokens // st.block_size)
                 recent_start = max(0, len(st.descriptors) - recent_blocks)
                 d_l = float(lid) / denom_depth
-                if d_l < self.promote_min_depth or per_layer_k <= 0:
+                if d_l < self.promote_min_depth or st.backing_format == "none" or per_layer_k <= 0:
                     promote_set: set[int] = set()
                 else:
                     chosen = select_dispersed_quota_blocks(
@@ -2196,7 +2300,7 @@ class TorchRaggedKVCache:
                     for lid in lids:
                         st = self.layer_states[lid]
                         for bid in promote_plan[lid]:
-                            if bid not in st.raw_resident:
+                            if bid not in st.raw_resident and bid in st.raw_backing:
                                 raw = st.raw_backing[bid]
                                 rk, rv = raw.materialize(device=dev_obj, dtype=res_dtype)
                                 rp = raw.positions.to(device=dev_obj, non_blocking=True)
@@ -2205,20 +2309,20 @@ class TorchRaggedKVCache:
                                 staged[(lid, bid)] = (rk, rv, rp, ev)
                 for lid in lids:
                     st = self.layer_states[lid]
+                    kept_bids: list[int] = []
                     for bid in promote_plan[lid]:
                         item = staged.get((lid, bid))
                         if item is not None:
                             rk, rv, rp, ev = item
                             compute_stream.wait_event(ev)
                             st.raw_resident[bid] = (rk, rv, rp)
-                        st.promote_to_raw(bid, device=dev_obj)
-                    promoted_map[lid] = promote_plan[lid]
+                        if st.promote_to_raw(bid, device=dev_obj):
+                            kept_bids.append(bid)
+                    promoted_map[lid] = kept_bids
             else:
                 for lid in lids:
                     st = self.layer_states[lid]
-                    for bid in promote_plan[lid]:
-                        st.promote_to_raw(bid, device=device)
-                    promoted_map[lid] = promote_plan[lid]
+                    promoted_map[lid] = [bid for bid in promote_plan[lid] if st.promote_to_raw(bid, device=device)]
             return promoted_map
 
         # Classic v0.1/v0.2 KKT Water-Filling path (preserved for full backwards compatibility)
@@ -2240,7 +2344,7 @@ class TorchRaggedKVCache:
             recent_start = max(0, len(st.descriptors) - recent_blocks)
             d_l = float(lid) / denom_depth
             promote_set = set()
-            if d_l >= self.promote_min_depth:
+            if d_l >= self.promote_min_depth and st.backing_format != "none":
                 for bid in range(n_blocks):
                     if bid >= recent_start:
                         continue
@@ -2251,7 +2355,5 @@ class TorchRaggedKVCache:
             for bid in list(st._raw_bids):
                 if bid < recent_start and bid not in promote_set:
                     st.demote_to_tier2(bid)
-            for bid in sorted(promote_set):
-                st.promote_to_raw(bid, device=device)
-            promoted_map[lid] = sorted(promote_set)
+            promoted_map[lid] = [bid for bid in sorted(promote_set) if st.promote_to_raw(bid, device=device)]
         return promoted_map

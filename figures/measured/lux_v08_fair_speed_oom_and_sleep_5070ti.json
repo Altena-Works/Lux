@@ -1,0 +1,444 @@
+{
+  "hardware": "RTX 5070 Ti 16 GiB (GPU 1, no 0.96 memory cap)",
+  "units": "GiB (bytes / 1024^3)",
+  "qwen35_speed_and_oom": {
+    "box_xray_reference": {
+      "hw": "rtx5070ti",
+      "vram_gib": 16.0,
+      "bw_gbs": 896.0,
+      "weights_gb_bf16": 9.3,
+      "kv_kb_per_tok_bf16": 32.0,
+      "weights_only_ceiling_tok_s": 96.1,
+      "kv_crossover_tokens": 284416
+    },
+    "scaling_rows": [
+      {
+        "tokens": 1024,
+        "box_xray_fullkv_ceiling_tok_s": 96.01,
+        "box_xray_zero_kv_ceiling_tok_s": 96.34,
+        "box_xray_max_pure_kv_speedup_x": 1.004,
+        "full_kv_python": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 8.9,
+          "tok_s": 28.11
+        },
+        "full_kv_cudagraph_k1": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 9.12,
+          "tok_s": 67.36,
+          "hbm_efficiency_pct": 70.2
+        },
+        "lux_v08_cudagraph_k1": {
+          "oom": false,
+          "peak_vram_gib": 9.14,
+          "tok_s": 66.34,
+          "hbm_efficiency_pct": 68.9,
+          "resident_slots": 364.0,
+          "pure_kv_speedup_vs_fullkv_cg": 0.985,
+          "within_box_xray_pure_kv_ceiling": true,
+          "total_speedup_vs_fullkv_py": 2.36
+        }
+      },
+      {
+        "tokens": 4096,
+        "box_xray_fullkv_ceiling_tok_s": 95.01,
+        "box_xray_zero_kv_ceiling_tok_s": 96.34,
+        "box_xray_max_pure_kv_speedup_x": 1.014,
+        "full_kv_python": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 9.49,
+          "tok_s": 27.92
+        },
+        "full_kv_cudagraph_k1": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 9.88,
+          "tok_s": 56.79,
+          "hbm_efficiency_pct": 59.8
+        },
+        "lux_v08_cudagraph_k1": {
+          "oom": false,
+          "peak_vram_gib": 9.77,
+          "tok_s": 66.49,
+          "hbm_efficiency_pct": 69.0,
+          "resident_slots": 463.0,
+          "pure_kv_speedup_vs_fullkv_cg": 1.171,
+          "within_box_xray_pure_kv_ceiling": false,
+          "total_speedup_vs_fullkv_py": 2.38
+        }
+      },
+      {
+        "tokens": 16384,
+        "box_xray_fullkv_ceiling_tok_s": 91.2,
+        "box_xray_zero_kv_ceiling_tok_s": 96.34,
+        "box_xray_max_pure_kv_speedup_x": 1.056,
+        "full_kv_python": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 10.17,
+          "tok_s": 20.78
+        },
+        "full_kv_cudagraph_k1": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 11.09,
+          "tok_s": 35.51,
+          "hbm_efficiency_pct": 38.9
+        },
+        "lux_v08_cudagraph_k1": {
+          "oom": false,
+          "peak_vram_gib": 10.26,
+          "tok_s": 66.5,
+          "hbm_efficiency_pct": 69.0,
+          "resident_slots": 478.0,
+          "pure_kv_speedup_vs_fullkv_cg": 1.873,
+          "within_box_xray_pure_kv_ceiling": false,
+          "total_speedup_vs_fullkv_py": 3.2
+        }
+      },
+      {
+        "tokens": 32768,
+        "box_xray_fullkv_ceiling_tok_s": 86.58,
+        "box_xray_zero_kv_ceiling_tok_s": 96.34,
+        "box_xray_max_pure_kv_speedup_x": 1.113,
+        "full_kv_python": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 12.03,
+          "tok_s": 13.51
+        },
+        "full_kv_cudagraph_k1": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 13.01,
+          "tok_s": 23.66,
+          "hbm_efficiency_pct": 27.3
+        },
+        "lux_v08_cudagraph_k1": {
+          "oom": false,
+          "peak_vram_gib": 10.9,
+          "tok_s": 66.43,
+          "hbm_efficiency_pct": 69.0,
+          "resident_slots": 498.0,
+          "pure_kv_speedup_vs_fullkv_cg": 2.808,
+          "within_box_xray_pure_kv_ceiling": false,
+          "total_speedup_vs_fullkv_py": 4.92
+        }
+      },
+      {
+        "tokens": 49152,
+        "box_xray_fullkv_ceiling_tok_s": 82.41,
+        "box_xray_zero_kv_ceiling_tok_s": 96.34,
+        "box_xray_max_pure_kv_speedup_x": 1.169,
+        "full_kv_python": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 14.05,
+          "tok_s": 0.76
+        },
+        "full_kv_cudagraph_k1": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 15.09,
+          "tok_s": 4.93,
+          "hbm_efficiency_pct": 6.0
+        },
+        "lux_v08_cudagraph_k1": {
+          "oom": false,
+          "peak_vram_gib": 11.55,
+          "tok_s": 66.48,
+          "hbm_efficiency_pct": 69.0,
+          "resident_slots": 518.0,
+          "pure_kv_speedup_vs_fullkv_cg": 13.484,
+          "within_box_xray_pure_kv_ceiling": false,
+          "total_speedup_vs_fullkv_py": 87.47
+        }
+      },
+      {
+        "tokens": 65536,
+        "box_xray_fullkv_ceiling_tok_s": 78.62,
+        "box_xray_zero_kv_ceiling_tok_s": 96.34,
+        "box_xray_max_pure_kv_speedup_x": 1.226,
+        "full_kv_python": {
+          "oom": false,
+          "exceeds_16gib": true,
+          "peak_vram_gib": 16.07,
+          "tok_s": 0.55
+        },
+        "full_kv_cudagraph_k1": {
+          "oom": true,
+          "exceeds_16gib": true,
+          "peak_vram_gib": 16.0,
+          "tok_s": null
+        },
+        "lux_v08_cudagraph_k1": {
+          "oom": false,
+          "peak_vram_gib": 12.06,
+          "tok_s": 66.43,
+          "hbm_efficiency_pct": 69.0,
+          "resident_slots": 538.0,
+          "pure_kv_speedup_vs_fullkv_cg": null,
+          "within_box_xray_pure_kv_ceiling": null,
+          "total_speedup_vs_fullkv_py": 120.79
+        }
+      },
+      {
+        "tokens": 98304,
+        "box_xray_fullkv_ceiling_tok_s": 71.99,
+        "box_xray_zero_kv_ceiling_tok_s": 96.34,
+        "box_xray_max_pure_kv_speedup_x": 1.338,
+        "full_kv_python": {
+          "oom": true,
+          "exceeds_16gib": true,
+          "peak_vram_gib": 16.0,
+          "tok_s": null
+        },
+        "full_kv_cudagraph_k1": {
+          "oom": true,
+          "exceeds_16gib": true,
+          "peak_vram_gib": 16.0,
+          "tok_s": null,
+          "skipped_after_smaller_oom": true
+        },
+        "lux_v08_cudagraph_k1": {
+          "oom": false,
+          "peak_vram_gib": 12.07,
+          "tok_s": 66.51,
+          "hbm_efficiency_pct": 69.0,
+          "resident_slots": 578.0,
+          "pure_kv_speedup_vs_fullkv_cg": null,
+          "within_box_xray_pure_kv_ceiling": null,
+          "total_speedup_vs_fullkv_py": null
+        }
+      }
+    ],
+    "non_verbatim_speculative": {
+      "prompt_tokens": 6135,
+      "k1_tok_s": 66.41,
+      "spec_k4_8_tok_s": 72.89,
+      "accept_rate_pct": 16.7,
+      "mean_tokens_per_pass": 1.33,
+      "matches_lux_k1_tokens": false,
+      "speedup_vs_lux_k1": 1.1,
+      "generated_text": "Michael Fitzpatrick formed the band Fitz and the Fanzine in 2009 after meeting saxophonist James King and assembling the rest of the group through phone calls. "
+    },
+    "extractive_verbatim_speculative": {
+      "prompt_tokens": 6121,
+      "k1_tok_s": 64.78,
+      "spec_k4_8_tok_s": 60.36,
+      "accept_rate_pct": 12.5,
+      "mean_tokens_per_pass": 1.2,
+      "matches_lux_k1_tokens": true,
+      "speedup_vs_lux_k1": 0.93,
+      "generated_text": "Fitz and Fitz and Fitz"
+    }
+  },
+  "qwen35_1m_total_kv_accounting": {
+    "tokens": 1052708,
+    "bf16_full_kv_gib": 32.126,
+    "gpu_resident_mean_slots": 1749.0,
+    "gpu_resident_slot_ratio_x": 601.9,
+    "gpu_kv_arena_gib": 0.12,
+    "cpu_k8v4_backing_gib": 6.557,
+    "cpu_compressed_leaf_records_gib": 2.518,
+    "semigroup_parent_records_gib": 0.049,
+    "total_host_plus_gpu_kv_gib": 9.243,
+    "total_host_plus_gpu_kv_ratio_x": 3.48
+  },
+  "qwen35_disjoint_anchor_sleep": {
+    "disjoint_anchor_verified": true,
+    "n_code_train": 3,
+    "n_code_heldout": 3,
+    "n_anchor_train": 4,
+    "n_anchor_heldout": 4,
+    "cycles": [
+      {
+        "cycle": 0,
+        "code_heldout_kl": 0.611,
+        "anchor_train_kl": 0.4588,
+        "anchor_heldout_kl": 0.3878
+      },
+      {
+        "cycle": 1,
+        "elapsed_s": 10.25,
+        "rolled_back": false,
+        "code_heldout_kl": 0.6089,
+        "anchor_train_kl": 0.4608,
+        "anchor_heldout_kl": 0.3924
+      },
+      {
+        "cycle": 2,
+        "elapsed_s": 9.68,
+        "rolled_back": false,
+        "code_heldout_kl": 0.6077,
+        "anchor_train_kl": 0.4619,
+        "anchor_heldout_kl": 0.4
+      },
+      {
+        "cycle": 3,
+        "elapsed_s": 9.94,
+        "rolled_back": false,
+        "code_heldout_kl": 0.6063,
+        "anchor_train_kl": 0.4636,
+        "anchor_heldout_kl": 0.3932
+      }
+    ]
+  },
+  "qwen25_3b_true_oom_and_speed": {
+    "model_id": "Qwen/Qwen2.5-3B-Instruct",
+    "calibration_source": "synthetic_non_benchmark_prose",
+    "box_xray_reference": {
+      "hw": "rtx5070ti",
+      "vram_gib": 16.0,
+      "bw_gbs": 896.0,
+      "weights_gb_bf16": 6.2,
+      "kv_kb_per_tok_bf16": 36.0,
+      "weights_only_ceiling_tok_s": 145.2,
+      "kv_crossover_tokens": 167423
+    },
+    "scaling_rows": [
+      {
+        "tokens": 4096,
+        "box_xray_fullkv_ceiling_tok_s": 141.16,
+        "box_xray_zero_kv_ceiling_tok_s": 144.52,
+        "box_xray_max_pure_kv_speedup_x": 1.024,
+        "full_kv_python": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 6.28,
+          "tok_s": 28.38
+        },
+        "full_kv_cudagraph_k1": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 6.63,
+          "tok_s": 41.67,
+          "hbm_efficiency_pct": 29.5
+        },
+        "lux_v08_cudagraph_k1": {
+          "oom": false,
+          "peak_vram_gib": 6.62,
+          "tok_s": 65.29,
+          "hbm_efficiency_pct": 45.2,
+          "resident_slots": 343.0,
+          "pure_kv_speedup_vs_fullkv_cg": 1.567,
+          "within_box_xray_pure_kv_ceiling": false
+        }
+      },
+      {
+        "tokens": 32768,
+        "box_xray_fullkv_ceiling_tok_s": 121.42,
+        "box_xray_zero_kv_ceiling_tok_s": 144.52,
+        "box_xray_max_pure_kv_speedup_x": 1.19,
+        "full_kv_python": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 7.89,
+          "tok_s": 9.88
+        },
+        "full_kv_cudagraph_k1": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 10.14,
+          "tok_s": 8.89,
+          "hbm_efficiency_pct": 7.3
+        },
+        "lux_v08_cudagraph_k1": {
+          "oom": false,
+          "peak_vram_gib": 7.68,
+          "tok_s": 65.08,
+          "hbm_efficiency_pct": 45.0,
+          "resident_slots": 378.0,
+          "pure_kv_speedup_vs_fullkv_cg": 7.321,
+          "within_box_xray_pure_kv_ceiling": false
+        }
+      },
+      {
+        "tokens": 65536,
+        "box_xray_fullkv_ceiling_tok_s": 104.68,
+        "box_xray_zero_kv_ceiling_tok_s": 144.52,
+        "box_xray_max_pure_kv_speedup_x": 1.381,
+        "full_kv_python": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 10.88,
+          "tok_s": 4.58
+        },
+        "full_kv_cudagraph_k1": {
+          "oom": false,
+          "exceeds_16gib": false,
+          "peak_vram_gib": 14.25,
+          "tok_s": 4.69,
+          "hbm_efficiency_pct": 4.5
+        },
+        "lux_v08_cudagraph_k1": {
+          "oom": false,
+          "peak_vram_gib": 8.89,
+          "tok_s": 63.91,
+          "hbm_efficiency_pct": 44.2,
+          "resident_slots": 418.0,
+          "pure_kv_speedup_vs_fullkv_cg": 13.626,
+          "within_box_xray_pure_kv_ceiling": false
+        }
+      },
+      {
+        "tokens": 131072,
+        "box_xray_fullkv_ceiling_tok_s": 82.06,
+        "box_xray_zero_kv_ceiling_tok_s": 144.52,
+        "box_xray_max_pure_kv_speedup_x": 1.761,
+        "full_kv_python": {
+          "oom": false,
+          "exceeds_16gib": true,
+          "peak_vram_gib": 15.97,
+          "tok_s": 0.29
+        },
+        "full_kv_cudagraph_k1": {
+          "oom": true,
+          "exceeds_16gib": true,
+          "peak_vram_gib": 16.0,
+          "tok_s": null
+        },
+        "lux_v08_cudagraph_k1": {
+          "oom": false,
+          "peak_vram_gib": 11.15,
+          "tok_s": 64.99,
+          "hbm_efficiency_pct": 45.0,
+          "resident_slots": 498.0,
+          "pure_kv_speedup_vs_fullkv_cg": null,
+          "within_box_xray_pure_kv_ceiling": null
+        }
+      },
+      {
+        "tokens": 262144,
+        "box_xray_fullkv_ceiling_tok_s": 57.3,
+        "box_xray_zero_kv_ceiling_tok_s": 144.52,
+        "box_xray_max_pure_kv_speedup_x": 2.522,
+        "full_kv_python": {
+          "oom": true,
+          "exceeds_16gib": true,
+          "peak_vram_gib": 16.0,
+          "tok_s": null
+        },
+        "full_kv_cudagraph_k1": {
+          "oom": true,
+          "exceeds_16gib": true,
+          "peak_vram_gib": 16.0,
+          "tok_s": null,
+          "skipped_after_smaller_oom": true
+        },
+        "lux_v08_cudagraph_k1": {
+          "oom": false,
+          "peak_vram_gib": 11.18,
+          "tok_s": 64.87,
+          "hbm_efficiency_pct": 44.9,
+          "resident_slots": 658.0,
+          "pure_kv_speedup_vs_fullkv_cg": null,
+          "within_box_xray_pure_kv_ceiling": null
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,367 @@
+{
+  "meta": {
+    "gpu": "NVIDIA GeForce RTX 5070 Ti",
+    "version": "v0.8.0-cyclic-pmi",
+    "elapsed_s": 378.5
+  },
+  "lbv2_std": {
+    "summary": {
+      "raw_gen": {
+        "acc_pct": 33.33,
+        "correct": 4,
+        "total": 12,
+        "choice_dist": {
+          "A": 3,
+          "B": 3,
+          "C": 3,
+          "D": 3
+        }
+      },
+      "prefixed_direct": {
+        "acc_pct": 25.0,
+        "correct": 3,
+        "total": 12,
+        "choice_dist": {
+          "A": 2,
+          "B": 2,
+          "C": 1,
+          "D": 7
+        }
+      },
+      "pmi_070": {
+        "acc_pct": 25.0,
+        "correct": 3,
+        "total": 12,
+        "choice_dist": {
+          "A": 4,
+          "B": 1,
+          "C": 3,
+          "D": 4
+        }
+      },
+      "pmi_085": {
+        "acc_pct": 25.0,
+        "correct": 3,
+        "total": 12,
+        "choice_dist": {
+          "A": 5,
+          "B": 1,
+          "C": 3,
+          "D": 3
+        }
+      },
+      "cyclic_4shift": {
+        "acc_pct": 33.33,
+        "correct": 4,
+        "total": 12,
+        "choice_dist": {
+          "A": 2,
+          "B": 3,
+          "C": 3,
+          "D": 4
+        }
+      },
+      "cyclic_pmi_070": {
+        "acc_pct": 33.33,
+        "correct": 4,
+        "total": 12,
+        "choice_dist": {
+          "A": 3,
+          "B": 1,
+          "C": 3,
+          "D": 5
+        }
+      }
+    },
+    "rows": [
+      {
+        "id": "lbv2_66ebca1e5a",
+        "domain": "Single-Document QA",
+        "gt": "A",
+        "cyc_ms": 656.2,
+        "raw_gen": "D",
+        "prefixed_direct": "D",
+        "pmi_070": "D",
+        "pmi_085": "D",
+        "cyclic_4shift": "D",
+        "cyclic_pmi_070": "D"
+      },
+      {
+        "id": "lbv2_66eefa2f82",
+        "domain": "Single-Document QA",
+        "gt": "A",
+        "cyc_ms": 650.8,
+        "raw_gen": "A",
+        "prefixed_direct": "A",
+        "pmi_070": "A",
+        "pmi_085": "A",
+        "cyclic_4shift": "A",
+        "cyclic_pmi_070": "A"
+      },
+      {
+        "id": "lbv2_66f96115bb",
+        "domain": "Multi-Document QA",
+        "gt": "D",
+        "cyc_ms": 1241.9,
+        "raw_gen": "B",
+        "prefixed_direct": "D",
+        "pmi_070": "D",
+        "pmi_085": "D",
+        "cyclic_4shift": "B",
+        "cyclic_pmi_070": "D"
+      },
+      {
+        "id": "lbv2_66f95126bb",
+        "domain": "Multi-Document QA",
+        "gt": "C",
+        "cyc_ms": 590.0,
+        "raw_gen": "C",
+        "prefixed_direct": "A",
+        "pmi_070": "A",
+        "pmi_085": "A",
+        "cyclic_4shift": "C",
+        "cyclic_pmi_070": "A"
+      },
+      {
+        "id": "lbv2_66ec3a4682",
+        "domain": "Long In-context Learning",
+        "gt": "A",
+        "cyc_ms": 628.7,
+        "raw_gen": "C",
+        "prefixed_direct": "D",
+        "pmi_070": "C",
+        "pmi_085": "C",
+        "cyclic_4shift": "C",
+        "cyclic_pmi_070": "C"
+      },
+      {
+        "id": "lbv2_66ece35882",
+        "domain": "Long In-context Learning",
+        "gt": "C",
+        "cyc_ms": 580.5,
+        "raw_gen": "D",
+        "prefixed_direct": "D",
+        "pmi_070": "A",
+        "pmi_085": "A",
+        "cyclic_4shift": "D",
+        "cyclic_pmi_070": "A"
+      },
+      {
+        "id": "lbv2_671b1480bb",
+        "domain": "Long-dialogue History Understanding",
+        "gt": "A",
+        "cyc_ms": 562.3,
+        "raw_gen": "A",
+        "prefixed_direct": "D",
+        "pmi_070": "D",
+        "pmi_085": "D",
+        "cyclic_4shift": "A",
+        "cyclic_pmi_070": "D"
+      },
+      {
+        "id": "lbv2_671b1335bb",
+        "domain": "Long-dialogue History Understanding",
+        "gt": "C",
+        "cyc_ms": 542.2,
+        "raw_gen": "A",
+        "prefixed_direct": "D",
+        "pmi_070": "D",
+        "pmi_085": "A",
+        "cyclic_4shift": "D",
+        "cyclic_pmi_070": "D"
+      },
+      {
+        "id": "lbv2_66f3ad9382",
+        "domain": "Code Repository Understanding",
+        "gt": "C",
+        "cyc_ms": 713.6,
+        "raw_gen": "C",
+        "prefixed_direct": "C",
+        "pmi_070": "C",
+        "pmi_085": "C",
+        "cyclic_4shift": "C",
+        "cyclic_pmi_070": "C"
+      },
+      {
+        "id": "lbv2_6708a096bb",
+        "domain": "Code Repository Understanding",
+        "gt": "D",
+        "cyc_ms": 785.0,
+        "raw_gen": "B",
+        "prefixed_direct": "B",
+        "pmi_070": "B",
+        "pmi_085": "B",
+        "cyclic_4shift": "B",
+        "cyclic_pmi_070": "B"
+      },
+      {
+        "id": "lbv2_66ed2c8782",
+        "domain": "Long Structured Data Understanding",
+        "gt": "A",
+        "cyc_ms": 633.2,
+        "raw_gen": "D",
+        "prefixed_direct": "D",
+        "pmi_070": "C",
+        "pmi_085": "C",
+        "cyclic_4shift": "D",
+        "cyclic_pmi_070": "D"
+      },
+      {
+        "id": "lbv2_67062a63bb",
+        "domain": "Long Structured Data Understanding",
+        "gt": "C",
+        "cyc_ms": 631.0,
+        "raw_gen": "B",
+        "prefixed_direct": "B",
+        "pmi_070": "A",
+        "pmi_085": "A",
+        "cyclic_4shift": "B",
+        "cyclic_pmi_070": "C"
+      }
+    ]
+  },
+  "lbv2_ultra": {
+    "summary": {
+      "raw_gen": {
+        "acc_pct": 33.33,
+        "correct": 2,
+        "total": 6,
+        "choice_dist": {
+          "A": 2,
+          "B": 0,
+          "C": 1,
+          "D": 3
+        }
+      },
+      "prefixed_direct": {
+        "acc_pct": 33.33,
+        "correct": 2,
+        "total": 6,
+        "choice_dist": {
+          "A": 2,
+          "B": 0,
+          "C": 0,
+          "D": 4
+        }
+      },
+      "pmi_070": {
+        "acc_pct": 33.33,
+        "correct": 2,
+        "total": 6,
+        "choice_dist": {
+          "A": 3,
+          "B": 1,
+          "C": 0,
+          "D": 2
+        }
+      },
+      "pmi_085": {
+        "acc_pct": 16.67,
+        "correct": 1,
+        "total": 6,
+        "choice_dist": {
+          "A": 2,
+          "B": 1,
+          "C": 1,
+          "D": 2
+        }
+      },
+      "cyclic_4shift": {
+        "acc_pct": 33.33,
+        "correct": 2,
+        "total": 6,
+        "choice_dist": {
+          "A": 1,
+          "B": 0,
+          "C": 1,
+          "D": 4
+        }
+      },
+      "cyclic_pmi_070": {
+        "acc_pct": 33.33,
+        "correct": 2,
+        "total": 6,
+        "choice_dist": {
+          "A": 1,
+          "B": 2,
+          "C": 1,
+          "D": 2
+        }
+      }
+    },
+    "rows": [
+      {
+        "id": "lbv2_66ec31eb82",
+        "domain": "Single-Document QA",
+        "gt": "B",
+        "cyc_ms": 646.9,
+        "raw_gen": "D",
+        "prefixed_direct": "D",
+        "pmi_070": "D",
+        "pmi_085": "D",
+        "cyclic_4shift": "D",
+        "cyclic_pmi_070": "D"
+      },
+      {
+        "id": "lbv2_670646aebb",
+        "domain": "Multi-Document QA",
+        "gt": "B",
+        "cyc_ms": 781.7,
+        "raw_gen": "C",
+        "prefixed_direct": "D",
+        "pmi_070": "B",
+        "pmi_085": "B",
+        "cyclic_4shift": "D",
+        "cyclic_pmi_070": "B"
+      },
+      {
+        "id": "lbv2_66ed173482",
+        "domain": "Long In-context Learning",
+        "gt": "A",
+        "cyc_ms": 634.9,
+        "raw_gen": "A",
+        "prefixed_direct": "A",
+        "pmi_070": "A",
+        "pmi_085": "C",
+        "cyclic_4shift": "A",
+        "cyclic_pmi_070": "C"
+      },
+      {
+        "id": "lbv2_6719dc46bb",
+        "domain": "Long-dialogue History Understanding",
+        "gt": "B",
+        "cyc_ms": 596.0,
+        "raw_gen": "D",
+        "prefixed_direct": "D",
+        "pmi_070": "D",
+        "pmi_085": "D",
+        "cyclic_4shift": "D",
+        "cyclic_pmi_070": "D"
+      },
+      {
+        "id": "lbv2_66ec364482",
+        "domain": "Code Repository Understanding",
+        "gt": "D",
+        "cyc_ms": 734.0,
+        "raw_gen": "D",
+        "prefixed_direct": "D",
+        "pmi_070": "A",
+        "pmi_085": "A",
+        "cyclic_4shift": "D",
+        "cyclic_pmi_070": "A"
+      },
+      {
+        "id": "lbv2_6724c4aabb",
+        "domain": "Long Structured Data Understanding",
+        "gt": "B",
+        "cyc_ms": 635.7,
+        "raw_gen": "A",
+        "prefixed_direct": "A",
+        "pmi_070": "A",
+        "pmi_085": "A",
+        "cyclic_4shift": "C",
+        "cyclic_pmi_070": "B"
+      }
+    ]
+  }
+}

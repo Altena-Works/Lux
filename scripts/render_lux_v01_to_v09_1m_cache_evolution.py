@@ -150,9 +150,16 @@ def main() -> None:
     ax0 = axes[0]
     _style_ax(ax0, "A. Parent / Resident GPU Slot Ratio (Higher ↑)", "GPU Slot Compression vs Full-KV (×)")
     bars0 = ax0.bar(x, ratios, width=0.66, color=colors, edgecolor=edge_colors, linewidth=0.9, zorder=3)
-    ax0.set_ylim(0, 775)
+    ax0.set_ylim(0, 820)
     ax0.axhline(v04_ratio, color="#64748b", linestyle=":", linewidth=1.0, zorder=2)
     ax0.text(-0.4, v04_ratio - 14, f"v0.4–v0.7†\n({v04_ratio:.0f}×)", fontsize=7.2, color="#475569", ha="left", va="top")
+    ax0.axvline(6.5, color="#334155", linestyle="--", linewidth=1.35, zorder=4)
+    ax0.text(
+        6.64, 795, "box-xray-based\nmethodology (v0.8+) →",
+        fontsize=7.0, fontweight="bold", color="#334155", ha="left", va="top",
+        bbox=dict(boxstyle="square,pad=0.22", facecolor="#f8fafc", edgecolor="#94a3b8", lw=0.8),
+        zorder=5,
+    )
 
     for i, (b, val) in enumerate(zip(bars0, ratios)):
         lbl = f"{val:.0f}×*" if i == 0 else f"{val:.0f}×"
@@ -165,10 +172,10 @@ def main() -> None:
 
     ax0.annotate(
         "v0.9 All 8/8L Retained:\nParent 256× (C=16) / 512× (C=32)\n(Leaf summaries: 16× / 32×)",
-        xy=(9.0, ratios[9] + 42), xytext=(3.4, 650),
-        fontsize=7.5, fontweight="bold", color="#065f46", ha="center",
-        bbox=dict(boxstyle="round,pad=0.32", facecolor="#ecfdf5", edgecolor="#6ee7b7", lw=0.9),
-        arrowprops=dict(arrowstyle="->", color="#059669", lw=1.2, connectionstyle="arc3,rad=-0.22"),
+        xy=(9.0, ratios[9] + 42), xytext=(2.8, 630),
+        fontsize=7.3, fontweight="bold", color="#065f46", ha="center",
+        bbox=dict(boxstyle="round,pad=0.30", facecolor="#ecfdf5", edgecolor="#6ee7b7", lw=0.9),
+        arrowprops=dict(arrowstyle="->", color="#059669", lw=1.2, connectionstyle="arc3,rad=-0.20"),
     )
 
     # Panel B: Resident GPU KV Slots / Layer (Log Scale)
@@ -179,6 +186,13 @@ def main() -> None:
     ax1.set_ylim(600, 3_600_000)
     ax1.axhline(1_052_708, color="#b91c1c", linestyle="--", linewidth=1.2, zorder=2)
     ax1.text(0.1, 1_280_000, "Original Full-KV = 1,052,708 slots (OOM >16 GiB)", fontsize=7.4, fontweight="bold", color="#b91c1c", ha="left", va="bottom")
+    ax1.axvline(6.5, color="#334155", linestyle="--", linewidth=1.35, zorder=4)
+    ax1.text(
+        6.64, 580_000, "box-xray-based\n(v0.8+) →",
+        fontsize=7.0, fontweight="bold", color="#334155", ha="left", va="top",
+        bbox=dict(boxstyle="square,pad=0.22", facecolor="#f8fafc", edgecolor="#94a3b8", lw=0.8),
+        zorder=5,
+    )
 
     for i, (b, val) in enumerate(zip(bars1, slots)):
         lbl = f"{val/1000:.0f}K*" if i == 0 else (f"{val/1000:.1f}K" if val >= 10000 else f"{val:,.0f}")
@@ -190,9 +204,9 @@ def main() -> None:
         )
     ax1.annotate(
         "v0.9 2-Stage Hierarchy:\n4,096 / 2,048 parent slots\n(+ 65.5K / 32.8K leaf slots)",
-        xy=(8.5, slots[8] * 2.2), xytext=(5.6, 105_000),
-        fontsize=7.6, fontweight="bold", color="#065f46", ha="center",
-        bbox=dict(boxstyle="round,pad=0.32", facecolor="#ecfdf5", edgecolor="#6ee7b7", lw=0.9),
+        xy=(8.5, slots[8] * 2.2), xytext=(3.1, 145_000),
+        fontsize=7.4, fontweight="bold", color="#065f46", ha="center",
+        bbox=dict(boxstyle="round,pad=0.30", facecolor="#ecfdf5", edgecolor="#6ee7b7", lw=0.9),
         arrowprops=dict(arrowstyle="->", color="#059669", lw=1.2, connectionstyle="arc3,rad=-0.16"),
     )
 
@@ -202,9 +216,16 @@ def main() -> None:
     ax2.bar(x, backing_gib, width=0.66, color=colors, edgecolor=edge_colors, linewidth=0.9, zorder=3, label="CPU Raw Backing (BF16 / k8v4 / TQ4 / TQ3)")
     ax2.bar(x, leaves_arr, width=0.66, bottom=backing_gib, color="#fbbf24", edgecolor="#92400e", linewidth=0.7, zorder=3, label="Leaf Summaries (CPU v0.8 / GPU v0.9)")
     ax2.bar(x, gpu_arr, width=0.66, bottom=[b + l for b, l in zip(backing_gib, leaves_arr)], color="#93c5fd", edgecolor="#1e3a8a", linewidth=0.6, zorder=3, label="GPU Arena / Parent Summaries")
-    ax2.set_ylim(0, 44.5)
+    ax2.set_ylim(0, 46.5)
     ax2.axhline(32.0, color="#b45309", linestyle="--", linewidth=1.0, zorder=2)
     ax2.text(9.35, 32.7, "32 GiB BF16", fontsize=7.2, fontweight="bold", color="#b45309", ha="right")
+    ax2.axvline(6.5, color="#334155", linestyle="--", linewidth=1.35, zorder=4)
+    ax2.text(
+        6.64, 30.8, "box-xray-based\n(v0.8+) →",
+        fontsize=7.0, fontweight="bold", color="#334155", ha="left", va="top",
+        bbox=dict(boxstyle="square,pad=0.22", facecolor="#f8fafc", edgecolor="#94a3b8", lw=0.8),
+        zorder=5,
+    )
 
     for i, tot in enumerate(total_gib):
         ax2.text(
@@ -215,25 +236,32 @@ def main() -> None:
         )
 
     ax2.annotate(
-        f"v0.9 All 8/8L (0 Shallow Drop):\n"
-        f"C=16 TQ4: {r9_c16['host_plus_gpu_total_8l_gib']:.2f} GiB ({r9_c16['total_compression_vs_bf16_x']:.2f}×)\n"
-        f"C=32 TQ3: {r9_c32['host_plus_gpu_total_8l_gib']:.2f} GiB ({r9_c32['total_compression_vs_bf16_x']:.2f}×)",
-        xy=(9.0, total_gib[9] + 2.8), xytext=(6.2, 23.8),
-        fontsize=7.4, fontweight="bold", color="#065f46", ha="center",
-        bbox=dict(boxstyle="round,pad=0.32", facecolor="#ecfdf5", edgecolor="#6ee7b7", lw=0.9),
-        arrowprops=dict(arrowstyle="->", color="#059669", lw=1.2, connectionstyle="arc3,rad=-0.16"),
+        f"v0.9 All 8/8L (0 Drop):\n"
+        f"C=16 TQ4: {r9_c16['host_plus_gpu_total_8l_gib']:.2f}G ({r9_c16['total_compression_vs_bf16_x']:.2f}×)\n"
+        f"C=32 TQ3: {r9_c32['host_plus_gpu_total_8l_gib']:.2f}G ({r9_c32['total_compression_vs_bf16_x']:.2f}×)",
+        xy=(8.95, total_gib[9] + 2.6), xytext=(8.28, 20.5),
+        fontsize=6.4, fontweight="bold", color="#065f46", ha="center",
+        bbox=dict(boxstyle="round,pad=0.22", facecolor="#ecfdf5", edgecolor="#6ee7b7", lw=0.9),
+        arrowprops=dict(arrowstyle="->", color="#059669", lw=1.1, connectionstyle="arc3,rad=-0.10"),
+        zorder=6,
     )
-    ax2.legend(loc="upper right", fontsize=6.7, frameon=True, facecolor="#ffffff", edgecolor="#cbd5e1")
+    leg2 = ax2.legend(loc="upper right", fontsize=6.7, frameon=True, facecolor="#ffffff", framealpha=1.0, edgecolor="#cbd5e1")
+    leg2.set_zorder(10)
 
     fig.text(
-        0.052, 0.062,
+        0.052, 0.068,
         "*v0.1 reached 512K max (15.8× Leaf; 1.05M projected). †v0.5–v0.7 inherit v0.4 Sched A 1M GPU measurement. v0.8 Selective k8v4 discards 4/8 shallow layers.",
-        fontsize=7.6, color="#64748b", ha="left", va="center",
+        fontsize=7.5, color="#64748b", ha="left", va="center",
     )
     fig.text(
-        0.052, 0.028,
+        0.052, 0.042,
+        "Dashed divider (v0.7† | v0.8+): evaluation methodology realigned based on box-xray (full Host+GPU GiB accounting, hardware-ceiling & true-OOM rules; not apples-to-apples with pre-v0.8).",
+        fontsize=7.5, fontweight="bold", color="#334155", ha="left", va="center",
+    )
+    fig.text(
+        0.052, 0.017,
         "‡v0.9 1.05M values are real-tensor allocation accounting only (all 8/8 layers retained via quantized memory tiering); reading quality is verified up to 151K (C=16 TQ4) only.",
-        fontsize=7.6, color="#64748b", ha="left", va="center",
+        fontsize=7.5, color="#64748b", ha="left", va="center",
     )
 
     FIG_DIR.mkdir(parents=True, exist_ok=True)

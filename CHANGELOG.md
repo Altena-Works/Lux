@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.9.1 (2026-12-09)
+
+ライセンス移行専用のパッチリリースです（推論エンジン・アルゴリズム・実測ベンチマークに変更はありません）。
+
+### 変更
+- **ライセンスを標準汎用ライセンスへ移行 (`LICENSE`, `NOTICE`, `README.md`, `pyproject.toml`, `src/photon_r/__init__.py`)**：
+  - `LICENSE` を `PolyForm Noncommercial License 1.0.0`（SPDX: `PolyForm-Noncommercial-1.0.0`、公式標準文面・無改変）へ移行しました（`v0.9.1` 未満で配布済みの版は引き続き旧 `Lux (PHOTON-R) Noncommercial No-Fee License 1.2` が適用されます）。
+  - `NOTICE` を新設し、`Required Notice:` 行（著作権表示および富士通株式会社との非提携表示）、第三者特許・出願（存在する場合）の不表明・非許諾・商標表記、ベースモデル重み・Sidecar/Updated GGUF・`artifacts/`・`figures/measured/` の境界整理、および設計参照・研究帰属を明記しました。
+
 ## v0.9.0 (2026-12-08)
 
 `v0.8.0` 監査で露呈した未見 Held-Out 品質低下（非 OOM 97 問 `43.33`・対 Full `-11.25 pt`）を根本解消し、富士通 PHOTON（`arXiv:2512.20687`）着想の **PHOTON 2 階層半群マルチトークン合併（`C=16→1` スロット＋2 次キュムラント / Bessel-$I_0$ 背景参加＋KV ヘッド独立 Top-2K 局所展開、`tau_bg=0.0`）**、**全 8/8 層 Full-Attention 無破棄・24/24 層 GDN 常時無傷**、**`P3` GQA-Folded ゼロコピー CUDAGraph デコード**、および **独立オプション Native MTP + Hybrid PLD8/MTP3** を統合したリリースです。ベース重みは 100% 凍結で、全 86 件の CPU 自動テスト（密・疎・純合併の厳密因果チャンク Prefill、BF16 massive-key 上界保証、二重計上ゼロ、階層ルーティング一意性・リコール、MTP 境界検証を含む）を通過しています。

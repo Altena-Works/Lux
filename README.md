@@ -6,10 +6,10 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version v0.9.0 PHOTON 2-Tier" src="https://img.shields.io/badge/v0.9.0-PHOTON%202--Tier-0F766E?style=for-the-badge&labelColor=1A1714"></a>
+  <a href="CHANGELOG.md"><img alt="Version v0.9.1 PHOTON 2-Tier" src="https://img.shields.io/badge/v0.9.1-PHOTON%202--Tier-0F766E?style=for-the-badge&labelColor=1A1714"></a>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-7A6546?style=for-the-badge&labelColor=1A1714&logo=python&logoColor=F7EED4">
   <img alt="PyTorch CUDA / CPU" src="https://img.shields.io/badge/PyTorch-CUDA%20%2F%20CPU-7A6546?style=for-the-badge&labelColor=1A1714&logo=pytorch&logoColor=F7EED4">
-  <a href="LICENSE"><img alt="License Noncommercial 1.2" src="https://img.shields.io/badge/License-Noncommercial%201.2-7A6546?style=for-the-badge&labelColor=1A1714"></a>
+  <a href="LICENSE"><img alt="License PolyForm-Noncommercial-1.0.0" src="https://img.shields.io/badge/License-PolyForm--Noncommercial--1.0.0-7A6546?style=for-the-badge&labelColor=1A1714"></a>
   <a href="docs/architecture_and_internals.md"><img alt="Docs Guide" src="https://img.shields.io/badge/Docs-Guide-7A6546?style=for-the-badge&labelColor=1A1714&logo=readthedocs&logoColor=F7EED4"></a>
   <a href="https://github.com/Altena-Works/Lux/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/Altena-Works/Lux/main?style=for-the-badge&labelColor=1A1714&color=7A6546"></a>
   <a href="https://github.com/sponsors/4ltena"><img alt="Sponsor 4ltena" src="https://img.shields.io/badge/Sponsor-4ltena-7A6546?style=for-the-badge&labelColor=1A1714&logo=githubsponsors&logoColor=F7EED4"></a>
@@ -152,4 +152,4 @@ pytest tests -q
 
 ## ライセンス
 
-[Lux (PHOTON-R) Noncommercial No-Fee License 1.2](LICENSE)（非商用・無償利用ライセンス）で公開しています。商用利用には別途事前の書面許諾が必要です。
+[PolyForm Noncommercial License 1.0.0](LICENSE)（SPDX: `PolyForm-Noncommercial-1.0.0`・非営利利用限定）で公開しています。著作権表示・富士通株式会社との非提携・第三者特許の非許諾・モデル重みおよび生成 GGUF の扱い・帰属表示の詳細は [NOTICE](NOTICE) を参照してください。商用利用など本ライセンスで許諾されない利用には、別途事前の書面許諾が必要です（`v0.9.1` 未満のリリースは旧 `Lux (PHOTON-R) Noncommercial No-Fee License 1.2` の下で配布されています）。

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lux-photon"
-version = "0.9.0"
+version = "0.9.1"
 description = "Lux (PHOTON-R): Non-destructive hierarchical Transformer retrofit and ultra-long-context inference engine"
 readme = "README.md"
 license = { file = "LICENSE" }

@@ -1,76 +1,131 @@
-# Lux (PHOTON-R) Noncommercial No-Fee License 1.2
+# PolyForm Noncommercial License 1.0.0
 
-Copyright (c) 2026 Altena-Works
+<https://polyformproject.org/licenses/noncommercial/1.0.0>
 
-## 1. Scope
+## Acceptance
 
-The covered material comprises the independently developed Lux (PHOTON-R) inference engine in this repository, including its non-destructive Transformer retrofit proxy, hierarchical KV compression runtime, calibration tools, GGUF dual-mode converter and manifest utilities, source code, and technical documentation, solely to the extent that the copyright holder has the authority to license such material.
+In order to get any license under these terms, you must agree
+to them as both strict obligations and conditions to all
+your licenses.
 
-This project is an independent implementation inspired by the published PHOTON research. It is not an official implementation of PHOTON and is not affiliated with, sponsored by, or endorsed by Fujitsu Limited or the authors of the original PHOTON research.
+## Copyright License
 
-## 2. Grant of Permission
+The licensor grants you a copyright license for the
+software to do everything you might do with the software
+that would otherwise infringe the licensor's copyright
+in it for any permitted purpose.  However, you may
+only distribute the software according to [Distribution
+License](#distribution-license) and make changes or new works
+based on the software according to [Changes and New Works
+License](#changes-and-new-works-license).
 
-Permission is granted to any person or organization to use, copy, modify, and redistribute the covered material and derivative versions worldwide for noncommercial purposes only, subject to the terms of this license.
+## Distribution License
 
-This license is granted free of charge, with no limits on duration, number of users, installations, or conversions, provided that its terms are complied with.
+The licensor grants you an additional copyright license
+to distribute copies of the software.  Your license
+to distribute covers distributing the software with
+changes and new works permitted by [Changes and New Works
+License](#changes-and-new-works-license).
 
-## 3. Permitted Noncommercial Use
+## Notices
 
-Permitted uses include personal use, independent research, academic research, education, experimentation, benchmarking, and nonprofit projects, provided that such activities are not directed toward commercial advantage or monetary compensation.
+You must ensure that anyone who gets a copy of any part of
+the software from you also gets a copy of these terms or the
+URL for them above, as well as copies of any plain-text lines
+beginning with `Required Notice:` that the licensor provided
+with the software.  For example:
 
-The receipt of ordinary academic salaries, scholarships, or noncommercial research grants does not, by itself, constitute commercial use.
+> Required Notice: Copyright Yoyodyne, Inc. (http://example.com)
 
-## 4. Commercial Use Restrictions
+## Changes and New Works License
 
-Use directed toward commercial advantage or monetary compensation is prohibited, including internal use for commercial operations, commercial product development, and commercially oriented research and development.
+The licensor grants you an additional copyright license to
+make changes and new works based on the software for any
+permitted purpose.
 
-You may not sell or rent the covered material or a derivative version, charge for their distribution or use, or require payment for access to them.
+## Patent License
 
-This prohibition includes, but is not limited to:
+The licensor grants you a patent license for the software that
+covers patent claims the licensor can license, or becomes able
+to license, that you would infringe by using the software.
 
-- Paid software products and applications.
-- Paid APIs, hosted inference services, and cloud services.
-- Paid model conversion services.
-- Commercial products or services incorporating the covered material.
-- Paid bundles providing access to the covered material or its conversion or inference functionality.
-- Internal use supporting commercial operations.
+## Noncommercial Purposes
 
-Commercial use requires separate prior written permission from the relevant copyright holder or holders.
+Any noncommercial purpose is a permitted purpose.
 
-## 5. Redistribution and Modifications
+## Personal Uses
 
-Any redistribution of the covered material or a derivative version must retain this copyright notice and the full text of this license.
+Personal use for research, experiment, and testing for
+the benefit of public knowledge, personal study, private
+entertainment, hobby projects, amateur pursuits, or religious
+observance, without any anticipated commercial application,
+is use for a permitted purpose.
 
-Modified versions must clearly identify themselves as modified versions.
+## Noncommercial Organizations
 
-No additional terms may be imposed that remove or weaken the noncommercial and no-fee restrictions applicable to the covered material.
+Use by any charitable organization, educational institution,
+public research organization, public safety or health
+organization, environmental protection organization,
+or government institution is use for a permitted purpose
+regardless of the source of funding or obligations resulting
+from the funding.
 
-## 6. Third-Party Materials and Model Weights
+## Fair Use
 
-The original PHOTON research, llama.cpp, PyTorch, Hugging Face Transformers, model weights, tokenizers, external dependencies, and other third-party materials are outside the scope of this license and remain subject to their respective licenses and applicable intellectual property rights.
+You may have "fair use" rights for the software under the
+law. These terms do not limit them.
 
-Nothing in this license restricts rights independently granted under third-party licenses.
+## No Other Rights
 
-Conversion or retrofitting of model weights into sidecar or updated GGUF formats does not, by itself, change the license governing those model weights or grant additional rights over them.
+These terms do not allow you to sublicense or transfer any of
+your licenses to anyone else, or prevent the licensor from
+granting licenses to anyone else.  These terms do not imply
+any other licenses.
 
-The use of the covered converter, calibration tools, and runtime remains subject to this license.
+## Patent Defense
 
-## 7. Intellectual Property Rights
+If you make any written claim that the software infringes or
+contributes to infringement of any patent, your patent license
+for the software granted under these terms ends immediately. If
+your company makes such a claim, your patent license ends
+immediately for work on behalf of your company.
 
-All rights not expressly granted under this license are reserved.
+## Violations
 
-This license does not grant any express or implied patent or trademark rights, nor does it grant any rights in intellectual property belonging to Fujitsu Limited, the authors of the original PHOTON research, or other third parties.
+The first time you are notified in writing that you have
+violated any of these terms, or done anything with the software
+not covered by your licenses, your licenses can nonetheless
+continue if you come into full compliance with these terms,
+and take practical steps to correct past violations, within
+32 days of receiving notice.  Otherwise, all your licenses
+end immediately.
 
-Users are responsible for obtaining any additional permissions required for their intended use.
+## No Liability
 
-## 8. Termination
+***As far as the law allows, the software comes as is, without
+any warranty or condition, and the licensor will not be liable
+to you for any damages arising out of these terms or the use
+or nature of the software, under any kind of legal claim.***
 
-The permissions granted under this license terminate automatically for any licensee who violates its terms.
+## Definitions
 
-Termination does not affect the rights of other licensees who remain in compliance with this license.
+The **licensor** is the individual or entity offering these
+terms, and the **software** is the software the licensor makes
+available under these terms.
 
-## 9. Disclaimer of Warranty and Limitation of Liability
+**You** refers to the individual or entity agreeing to these
+terms.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+**Your company** is any legal entity, sole proprietorship,
+or other kind of organization that you work for, plus all
+organizations that have control over, are under the control of,
+or are under common control with that organization.  **Control**
+means ownership of substantially all the assets of an entity,
+or the power to direct its management and policies by vote,
+contract, or otherwise.  Control can be direct or indirect.
 
-TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT HOLDERS AND CONTRIBUTORS WILL NOT BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE, WHETHER IN CONTRACT, TORT, OR OTHERWISE.
+**Your licenses** are all the licenses granted to you for the
+software under these terms.
+
+**Use** means anything you do with the software requiring one
+of your licenses.

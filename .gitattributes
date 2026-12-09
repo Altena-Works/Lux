@@ -1,0 +1,4 @@
+# Preserve LF byte-for-byte for Aeneas extraction SHA-256 manifest verification
+crates/lux-verified-core/src/**/*.rs text eol=lf
+formal/Lux/Rust/*.lean text eol=lf
+formal/Lux/Rust/MANIFEST.sha256 text eol=lf

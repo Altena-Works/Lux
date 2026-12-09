@@ -27,3 +27,9 @@ Thumbs.db
 .agents/
 .project-notes/
 AGENTS.md
+
+# Rust build output
+/target/
+
+# Lean 4 build cache
+formal/.lake/

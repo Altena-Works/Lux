@@ -1,0 +1,35 @@
+name = "photon_formal"
+defaultTargets = ["Photon", "Lux"]
+# Photon files do not use the `module` header; Mathlib sets requiresModuleSystem, so Lake
+# would warn on every import and `lake build --wfail` would fail. This is Lake's documented
+# opt-out for knowingly mixing non-module files with module-system dependencies.
+allowNonModules = true
+
+# Pinned to the same Mathlib commit as Aeneas' Lean backend (main 0a8562f) and the
+# sibling pnp project, so that a later Rust → Lean extraction shares one toolchain.
+# lean-toolchain must name the Lean version this commit uses. Change both together.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+# Aeneas Lean backend (Rust → Lean extraction runtime). Same commit as the WSL2 `aeneas` binary
+# that produces Lux/Rust/*.lean; its manifest pins the same Mathlib commit as above.
+[[require]]
+name = "aeneas"
+git = "https://github.com/AeneasVerif/aeneas"
+rev = "0a8562fa5bf989a4ecfd7d89af51f6b70509142b"
+subDir = "backends/lean"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "Photon"
+
+# Lux v1.0 verification (spec 2026-12-08-lux-v10 §3.2). Every file under Lux/ is built; Lux/Rust/*
+# is Aeneas output (do not edit by hand; pinned by Lux/Rust/MANIFEST.sha256).
+[[lean_lib]]
+name = "Lux"
+globs = ["Lux.+"]

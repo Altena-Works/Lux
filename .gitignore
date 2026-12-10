@@ -29,7 +29,7 @@ Thumbs.db
 AGENTS.md
 
 # Rust build output
-/target/
+target/
 
 # Lean 4 build cache
 formal/.lake/

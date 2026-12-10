@@ -11,7 +11,12 @@
 
 extern crate alloc;
 
+pub mod descriptor;
+pub mod engram_core;
 pub mod hier;
+pub mod quant_pack;
+pub mod schedule;
+pub mod state_machine;
 
 /// R0-B extraction spike: `a + b`, or `None` when the sum exceeds `u64::MAX`.
 pub fn spike_add_u64(a: u64, b: u64) -> Option<u64> {

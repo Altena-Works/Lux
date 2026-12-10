@@ -1,6 +1,16 @@
 [workspace]
 resolver = "2"
-members = ["crates/lux-verified-core"]
+members = [
+  "crates/lux-verified-core",
+  "crates/lux-math",
+  "crates/lux-kv",
+  "crates/lux-giant",
+  "crates/lux-model",
+  "crates/lux-calibrate",
+  "crates/lux-bench",
+  "crates/lux-cli",
+  "crates/lux-cuda",
+]
 
 [workspace.package]
 edition = "2021"

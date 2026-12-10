@@ -1,0 +1,14 @@
+[package]
+name = "lux-cuda"
+version = "1.0.0"
+edition = "2021"
+publish = false
+description = "Zero-external-crate CUDA Driver API & PTX GPU backend for Lux v1.0 (GQA-Folded, Photon Semigroup v0.9, k8v4, Gated DeltaNet, Dual-Stream Async Prefetch, Static CUDAGraph)"
+build = "build.rs"
+
+[dependencies]
+lux-verified-core = { path = "../lux-verified-core" }
+lux-math = { path = "../lux-math" }
+lux-kv = { path = "../lux-kv" }
+lux-model = { path = "../lux-model" }
+lux-giant = { path = "../lux-giant" }

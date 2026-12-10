@@ -20,6 +20,1509 @@ set_option maxRecDepth 2048
 
 namespace Lux.Rust
 
+/-- [lux_verified_core::descriptor::TIER_RAW]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 18:0-18:27
+    Visibility: public -/
+@[global_simps, irreducible] def descriptor.TIER_RAW : Std.U8 := 0#u8
+
+/-- [lux_verified_core::descriptor::TIER_MID_4]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 19:0-19:29
+    Visibility: public -/
+@[global_simps, irreducible] def descriptor.TIER_MID_4 : Std.U8 := 1#u8
+
+/-- [lux_verified_core::descriptor::TIER_COARSE_16]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 20:0-20:33
+    Visibility: public -/
+@[global_simps, irreducible] def descriptor.TIER_COARSE_16 : Std.U8 := 2#u8
+
+/-- [lux_verified_core::descriptor::TIER_ULTRA_64]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 21:0-21:32
+    Visibility: public -/
+@[global_simps, irreducible] def descriptor.TIER_ULTRA_64 : Std.U8 := 3#u8
+
+/-- [lux_verified_core::descriptor::FLAG_DUAL_SLOT]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 24:0-24:33
+    Visibility: public -/
+@[global_simps, irreducible] def descriptor.FLAG_DUAL_SLOT : Std.U8 := 1#u8
+
+/-- [lux_verified_core::descriptor::FLAG_PINNED_SINK]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 25:0-25:35
+    Visibility: public -/
+@[global_simps, irreducible] def descriptor.FLAG_PINNED_SINK : Std.U8 := 2#u8
+
+/-- [lux_verified_core::descriptor::FLAG_CIRCUIT_PROMOTED]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 26:0-26:40
+    Visibility: public -/
+@[global_simps, irreducible]
+def descriptor.FLAG_CIRCUIT_PROMOTED : Std.U8 := 4#u8
+
+/-- [lux_verified_core::descriptor::TIER_LIMIT]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 29:0-29:30
+    Visibility: public -/
+@[global_simps, irreducible] def descriptor.TIER_LIMIT : Std.U64 := 4#u64
+
+/-- [lux_verified_core::descriptor::FLAGS_LIMIT]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 30:0-30:32
+    Visibility: public -/
+@[global_simps, irreducible] def descriptor.FLAGS_LIMIT : Std.U64 := 64#u64
+
+/-- [lux_verified_core::descriptor::SLOTS_LIMIT]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 31:0-31:33
+    Visibility: public -/
+@[global_simps, irreducible] def descriptor.SLOTS_LIMIT : Std.U64 := 256#u64
+
+/-- [lux_verified_core::descriptor::PHYS_LIMIT]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 32:0-32:39
+    Visibility: public -/
+@[global_simps, irreducible]
+def descriptor.PHYS_LIMIT : Result Std.U64 := 1#u64 <<< 48#i32
+
+/-- [lux_verified_core::descriptor::TIER_MASK]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 35:0-35:31
+    Visibility: public -/
+@[global_simps, irreducible] def descriptor.TIER_MASK : Std.U64 := 3#u64
+
+/-- [lux_verified_core::descriptor::FLAGS_MASK]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 36:0-36:33
+    Visibility: public -/
+@[global_simps, irreducible] def descriptor.FLAGS_MASK : Std.U64 := 63#u64
+
+/-- [lux_verified_core::descriptor::SLOTS_MASK]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 37:0-37:33
+    Visibility: public -/
+@[global_simps, irreducible] def descriptor.SLOTS_MASK : Std.U64 := 255#u64
+
+/-- [lux_verified_core::descriptor::PHYS_MASK]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 38:0-38:49
+    Visibility: public -/
+@[global_simps, irreducible]
+def descriptor.PHYS_MASK : Std.U64 := 281474976710655#u64
+
+/-- [lux_verified_core::descriptor::PageDesc]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 43:0-48:1
+    Visibility: public -/
+structure descriptor.PageDesc where
+  tier : Std.U8
+  flags : Std.U8
+  slots : Std.U8
+  phys : Std.U64
+
+/-- [lux_verified_core::descriptor::{impl core::clone::Clone for lux_verified_core::descriptor::PageDesc}::clone]:
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 41:9-41:14
+    Visibility: public -/
+def descriptor.PageDesc.Insts.CoreCloneClone.clone
+  (self : descriptor.PageDesc) : Result descriptor.PageDesc := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::descriptor::{impl core::clone::Clone for lux_verified_core::descriptor::PageDesc}]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 41:9-41:14 -/
+@[reducible]
+def descriptor.PageDesc.Insts.CoreCloneClone : core.clone.Clone
+  descriptor.PageDesc := {
+  clone := descriptor.PageDesc.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::descriptor::{impl core::marker::Copy for lux_verified_core::descriptor::PageDesc}]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 41:16-41:20 -/
+@[reducible]
+def descriptor.PageDesc.Insts.CoreMarkerCopy : core.marker.Copy
+  descriptor.PageDesc := {
+  cloneInst := descriptor.PageDesc.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::descriptor::{impl core::cmp::PartialEq<lux_verified_core::descriptor::PageDesc> for lux_verified_core::descriptor::PageDesc}::eq]:
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 41:22-41:31
+    Visibility: public -/
+def descriptor.PageDesc.Insts.CoreCmpPartialEqPageDesc.eq
+  (self : descriptor.PageDesc) (other : descriptor.PageDesc) :
+  Result Bool
+  := do
+  if self.tier = other.tier
+  then
+    if self.flags = other.flags
+    then
+      if self.slots = other.slots
+      then ok (self.phys = other.phys)
+      else ok false
+    else ok false
+  else ok false
+
+/-- Trait implementation: [lux_verified_core::descriptor::{impl core::cmp::PartialEq<lux_verified_core::descriptor::PageDesc> for lux_verified_core::descriptor::PageDesc}]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 41:22-41:31 -/
+@[reducible]
+impl_def descriptor.PageDesc.Insts.CoreCmpPartialEqPageDesc :
+  core.cmp.PartialEq descriptor.PageDesc descriptor.PageDesc := {
+  eq := descriptor.PageDesc.Insts.CoreCmpPartialEqPageDesc.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    descriptor.PageDesc.Insts.CoreCmpPartialEqPageDesc
+}
+
+/-- Trait implementation: [lux_verified_core::descriptor::{impl core::marker::StructuralPartialEq for lux_verified_core::descriptor::PageDesc}]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 41:22-41:31 -/
+@[reducible]
+def descriptor.PageDesc.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq descriptor.PageDesc := {
+}
+
+/-- [lux_verified_core::descriptor::{impl core::cmp::Eq for lux_verified_core::descriptor::PageDesc}::assert_fields_are_eq]:
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 41:33-41:35
+    Visibility: public -/
+def descriptor.PageDesc.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : descriptor.PageDesc) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [lux_verified_core::descriptor::{impl core::cmp::Eq for lux_verified_core::descriptor::PageDesc}]
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 41:33-41:35 -/
+@[reducible]
+def descriptor.PageDesc.Insts.CoreCmpEq : core.cmp.Eq descriptor.PageDesc := {
+  partialEqInst := descriptor.PageDesc.Insts.CoreCmpPartialEqPageDesc
+  assert_fields_are_eq :=
+    descriptor.PageDesc.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [lux_verified_core::descriptor::page_desc_is_valid]:
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 51:0-53:1
+    Visibility: public -/
+def descriptor.page_desc_is_valid (d : descriptor.PageDesc) : Result Bool := do
+  let i ← lift (UScalar.cast .U64 d.tier)
+  if i < descriptor.TIER_LIMIT
+  then
+    let i1 ← lift (UScalar.cast .U64 d.flags)
+    if i1 < descriptor.FLAGS_LIMIT
+    then let i2 ← descriptor.PHYS_LIMIT
+         ok (d.phys < i2)
+    else ok false
+  else ok false
+
+/-- [lux_verified_core::descriptor::page_desc_new]:
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 57:0-68:1
+    Visibility: public -/
+def descriptor.page_desc_new
+  (phys : Std.U64) (tier : Std.U64) (slots : Std.U64) (flags : Std.U64) :
+  Result (Option descriptor.PageDesc)
+  := do
+  if tier < descriptor.TIER_LIMIT
+  then
+    if flags < descriptor.FLAGS_LIMIT
+    then
+      if slots < descriptor.SLOTS_LIMIT
+      then
+        let i ← descriptor.PHYS_LIMIT
+        if phys < i
+        then
+          let i1 ← lift (UScalar.cast .U8 tier)
+          let i2 ← lift (UScalar.cast .U8 flags)
+          let i3 ← lift (UScalar.cast .U8 slots)
+          ok (some { tier := i1, flags := i2, slots := i3, phys })
+        else ok none
+      else ok none
+    else ok none
+  else ok none
+
+/-- [lux_verified_core::descriptor::pack]:
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 72:0-81:1
+    Visibility: public -/
+def descriptor.pack (d : descriptor.PageDesc) : Result (Option Std.U64) := do
+  let b ← descriptor.page_desc_is_valid d
+  if b
+  then
+    let i ← lift (UScalar.cast .U64 d.tier)
+    let t ← i <<< 62#i32
+    let i1 ← lift (UScalar.cast .U64 d.flags)
+    let f ← i1 <<< 56#i32
+    let i2 ← lift (UScalar.cast .U64 d.slots)
+    let s ← i2 <<< 48#i32
+    let i3 ← lift (t ||| f)
+    let i4 ← lift (i3 ||| s)
+    let i5 ← lift (i4 ||| d.phys)
+    ok (some i5)
+  else ok none
+
+/-- [lux_verified_core::descriptor::pack_checked]:
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 85:0-91:1
+    Visibility: public -/
+def descriptor.pack_checked
+  (phys : Std.U64) (tier : Std.U64) (slots : Std.U64) (flags : Std.U64) :
+  Result (Option Std.U64)
+  := do
+  if tier < descriptor.TIER_LIMIT
+  then
+    if flags < descriptor.FLAGS_LIMIT
+    then
+      if slots < descriptor.SLOTS_LIMIT
+      then
+        let i ← descriptor.PHYS_LIMIT
+        if phys < i
+        then
+          let i1 ← tier <<< 62#i32
+          let i2 ← flags <<< 56#i32
+          let i3 ← lift (i1 ||| i2)
+          let i4 ← slots <<< 48#i32
+          let i5 ← lift (i3 ||| i4)
+          let i6 ← lift (i5 ||| phys)
+          ok (some i6)
+        else ok none
+      else ok none
+    else ok none
+  else ok none
+
+/-- [lux_verified_core::descriptor::desc_phys]:
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 94:0-96:1
+    Visibility: public -/
+def descriptor.desc_phys (v : Std.U64) : Result Std.U64 := do
+  ok (v &&& descriptor.PHYS_MASK)
+
+/-- [lux_verified_core::descriptor::desc_tier]:
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 99:0-101:1
+    Visibility: public -/
+def descriptor.desc_tier (v : Std.U64) : Result Std.U8 := do
+  let i ← v >>> 62#i32
+  let i1 ← lift (i &&& descriptor.TIER_MASK)
+  ok (UScalar.cast .U8 i1)
+
+/-- [lux_verified_core::descriptor::desc_slots]:
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 104:0-106:1
+    Visibility: public -/
+def descriptor.desc_slots (v : Std.U64) : Result Std.U8 := do
+  let i ← v >>> 48#i32
+  let i1 ← lift (i &&& descriptor.SLOTS_MASK)
+  ok (UScalar.cast .U8 i1)
+
+/-- [lux_verified_core::descriptor::desc_flags]:
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 109:0-111:1
+    Visibility: public -/
+def descriptor.desc_flags (v : Std.U64) : Result Std.U8 := do
+  let i ← v >>> 56#i32
+  let i1 ← lift (i &&& descriptor.FLAGS_MASK)
+  ok (UScalar.cast .U8 i1)
+
+/-- [lux_verified_core::descriptor::desc_has_flag]:
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 114:0-116:1
+    Visibility: public -/
+def descriptor.desc_has_flag
+  (v : Std.U64) (flag_mask : Std.U8) : Result Bool := do
+  let i ← descriptor.desc_flags v
+  let i1 ← lift (i &&& flag_mask)
+  ok (i1 = flag_mask)
+
+/-- [lux_verified_core::descriptor::unpack]:
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 119:0-126:1
+    Visibility: public -/
+def descriptor.unpack (v : Std.U64) : Result descriptor.PageDesc := do
+  let i ← descriptor.desc_tier v
+  let i1 ← descriptor.desc_flags v
+  let i2 ← descriptor.desc_slots v
+  let i3 ← descriptor.desc_phys v
+  ok { tier := i, flags := i1, slots := i2, phys := i3 }
+
+/-- [lux_verified_core::descriptor::unpack_tuple]:
+    Source: 'crates/lux-verified-core/src/descriptor.rs', lines 130:0-133:1
+    Visibility: public -/
+def descriptor.unpack_tuple
+  (v : Std.U64) : Result (Std.U64 × Std.U8 × Std.U8 × Std.U8) := do
+  let d ← descriptor.unpack v
+  ok (d.phys, d.tier, d.slots, d.flags)
+
+/-- [lux_verified_core::engram_core::MERSENNE_61]
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 23:0-23:46
+    Visibility: public -/
+@[global_simps, irreducible]
+def engram_core.MERSENNE_61 : Result Std.U64 := do
+  let i ← 1#u64 <<< 61#i32
+  i - 1#u64
+
+/-- [lux_verified_core::engram_core::DEFAULT_HASH_BASE]
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 26:0-26:49
+    Visibility: public -/
+@[global_simps, irreducible]
+def engram_core.DEFAULT_HASH_BASE : Std.U64 := 1315423911#u64
+
+/-- [lux_verified_core::engram_core::FP40_MASK]
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 29:0-29:44
+    Visibility: public -/
+@[global_simps, irreducible]
+def engram_core.FP40_MASK : Result Std.U64 := do
+  let i ← 1#u64 <<< 40#i32
+  i - 1#u64
+
+/-- [lux_verified_core::engram_core::FP40_LIMIT]
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 31:0-31:39
+    Visibility: public -/
+@[global_simps, irreducible]
+def engram_core.FP40_LIMIT : Result Std.U64 := 1#u64 <<< 40#i32
+
+/-- [lux_verified_core::engram_core::BID24_MASK]
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 33:0-33:45
+    Visibility: public -/
+@[global_simps, irreducible]
+def engram_core.BID24_MASK : Result Std.U64 := do
+  let i ← 1#u64 <<< 24#i32
+  i - 1#u64
+
+/-- [lux_verified_core::engram_core::BID24_LIMIT]
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 35:0-35:40
+    Visibility: public -/
+@[global_simps, irreducible]
+def engram_core.BID24_LIMIT : Result Std.U64 := 1#u64 <<< 24#i32
+
+/-- [lux_verified_core::engram_core::mersenne_mul_mod]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 40:0-44:1
+    Visibility: public -/
+def engram_core.mersenne_mul_mod
+  (a : Std.U64) (b : Std.U64) : Result Std.U64 := do
+  let i ← engram_core.MERSENNE_61
+  let p ← lift (UScalar.cast .U128 i)
+  let i1 ← lift (UScalar.cast .U128 a)
+  let i2 ← lift (UScalar.cast .U128 b)
+  let prod ← i1 * i2
+  let i3 ← prod % p
+  ok (UScalar.cast .U64 i3)
+
+/-- [lux_verified_core::engram_core::mersenne_pow]: loop body 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 51:4-57:5
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.mersenne_pow_loop.body
+  (res : Std.U64) (b : Std.U64) (e : Std.U64) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Std.U64) Std.U64)
+  := do
+  if e > 0#u64
+  then
+    let i ← lift (e &&& 1#u64)
+    let res1 ←
+      if i = 1#u64
+      then engram_core.mersenne_mul_mod res b
+      else ok res
+    let b1 ← engram_core.mersenne_mul_mod b b
+    let e1 ← e >>> 1#i32
+    ok (cont (res1, b1, e1))
+  else ok (done res)
+
+/-- [lux_verified_core::engram_core::mersenne_pow]: loop 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 51:4-57:5
+    Visibility: public -/
+@[rust_loop]
+def engram_core.mersenne_pow_loop
+  (res : Std.U64) (b : Std.U64) (e : Std.U64) : Result Std.U64 := do
+  loop
+    (fun (res1, b1, e1) => engram_core.mersenne_pow_loop.body res1 b1 e1)
+    (res, b, e)
+
+/-- [lux_verified_core::engram_core::mersenne_pow]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 47:0-59:1
+    Visibility: public -/
+def engram_core.mersenne_pow
+  (base : Std.U64) (exp : Std.U64) : Result Std.U64 := do
+  let i ← engram_core.MERSENNE_61
+  let b ← base % i
+  engram_core.mersenne_pow_loop 1#u64 b exp
+
+/-- [lux_verified_core::engram_core::hash_step]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 62:0-68:1
+    Visibility: public -/
+def engram_core.hash_step
+  (acc : Std.U64) (byte : Std.U8) : Result Std.U64 := do
+  let i ← engram_core.MERSENNE_61
+  let p ← lift (UScalar.cast .U128 i)
+  let i1 ← acc % i
+  let a ← lift (UScalar.cast .U128 i1)
+  let i2 ← lift (UScalar.cast .U128 engram_core.DEFAULT_HASH_BASE)
+  let prod ← a * i2
+  let i3 ← lift (UScalar.cast .U128 byte)
+  let i4 ← i3 + 1#u128
+  let sum ← prod + i4
+  let i5 ← sum % p
+  ok (UScalar.cast .U64 i5)
+
+/-- [lux_verified_core::engram_core::poly_hash_utf8]: loop body 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 74:4-77:5
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.poly_hash_utf8_loop.body
+  (data : Slice Std.U8) (acc : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
+  := do
+  let i1 := Slice.len data
+  if i < i1
+  then
+    let i2 ← Slice.index_usize data i
+    let acc1 ← engram_core.hash_step acc i2
+    let i3 ← i + 1#usize
+    ok (cont (acc1, i3))
+  else ok (done acc)
+
+/-- [lux_verified_core::engram_core::poly_hash_utf8]: loop 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 74:4-77:5
+    Visibility: public -/
+@[rust_loop]
+def engram_core.poly_hash_utf8_loop
+  (data : Slice Std.U8) (acc : Std.U64) (i : Std.Usize) : Result Std.U64 := do
+  loop
+    (fun (acc1, i1) => engram_core.poly_hash_utf8_loop.body data acc1 i1)
+    (acc, i)
+
+/-- [lux_verified_core::engram_core::poly_hash_utf8]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 71:0-79:1
+    Visibility: public -/
+@[reducible]
+def engram_core.poly_hash_utf8 (data : Slice Std.U8) : Result Std.U64 := do
+  engram_core.poly_hash_utf8_loop data 0#u64 0#usize
+
+/-- [lux_verified_core::engram_core::rolling_slide]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 83:0-90:1
+    Visibility: public -/
+def engram_core.rolling_slide
+  (bp : Std.U64) (h : Std.U64) (out_byte : Std.U8) (in_byte : Std.U8) :
+  Result Std.U64
+  := do
+  let i ← engram_core.MERSENNE_61
+  let p ← lift (UScalar.cast .U128 i)
+  let i1 ← bp % i
+  let bp_mod ← lift (UScalar.cast .U128 i1)
+  let i2 ← lift (UScalar.cast .U128 out_byte)
+  let i3 ← i2 + 1#u128
+  let i4 ← i3 * bp_mod
+  let i5 ← i4 % p
+  let t ← lift (UScalar.cast .U64 i5)
+  let h_mod ← h % i
+  let i6 ← lift (UScalar.cast .U128 h_mod)
+  let i7 ← i - t
+  let i8 ← lift (UScalar.cast .U128 i7)
+  let i9 ← i6 + i8
+  let i10 ← i9 % p
+  let removed ← lift (UScalar.cast .U64 i10)
+  engram_core.hash_step removed in_byte
+
+/-- [lux_verified_core::engram_core::rolling_hashes_utf8]: loop body 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 102:4-105:5
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.rolling_hashes_utf8_loop0.body
+  (window : Std.Usize) (data : Slice Std.U8) (h : Std.U64) (init_i : Std.Usize)
+  :
+  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
+  := do
+  if init_i < window
+  then
+    let i ← Slice.index_usize data init_i
+    let h1 ← engram_core.hash_step h i
+    let init_i1 ← init_i + 1#usize
+    ok (cont (h1, init_i1))
+  else ok (done h)
+
+/-- [lux_verified_core::engram_core::rolling_hashes_utf8]: loop 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 102:4-105:5
+    Visibility: public -/
+@[rust_loop]
+def engram_core.rolling_hashes_utf8_loop0
+  (window : Std.Usize) (data : Slice Std.U8) (h : Std.U64) (init_i : Std.Usize)
+  :
+  Result Std.U64
+  := do
+  loop
+    (fun (h1, init_i1) => engram_core.rolling_hashes_utf8_loop0.body window
+      data h1 init_i1)
+    (h, init_i)
+
+/-- [lux_verified_core::engram_core::rolling_hashes_utf8]: loop body 1:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 109:4-113:5
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.rolling_hashes_utf8_loop1.body
+  (window : Std.Usize) (data : Slice Std.U8) (bp : Std.U64) (steps : Std.Usize)
+  (out : alloc.vec.Vec Std.U64) (h : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × Std.U64 × Std.Usize)
+    (alloc.vec.Vec Std.U64))
+  := do
+  if i < steps
+  then
+    let i1 ← Slice.index_usize data i
+    let i2 ← i + window
+    let i3 ← Slice.index_usize data i2
+    let h1 ← engram_core.rolling_slide bp h i1 i3
+    let out1 ← alloc.vec.Vec.push out h1
+    let i4 ← i + 1#usize
+    ok (cont (out1, h1, i4))
+  else ok (done out)
+
+/-- [lux_verified_core::engram_core::rolling_hashes_utf8]: loop 1:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 109:4-113:5
+    Visibility: public -/
+@[rust_loop]
+def engram_core.rolling_hashes_utf8_loop1
+  (window : Std.Usize) (data : Slice Std.U8) (out : alloc.vec.Vec Std.U64)
+  (bp : Std.U64) (h : Std.U64) (steps : Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U64)
+  := do
+  loop
+    (fun (out1, h1, i1) => engram_core.rolling_hashes_utf8_loop1.body window
+      data bp steps out1 h1 i1)
+    (out, h, i)
+
+/-- [lux_verified_core::engram_core::rolling_hashes_utf8]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 94:0-115:1
+    Visibility: public -/
+def engram_core.rolling_hashes_utf8
+  (window : Std.Usize) (data : Slice Std.U8) :
+  Result (alloc.vec.Vec Std.U64)
+  := do
+  if window = 0#usize
+  then ok (alloc.vec.Vec.new Std.U64)
+  else
+    let i := Slice.len data
+    if i < window
+    then ok (alloc.vec.Vec.new Std.U64)
+    else
+      let i1 ← window - 1#usize
+      let i2 ← lift (UScalar.cast .U64 i1)
+      let bp ← engram_core.mersenne_pow engram_core.DEFAULT_HASH_BASE i2
+      let h ← engram_core.rolling_hashes_utf8_loop0 window data 0#u64 0#usize
+      let out ← alloc.vec.Vec.push (alloc.vec.Vec.new Std.U64) h
+      let i3 := Slice.len data
+      let steps ← i3 - window
+      engram_core.rolling_hashes_utf8_loop1 window data out bp h steps 0#usize
+
+/-- [lux_verified_core::engram_core::prefix_hashes_utf8]: loop body 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 124:4-128:5
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.prefix_hashes_utf8_loop.body
+  (data : Slice Std.U8) (pre : alloc.vec.Vec Std.U64) (h : Std.U64)
+  (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × Std.U64 × Std.Usize)
+    (alloc.vec.Vec Std.U64))
+  := do
+  let i1 := Slice.len data
+  if i < i1
+  then
+    let i2 ← Slice.index_usize data i
+    let h1 ← engram_core.hash_step h i2
+    let pre1 ← alloc.vec.Vec.push pre h1
+    let i3 ← i + 1#usize
+    ok (cont (pre1, h1, i3))
+  else ok (done pre)
+
+/-- [lux_verified_core::engram_core::prefix_hashes_utf8]: loop 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 124:4-128:5
+    Visibility: public -/
+@[rust_loop]
+def engram_core.prefix_hashes_utf8_loop
+  (data : Slice Std.U8) (pre : alloc.vec.Vec Std.U64) (h : Std.U64)
+  (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U64)
+  := do
+  loop
+    (fun (pre1, h1, i1) => engram_core.prefix_hashes_utf8_loop.body data pre1
+      h1 i1)
+    (pre, h, i)
+
+/-- [lux_verified_core::engram_core::prefix_hashes_utf8]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 119:0-130:1
+    Visibility: public -/
+def engram_core.prefix_hashes_utf8
+  (data : Slice Std.U8) : Result (alloc.vec.Vec Std.U64) := do
+  let pre ← alloc.vec.Vec.push (alloc.vec.Vec.new Std.U64) 0#u64
+  engram_core.prefix_hashes_utf8_loop data pre 0#u64 0#usize
+
+/-- [lux_verified_core::engram_core::rolling_get]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 134:0-144:1
+    Visibility: public -/
+def engram_core.rolling_get
+  (pre : Slice Std.U64) (i : Std.Usize) (j : Std.Usize) :
+  Result (Option Std.U64)
+  := do
+  if i > j
+  then ok none
+  else
+    let i1 := Slice.len pre
+    if j >= i1
+    then ok none
+    else
+      let i2 ← j - i
+      let len ← lift (UScalar.cast .U64 i2)
+      let bp ← engram_core.mersenne_pow engram_core.DEFAULT_HASH_BASE len
+      let i3 ← Slice.index_usize pre i
+      let t ← engram_core.mersenne_mul_mod i3 bp
+      let i4 ← Slice.index_usize pre j
+      let i5 ← engram_core.MERSENNE_61
+      let pj ← i4 % i5
+      let p ← lift (UScalar.cast .U128 i5)
+      let i6 ← lift (UScalar.cast .U128 pj)
+      let i7 ← i5 - t
+      let i8 ← lift (UScalar.cast .U128 i7)
+      let i9 ← i6 + i8
+      let i10 ← i9 % p
+      let i11 ← lift (UScalar.cast .U64 i10)
+      ok (some i11)
+
+/-- [lux_verified_core::engram_core::fp40]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 149:0-151:1
+    Visibility: public -/
+def engram_core.fp40 (h : Std.U64) : Result Std.U64 := do
+  let i ← h >>> 21#i32
+  let i1 ← lift (h ^^^ i)
+  let i2 ← engram_core.FP40_MASK
+  ok (i1 &&& i2)
+
+/-- [lux_verified_core::engram_core::pack_entry_fp]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 155:0-161:1
+    Visibility: public -/
+def engram_core.pack_entry_fp
+  (fp : Std.U64) (bid : Std.U64) : Result (Option Std.U64) := do
+  let i ← engram_core.FP40_LIMIT
+  if fp < i
+  then
+    let i1 ← engram_core.BID24_LIMIT
+    if bid < i1
+    then let i2 ← fp <<< 24#i32
+         let i3 ← lift (i2 ||| bid)
+         ok (some i3)
+    else ok none
+  else ok none
+
+/-- [lux_verified_core::engram_core::pack_entry]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 165:0-171:1
+    Visibility: public -/
+def engram_core.pack_entry
+  (h : Std.U64) (bid : Std.U64) : Result (Option Std.U64) := do
+  let i ← engram_core.BID24_LIMIT
+  if bid < i
+  then
+    let i1 ← engram_core.fp40 h
+    let i2 ← i1 <<< 24#i32
+    let i3 ← lift (i2 ||| bid)
+    ok (some i3)
+  else ok none
+
+/-- [lux_verified_core::engram_core::unpack_entry]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 174:0-176:1
+    Visibility: public -/
+def engram_core.unpack_entry (v : Std.U64) : Result (Std.U64 × Std.U64) := do
+  let i ← v >>> 24#i32
+  let i1 ← engram_core.FP40_MASK
+  let i2 ← lift (i &&& i1)
+  let i3 ← engram_core.BID24_MASK
+  let i4 ← lift (v &&& i3)
+  ok (i2, i4)
+
+/-- [lux_verified_core::engram_core::argmin_right]: loop body 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 190:4-198:5
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.argmin_right_loop.body
+  (hashes : Slice Std.U64) (start : Std.Usize) (stride : Std.Usize)
+  (best_idx : Std.Usize) (best_val : Std.U64) (offset : Std.Usize) :
+  Result (ControlFlow (Std.Usize × Std.U64 × Std.Usize) Std.Usize)
+  := do
+  if offset < stride
+  then
+    let idx ← start + offset
+    let val ← Slice.index_usize hashes idx
+    let (best_idx1, best_val1) ←
+      if val <= best_val
+      then ok (idx, val)
+      else ok (best_idx, best_val)
+    let offset1 ← offset + 1#usize
+    ok (cont (best_idx1, best_val1, offset1))
+  else ok (done best_idx)
+
+/-- [lux_verified_core::engram_core::argmin_right]: loop 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 190:4-198:5
+    Visibility: public -/
+@[rust_loop]
+def engram_core.argmin_right_loop
+  (hashes : Slice Std.U64) (start : Std.Usize) (stride : Std.Usize)
+  (best_idx : Std.Usize) (best_val : Std.U64) (offset : Std.Usize) :
+  Result Std.Usize
+  := do
+  loop
+    (fun (best_idx1, best_val1, offset1) => engram_core.argmin_right_loop.body
+      hashes start stride best_idx1 best_val1 offset1)
+    (best_idx, best_val, offset)
+
+/-- [lux_verified_core::engram_core::argmin_right]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 183:0-200:1
+    Visibility: public -/
+def engram_core.argmin_right
+  (hashes : Slice Std.U64) (start : Std.Usize) (stride : Std.Usize) :
+  Result (Option Std.Usize)
+  := do
+  if stride = 0#usize
+  then ok none
+  else
+    let i := Slice.len hashes
+    if start > i
+    then ok none
+    else
+      let i1 := Slice.len hashes
+      let i2 ← i1 - start
+      if stride > i2
+      then ok none
+      else
+        let best_val ← Slice.index_usize hashes start
+        let best_idx ←
+          engram_core.argmin_right_loop hashes start stride start best_val
+            1#usize
+        ok (some best_idx)
+
+/-- [lux_verified_core::engram_core::winnow_indices]: loop body 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 210:8-213:9
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.winnow_indices_loop0.body
+  (n : Std.Usize) (out : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  if i < n
+  then
+    let out1 ← alloc.vec.Vec.push out i
+    let i1 ← i + 1#usize
+    ok (cont (out1, i1))
+  else ok (done out)
+
+/-- [lux_verified_core::engram_core::winnow_indices]: loop 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 210:8-213:9
+    Visibility: public -/
+@[rust_loop]
+def engram_core.winnow_indices_loop0
+  (out : alloc.vec.Vec Std.Usize) (n : Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (out1, i1) => engram_core.winnow_indices_loop0.body n out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::engram_core::winnow_indices]: loop body 1:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 210:8-213:9
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.winnow_indices_loop1.body
+  (n : Std.Usize) (out : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  if i < n
+  then
+    let out1 ← alloc.vec.Vec.push out i
+    let i1 ← i + 1#usize
+    ok (cont (out1, i1))
+  else ok (done out)
+
+/-- [lux_verified_core::engram_core::winnow_indices]: loop 1:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 210:8-213:9
+    Visibility: public -/
+@[rust_loop]
+def engram_core.winnow_indices_loop1
+  (out : alloc.vec.Vec Std.Usize) (n : Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (out1, i1) => engram_core.winnow_indices_loop1.body n out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::engram_core::winnow_indices]: loop body 2:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 219:4-234:5
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.winnow_indices_loop2.body
+  (hashes : Slice Std.U64) (stride : Std.Usize) (windows : Std.Usize)
+  (out : alloc.vec.Vec Std.Usize) (last : Option Std.Usize) (s : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × (Option Std.Usize) ×
+    Std.Usize) (alloc.vec.Vec Std.Usize))
+  := do
+  if s < windows
+  then
+    let o ← engram_core.argmin_right hashes s stride
+    let (out1, last1) ←
+      match o with
+      | none => ok (out, last)
+      | some m =>
+        do
+        let is_dup ←
+          match last with
+          | none => ok false
+          | some prev => ok (prev = m)
+        if is_dup
+        then ok (out, last)
+        else let out2 ← alloc.vec.Vec.push out m
+             ok (out2, o)
+    let s1 ← s + 1#usize
+    ok (cont (out1, last1, s1))
+  else ok (done out)
+
+/-- [lux_verified_core::engram_core::winnow_indices]: loop 2:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 219:4-234:5
+    Visibility: public -/
+@[rust_loop]
+def engram_core.winnow_indices_loop2
+  (hashes : Slice Std.U64) (stride : Std.Usize) (out : alloc.vec.Vec Std.Usize)
+  (windows : Std.Usize) (last : Option Std.Usize) (s : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (out1, last1, s1) => engram_core.winnow_indices_loop2.body hashes
+      stride windows out1 last1 s1)
+    (out, last, s)
+
+/-- [lux_verified_core::engram_core::winnow_indices]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 205:0-236:1
+    Visibility: public -/
+def engram_core.winnow_indices
+  (hashes : Slice Std.U64) (stride : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  let n := Slice.len hashes
+  if stride <= 1#usize
+  then engram_core.winnow_indices_loop0 (alloc.vec.Vec.new Std.Usize) n 0#usize
+  else
+    if n <= stride
+    then
+      engram_core.winnow_indices_loop1 (alloc.vec.Vec.new Std.Usize) n 0#usize
+    else
+      let i ← n - stride
+      let windows ← i + 1#usize
+      engram_core.winnow_indices_loop2 hashes stride (alloc.vec.Vec.new
+        Std.Usize) windows none 0#usize
+
+/-- [lux_verified_core::engram_core::winnow]: loop body 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 243:4-246:5
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.winnow_loop.body
+  (hashes : Slice Std.U64) (idxs : alloc.vec.Vec Std.Usize)
+  (out : alloc.vec.Vec Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × Std.Usize) (alloc.vec.Vec
+    Std.U64))
+  := do
+  let i1 := alloc.vec.Vec.len idxs
+  if i < i1
+  then
+    let i2 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+        idxs i
+    let i3 ← Slice.index_usize hashes i2
+    let out1 ← alloc.vec.Vec.push out i3
+    let i4 ← i + 1#usize
+    ok (cont (out1, i4))
+  else ok (done out)
+
+/-- [lux_verified_core::engram_core::winnow]: loop 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 243:4-246:5
+    Visibility: public -/
+@[rust_loop]
+def engram_core.winnow_loop
+  (hashes : Slice Std.U64) (idxs : alloc.vec.Vec Std.Usize)
+  (out : alloc.vec.Vec Std.U64) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U64)
+  := do
+  loop
+    (fun (out1, i1) => engram_core.winnow_loop.body hashes idxs out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::engram_core::winnow]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 239:0-248:1
+    Visibility: public -/
+def engram_core.winnow
+  (hashes : Slice Std.U64) (stride : Std.Usize) :
+  Result (alloc.vec.Vec Std.U64)
+  := do
+  let idxs ← engram_core.winnow_indices hashes stride
+  engram_core.winnow_loop hashes idxs (alloc.vec.Vec.new Std.U64) 0#usize
+
+/-- [lux_verified_core::engram_core::is_ascii_digit]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 252:0-254:1
+    Visibility: public -/
+def engram_core.is_ascii_digit (b : Std.U8) : Result Bool := do
+  if b >= 48#u8
+  then ok (b <= 57#u8)
+  else ok false
+
+/-- [lux_verified_core::engram_core::is_ascii_upper]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 256:0-258:1
+    Visibility: public -/
+def engram_core.is_ascii_upper (b : Std.U8) : Result Bool := do
+  if b >= 65#u8
+  then ok (b <= 90#u8)
+  else ok false
+
+/-- [lux_verified_core::engram_core::is_ascii_lower]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 260:0-262:1
+    Visibility: public -/
+def engram_core.is_ascii_lower (b : Std.U8) : Result Bool := do
+  if b >= 97#u8
+  then ok (b <= 122#u8)
+  else ok false
+
+/-- [lux_verified_core::engram_core::is_ascii_word]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 265:0-267:1
+    Visibility: public -/
+def engram_core.is_ascii_word (b : Std.U8) : Result Bool := do
+  let b1 ← engram_core.is_ascii_digit b
+  if b1
+  then ok true
+  else
+    let b2 ← engram_core.is_ascii_upper b
+    if b2
+    then ok true
+    else
+      let b3 ← engram_core.is_ascii_lower b
+      if b3
+      then ok true
+      else ok (b = 95#u8)
+
+/-- [lux_verified_core::engram_core::is_sp_tab]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 270:0-272:1
+    Visibility: public -/
+def engram_core.is_sp_tab (b : Std.U8) : Result Bool := do
+  if b = 32#u8
+  then ok true
+  else ok (b = 9#u8)
+
+/-- [lux_verified_core::engram_core::word_token_spans]: loop body 1:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 283:12-285:13
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.word_token_spans_loop0_loop0.body
+  (data : Slice Std.U8) (n : Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow Std.Usize Std.Usize)
+  := do
+  if i < n
+  then
+    let i1 ← Slice.index_usize data i
+    let b ← engram_core.is_ascii_word i1
+    if b
+    then let i2 ← i + 1#usize
+         ok (cont i2)
+    else ok (done i)
+  else ok (done i)
+
+/-- [lux_verified_core::engram_core::word_token_spans]: loop 1:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 283:12-285:13
+    Visibility: public -/
+@[rust_loop]
+def engram_core.word_token_spans_loop0_loop0
+  (data : Slice Std.U8) (n : Std.Usize) (i : Std.Usize) :
+  Result Std.Usize
+  := do
+  loop
+    (fun i1 => engram_core.word_token_spans_loop0_loop0.body data n i1)
+    i
+
+/-- [lux_verified_core::engram_core::word_token_spans]: loop body 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 280:4-295:5
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.word_token_spans_loop0.body
+  (data : Slice Std.U8) (n : Std.Usize)
+  (out : alloc.vec.Vec (Std.Usize × Std.Usize)) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.Usize × Std.Usize)) × Std.Usize)
+    (alloc.vec.Vec (Std.Usize × Std.Usize)))
+  := do
+  if i < n
+  then
+    let i1 ← Slice.index_usize data i
+    let b ← engram_core.is_ascii_word i1
+    if b
+    then
+      let i2 ← engram_core.word_token_spans_loop0_loop0 data n i
+      let len ← i2 - i
+      let before_hyphen ←
+        if i > 0#usize
+        then
+          do
+          let i3 ← i - 1#usize
+          let i4 ← Slice.index_usize data i3
+          ok (i4 = 45#u8)
+        else ok false
+      let after_hyphen ←
+        if i2 < n
+        then do
+             let i3 ← Slice.index_usize data i2
+             ok (i3 = 45#u8)
+        else ok false
+      if len >= 4#usize
+      then
+        if before_hyphen
+        then ok (cont (out, i2))
+        else
+          if after_hyphen
+          then ok (cont (out, i2))
+          else
+            let out1 ← alloc.vec.Vec.push out (i, len)
+            ok (cont (out1, i2))
+      else ok (cont (out, i2))
+    else let i2 ← i + 1#usize
+         ok (cont (out, i2))
+  else ok (done out)
+
+/-- [lux_verified_core::engram_core::word_token_spans]: loop 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 280:4-295:5
+    Visibility: public -/
+@[rust_loop]
+def engram_core.word_token_spans_loop0
+  (data : Slice Std.U8) (out : alloc.vec.Vec (Std.Usize × Std.Usize))
+  (n : Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec (Std.Usize × Std.Usize))
+  := do
+  loop
+    (fun (out1, i1) => engram_core.word_token_spans_loop0.body data n out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::engram_core::word_token_spans]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 276:0-297:1
+    Visibility: public -/
+def engram_core.word_token_spans
+  (data : Slice Std.U8) : Result (alloc.vec.Vec (Std.Usize × Std.Usize)) := do
+  let n := Slice.len data
+  engram_core.word_token_spans_loop0 data (alloc.vec.Vec.new (Std.Usize ×
+    Std.Usize)) n 0#usize
+
+/-- [lux_verified_core::engram_core::is_entity_token]: loop body 1:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 314:8-316:9
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.is_entity_token_loop0_loop0.body
+  (raw : Slice Std.U8) (pos : Std.Usize) :
+  Result (ControlFlow Std.Usize Std.Usize)
+  := do
+  if pos > 0#usize
+  then
+    let i ← pos - 1#usize
+    let i1 ← Slice.index_usize raw i
+    let b ← engram_core.is_sp_tab i1
+    if b
+    then ok (cont i)
+    else ok (done pos)
+  else ok (done pos)
+
+/-- [lux_verified_core::engram_core::is_entity_token]: loop 1:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 314:8-316:9
+    Visibility: public -/
+@[rust_loop]
+def engram_core.is_entity_token_loop0_loop0
+  (raw : Slice Std.U8) (pos : Std.Usize) : Result Std.Usize := do
+  loop
+    (fun pos1 => engram_core.is_entity_token_loop0_loop0.body raw pos1)
+    pos
+
+/-- [lux_verified_core::engram_core::is_entity_token]: loop body 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 305:4-326:1
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.is_entity_token_loop0.body
+  (raw : Slice Std.U8) (start : Std.Usize) (tok : Slice Std.U8) (i : Std.Usize)
+  :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  let i1 := Slice.len tok
+  if i < i1
+  then
+    let b ← Slice.index_usize tok i
+    if b = 95#u8
+    then ok (done true)
+    else
+      let b1 ← engram_core.is_ascii_digit b
+      if b1
+      then ok (done true)
+      else
+        if i > 0#usize
+        then
+          let b2 ← engram_core.is_ascii_upper b
+          if b2
+          then ok (done true)
+          else let i2 ← i + 1#usize
+               ok (cont i2)
+        else let i2 ← i + 1#usize
+             ok (cont i2)
+  else
+    let i2 ← Slice.index_usize tok 0#usize
+    let b ← engram_core.is_ascii_upper i2
+    if b
+    then
+      let i3 := Slice.len raw
+      let pos ← if start < i3
+                  then ok start
+                  else ok (Slice.len raw)
+      let pos1 ← engram_core.is_entity_token_loop0_loop0 raw pos
+      if pos1 = 0#usize
+      then ok (done false)
+      else
+        let i4 ← pos1 - 1#usize
+        let c ← Slice.index_usize raw i4
+        if c != 46#u8
+        then
+          if c != 63#u8
+          then
+            if c != 33#u8
+            then
+              if c != 58#u8
+              then
+                if c != 10#u8
+                then ok (done (c != 13#u8))
+                else ok (done false)
+              else ok (done false)
+            else ok (done false)
+          else ok (done false)
+        else ok (done false)
+    else ok (done false)
+
+/-- [lux_verified_core::engram_core::is_entity_token]: loop 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 305:4-326:1
+    Visibility: public -/
+@[rust_loop]
+def engram_core.is_entity_token_loop0
+  (raw : Slice Std.U8) (start : Std.Usize) (tok : Slice Std.U8) (i : Std.Usize)
+  :
+  Result Bool
+  := do
+  loop
+    (fun i1 => engram_core.is_entity_token_loop0.body raw start tok i1)
+    i
+
+/-- [lux_verified_core::engram_core::is_entity_token]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 300:0-326:1
+    Visibility: public -/
+def engram_core.is_entity_token
+  (raw : Slice Std.U8) (start : Std.Usize) (tok : Slice Std.U8) :
+  Result Bool
+  := do
+  let b ← core.slice.Slice.is_empty tok
+  if b
+  then ok false
+  else engram_core.is_entity_token_loop0 raw start tok 0#usize
+
+/-- [lux_verified_core::engram_core::df_cap]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 332:0-339:1
+    Visibility: public -/
+def engram_core.df_cap (num_blocks : Std.U64) : Result (Option Std.U64) := do
+  let i ← core.num.U64.MAX - 3#u64
+  if num_blocks > i
+  then ok none
+  else
+    let i1 ← num_blocks + 3#u64
+    let q ← i1 / 4#u64
+    if q < 2#u64
+    then ok (some 2#u64)
+    else ok (some q)
+
+/-- [lux_verified_core::engram_core::is_pruned]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 343:0-348:1
+    Visibility: public -/
+def engram_core.is_pruned
+  (num_blocks : Std.U64) (doc_freq : Std.U64) : Result (Option Bool) := do
+  let o ← engram_core.df_cap num_blocks
+  match o with
+  | none => ok none
+  | some cap =>
+    if num_blocks >= 16#u64
+    then ok (some (doc_freq > cap))
+    else ok (some false)
+
+/-- [lux_verified_core::engram_core::pair_lt]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 350:0-352:1 -/
+def engram_core.pair_lt
+  (a : (Std.U64 × Std.U64)) (b : (Std.U64 × Std.U64)) : Result Bool := do
+  let (i, i1) := a
+  let (i2, i3) := b
+  if i < i2
+  then ok true
+  else if i = i2
+       then ok (i1 < i3)
+       else ok false
+
+/-- [lux_verified_core::engram_core::seal_postings]: loop body 1:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 369:8-374:9
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.seal_postings_loop0_loop0.body
+  (sorted : alloc.vec.Vec (Std.U64 × Std.U64)) (j : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.U64 × Std.U64)) × Std.Usize)
+    (alloc.vec.Vec (Std.U64 × Std.U64)))
+  := do
+  if j > 0#usize
+  then
+    let p ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Std.U64 ×
+        Std.U64)) sorted j
+    let i ← j - 1#usize
+    let p1 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Std.U64 ×
+        Std.U64)) sorted i
+    let b ← engram_core.pair_lt p p1
+    if b
+    then
+      let tmp ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Std.U64 ×
+          Std.U64)) sorted i
+      let (_, index_mut_back) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice (Std.U64
+          × Std.U64)) sorted i
+      let sorted1 := index_mut_back p
+      let (_, index_mut_back1) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice (Std.U64
+          × Std.U64)) sorted1 j
+      let sorted2 := index_mut_back1 tmp
+      ok (cont (sorted2, i))
+    else ok (done sorted)
+  else ok (done sorted)
+
+/-- [lux_verified_core::engram_core::seal_postings]: loop 1:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 369:8-374:9
+    Visibility: public -/
+@[rust_loop]
+def engram_core.seal_postings_loop0_loop0
+  (sorted : alloc.vec.Vec (Std.U64 × Std.U64)) (j : Std.Usize) :
+  Result (alloc.vec.Vec (Std.U64 × Std.U64))
+  := do
+  loop
+    (fun (sorted1, j1) => engram_core.seal_postings_loop0_loop0.body sorted1
+      j1)
+    (sorted, j)
+
+/-- [lux_verified_core::engram_core::seal_postings]: loop body 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 366:4-376:5
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.seal_postings_loop0.body
+  (pairs : Slice (Std.U64 × Std.U64))
+  (sorted : alloc.vec.Vec (Std.U64 × Std.U64)) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.U64 × Std.U64)) × Std.Usize)
+    (alloc.vec.Vec (Std.U64 × Std.U64)))
+  := do
+  let i1 := Slice.len pairs
+  if i < i1
+  then
+    let p ← Slice.index_usize pairs i
+    let sorted1 ← alloc.vec.Vec.push sorted p
+    let i2 := alloc.vec.Vec.len sorted1
+    let j ← i2 - 1#usize
+    let sorted2 ← engram_core.seal_postings_loop0_loop0 sorted1 j
+    let i3 ← i + 1#usize
+    ok (cont (sorted2, i3))
+  else ok (done sorted)
+
+/-- [lux_verified_core::engram_core::seal_postings]: loop 0:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 366:4-376:5
+    Visibility: public -/
+@[rust_loop]
+def engram_core.seal_postings_loop0
+  (pairs : Slice (Std.U64 × Std.U64))
+  (sorted : alloc.vec.Vec (Std.U64 × Std.U64)) (i : Std.Usize) :
+  Result (alloc.vec.Vec (Std.U64 × Std.U64))
+  := do
+  loop
+    (fun (sorted1, i1) => engram_core.seal_postings_loop0.body pairs sorted1
+      i1)
+    (sorted, i)
+
+/-- [lux_verified_core::engram_core::seal_postings]: loop body 2:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 381:4-394:5
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.seal_postings_loop1.body
+  (sorted : alloc.vec.Vec (Std.U64 × Std.U64))
+  (canon : alloc.vec.Vec (Std.U64 × Std.U64)) (k : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.U64 × Std.U64)) × Std.Usize)
+    (alloc.vec.Vec (Std.U64 × Std.U64)))
+  := do
+  let i := alloc.vec.Vec.len sorted
+  if k < i
+  then
+    let cur ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Std.U64 ×
+        Std.U64)) sorted k
+    let push_it ← alloc.vec.Vec.is_empty canon
+    let (cur1, push_it1) ←
+      if push_it
+      then ok (cur, push_it)
+      else
+        do
+        let i1 := alloc.vec.Vec.len canon
+        let i2 ← i1 - 1#usize
+        let (i3, i4) ←
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Std.U64
+            × Std.U64)) canon i2
+        let (i5, i6) := cur
+        let b ←
+          if i3 != i5
+          then ok true
+          else if i4 != i6
+               then ok true
+               else ok push_it
+        ok (cur, b)
+    let canon1 ← if push_it1
+                   then alloc.vec.Vec.push canon cur1
+                   else ok canon
+    let k1 ← k + 1#usize
+    ok (cont (canon1, k1))
+  else ok (done canon)
+
+/-- [lux_verified_core::engram_core::seal_postings]: loop 2:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 381:4-394:5
+    Visibility: public -/
+@[rust_loop]
+def engram_core.seal_postings_loop1
+  (sorted : alloc.vec.Vec (Std.U64 × Std.U64))
+  (canon : alloc.vec.Vec (Std.U64 × Std.U64)) (k : Std.Usize) :
+  Result (alloc.vec.Vec (Std.U64 × Std.U64))
+  := do
+  loop
+    (fun (canon1, k1) => engram_core.seal_postings_loop1.body sorted canon1 k1)
+    (canon, k)
+
+/-- [lux_verified_core::engram_core::seal_postings]: loop body 4:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 403:8-405:9
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.seal_postings_loop2_loop0.body
+  (canon : alloc.vec.Vec (Std.U64 × Std.U64)) (fp : Std.U64)
+  («end» : Std.Usize) :
+  Result (ControlFlow Std.Usize Std.Usize)
+  := do
+  let i := alloc.vec.Vec.len canon
+  if «end» < i
+  then
+    let (i1, _) ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Std.U64 ×
+        Std.U64)) canon «end»
+    if i1 = fp
+    then let end1 ← «end» + 1#usize
+         ok (cont end1)
+    else ok (done «end»)
+  else ok (done «end»)
+
+/-- [lux_verified_core::engram_core::seal_postings]: loop 4:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 403:8-405:9
+    Visibility: public -/
+@[rust_loop]
+def engram_core.seal_postings_loop2_loop0
+  (canon : alloc.vec.Vec (Std.U64 × Std.U64)) (fp : Std.U64)
+  («end» : Std.Usize) :
+  Result Std.Usize
+  := do
+  loop
+    (fun end1 => engram_core.seal_postings_loop2_loop0.body canon fp end1)
+    «end»
+
+/-- [lux_verified_core::engram_core::seal_postings]: loop body 5:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 410:12-416:13
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.seal_postings_loop2_loop1.body
+  (canon : alloc.vec.Vec (Std.U64 × Std.U64)) («end» : Std.Usize)
+  (sealed : alloc.vec.Vec Std.U64) (ok1 : Bool) (m : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × Bool × Std.Usize)
+    ((alloc.vec.Vec Std.U64) × Bool))
+  := do
+  if ok1
+  then
+    if m < «end»
+    then
+      let (i, i1) ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Std.U64 ×
+          Std.U64)) canon m
+      let o ← engram_core.pack_entry_fp i i1
+      let (sealed1, ok2) ←
+        match o with
+        | none => ok (sealed, false)
+        | some word =>
+          do
+          let sealed2 ← alloc.vec.Vec.push sealed word
+          ok (sealed2, ok1)
+      let m1 ← m + 1#usize
+      ok (cont (sealed1, ok2, m1))
+    else ok (done (sealed, ok1))
+  else ok (done (sealed, ok1))
+
+/-- [lux_verified_core::engram_core::seal_postings]: loop 5:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 410:12-416:13
+    Visibility: public -/
+@[rust_loop]
+def engram_core.seal_postings_loop2_loop1
+  (canon : alloc.vec.Vec (Std.U64 × Std.U64)) (sealed : alloc.vec.Vec Std.U64)
+  (ok1 : Bool) («end» : Std.Usize) (m : Std.Usize) :
+  Result ((alloc.vec.Vec Std.U64) × Bool)
+  := do
+  loop
+    (fun (sealed1, ok2, m1) => engram_core.seal_postings_loop2_loop1.body canon
+      «end» sealed1 ok2 m1)
+    (sealed, ok1, m)
+
+/-- [lux_verified_core::engram_core::seal_postings]: loop body 3:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 400:4-419:5
+    Visibility: public -/
+@[rust_loop_body]
+def engram_core.seal_postings_loop2.body
+  (num_blocks : Std.U64) (cap : Std.U64)
+  (canon : alloc.vec.Vec (Std.U64 × Std.U64)) (sealed : alloc.vec.Vec Std.U64)
+  (ok1 : Bool) (pos : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × Bool × Std.Usize)
+    ((alloc.vec.Vec Std.U64) × Bool))
+  := do
+  if ok1
+  then
+    let i := alloc.vec.Vec.len canon
+    if pos < i
+    then
+      let (fp, _) ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Std.U64 ×
+          Std.U64)) canon pos
+      let «end» ← pos + 1#usize
+      let end1 ← engram_core.seal_postings_loop2_loop0 canon fp «end»
+      let i1 ← end1 - pos
+      let df ← lift (UScalar.cast .U64 i1)
+      let drop_fp ← if num_blocks >= 16#u64
+                      then ok (df > cap)
+                      else ok false
+      if drop_fp
+      then ok (cont (sealed, ok1, end1))
+      else
+        let (sealed1, ok2) ←
+          engram_core.seal_postings_loop2_loop1 canon sealed ok1 end1 pos
+        ok (cont (sealed1, ok2, end1))
+    else ok (done (sealed, ok1))
+  else ok (done (sealed, ok1))
+
+/-- [lux_verified_core::engram_core::seal_postings]: loop 3:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 400:4-419:5
+    Visibility: public -/
+@[rust_loop]
+def engram_core.seal_postings_loop2
+  (num_blocks : Std.U64) (cap : Std.U64)
+  (canon : alloc.vec.Vec (Std.U64 × Std.U64)) (sealed : alloc.vec.Vec Std.U64)
+  (ok1 : Bool) (pos : Std.Usize) :
+  Result ((alloc.vec.Vec Std.U64) × Bool)
+  := do
+  loop
+    (fun (sealed1, ok2, pos1) => engram_core.seal_postings_loop2.body
+      num_blocks cap canon sealed1 ok2 pos1)
+    (sealed, ok1, pos)
+
+/-- [lux_verified_core::engram_core::seal_postings]:
+    Source: 'crates/lux-verified-core/src/engram_core.rs', lines 357:0-427:1
+    Visibility: public -/
+def engram_core.seal_postings
+  (pairs : Slice (Std.U64 × Std.U64)) (num_blocks : Std.U64) :
+  Result (Option (alloc.vec.Vec Std.U64))
+  := do
+  let o ← engram_core.df_cap num_blocks
+  match o with
+  | none => ok none
+  | some c =>
+    let sorted ←
+      engram_core.seal_postings_loop0 pairs (alloc.vec.Vec.new (Std.U64 ×
+        Std.U64)) 0#usize
+    let canon ←
+      engram_core.seal_postings_loop1 sorted (alloc.vec.Vec.new (Std.U64 ×
+        Std.U64)) 0#usize
+    let (sealed, ok1) ←
+      engram_core.seal_postings_loop2 num_blocks c canon (alloc.vec.Vec.new
+        Std.U64) true 0#usize
+    if ok1
+    then ok (some sealed)
+    else ok none
+
 /-- [lux_verified_core::hier::add]:
     Source: 'crates/lux-verified-core/src/hier.rs', lines 29:0-35:1 -/
 def hier.add (a : Std.U64) (b : Std.U64) : Result (Option Std.U64) := do
@@ -281,7 +1784,7 @@ def hier.lux_v09_complete_counts
       | some trailing => ok (some (leaves, parents, trailing))
 
 /-- [lux_verified_core::spike_add_u64]:
-    Source: 'crates/lux-verified-core/src/lib.rs', lines 17:0-23:1
+    Source: 'crates/lux-verified-core/src/lib.rs', lines 22:0-28:1
     Visibility: public -/
 def spike_add_u64 (a : Std.U64) (b : Std.U64) : Result (Option Std.U64) := do
   let i ← core.num.U64.MAX - b
@@ -291,7 +1794,7 @@ def spike_add_u64 (a : Std.U64) (b : Std.U64) : Result (Option Std.U64) := do
        ok (some i1)
 
 /-- [lux_verified_core::spike_div_rem_u64]:
-    Source: 'crates/lux-verified-core/src/lib.rs', lines 30:0-36:1
+    Source: 'crates/lux-verified-core/src/lib.rs', lines 35:0-41:1
     Visibility: public -/
 def spike_div_rem_u64
   (n : Std.U64) (d : Std.U64) : Result (Option (Std.U64 × Std.U64)) := do
@@ -300,5 +1803,10388 @@ def spike_div_rem_u64
   else let i ← n / d
        let i1 ← n % d
        ok (some (i, i1))
+
+/-- [lux_verified_core::quant_pack::add_u64]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 23:0-29:1 -/
+def quant_pack.add_u64
+  (a : Std.U64) (b : Std.U64) : Result (Option Std.U64) := do
+  let i ← core.num.U64.MAX - b
+  if a > i
+  then ok none
+  else let i1 ← a + b
+       ok (some i1)
+
+/-- [lux_verified_core::quant_pack::mul_u64]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 31:0-37:1 -/
+def quant_pack.mul_u64
+  (a : Std.U64) (b : Std.U64) : Result (Option Std.U64) := do
+  if b != 0#u64
+  then
+    let i ← core.num.U64.MAX / b
+    if a > i
+    then ok none
+    else let i1 ← a * b
+         ok (some i1)
+  else let i ← a * b
+       ok (some i)
+
+/-- [lux_verified_core::quant_pack::eq_bytes]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 44:4-51:1 -/
+@[rust_loop_body]
+def quant_pack.eq_bytes_loop.body
+  (a : Slice Std.U8) (b : Slice Std.U8) (i : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  let i1 := Slice.len a
+  if i < i1
+  then
+    let i2 ← Slice.index_usize a i
+    let i3 ← Slice.index_usize b i
+    if i2 != i3
+    then ok (done false)
+    else let i4 ← i + 1#usize
+         ok (cont i4)
+  else ok (done true)
+
+/-- [lux_verified_core::quant_pack::eq_bytes]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 44:4-51:1 -/
+@[rust_loop]
+def quant_pack.eq_bytes_loop
+  (a : Slice Std.U8) (b : Slice Std.U8) (i : Std.Usize) : Result Bool := do
+  loop
+    (fun i1 => quant_pack.eq_bytes_loop.body a b i1)
+    i
+
+/-- [lux_verified_core::quant_pack::eq_bytes]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 39:0-51:1 -/
+def quant_pack.eq_bytes
+  (a : Slice Std.U8) (b : Slice Std.U8) : Result Bool := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  if i != i1
+  then ok false
+  else quant_pack.eq_bytes_loop a b 0#usize
+
+/-- [lux_verified_core::quant_pack::field]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 57:0-71:1
+    Visibility: public -/
+def quant_pack.field
+  (width : Std.U8) (byte : Std.U8) (lane : Std.U8) : Result Std.U8 := do
+  if width = 0#u8
+  then ok 0#u8
+  else
+    if width > 8#u8
+    then ok 0#u8
+    else
+      let i ← lift (UScalar.cast .U16 width)
+      let i1 ← lift (UScalar.cast .U16 lane)
+      let shift ← i * i1
+      if shift >= 8#u16
+      then ok 0#u8
+      else
+        let mask ←
+          if width = 8#u8
+          then ok 255#u8
+          else do
+               let i2 ← 1#u8 <<< width
+               i2 - 1#u8
+        let i2 ← lift (UScalar.cast .U8 shift)
+        let i3 ← byte >>> i2
+        ok (i3 &&& mask)
+
+/-- [lux_verified_core::quant_pack::k8v4_byte]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 74:0-76:1
+    Visibility: public -/
+def quant_pack.k8v4_byte (u0 : Std.U8) (u1 : Std.U8) : Result Std.U8 := do
+  let i ← lift (u0 &&& 15#u8)
+  let i1 ← lift (u1 &&& 15#u8)
+  let i2 ← i1 <<< 4#i32
+  ok (i ||| i2)
+
+/-- [lux_verified_core::quant_pack::tq4_byte]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 79:0-81:1
+    Visibility: public -/
+def quant_pack.tq4_byte (x0 : Std.U8) (x1 : Std.U8) : Result Std.U8 := do
+  let i ← lift (x0 &&& 15#u8)
+  let i1 ← lift (x1 &&& 15#u8)
+  let i2 ← i1 <<< 4#i32
+  ok (i ||| i2)
+
+/-- [lux_verified_core::quant_pack::tq2_byte]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 84:0-86:1
+    Visibility: public -/
+def quant_pack.tq2_byte
+  (x0 : Std.U8) (x1 : Std.U8) (x2 : Std.U8) (x3 : Std.U8) : Result Std.U8 := do
+  let i ← lift (x0 &&& 3#u8)
+  let i1 ← lift (x1 &&& 3#u8)
+  let i2 ← i1 <<< 2#i32
+  let i3 ← lift (i ||| i2)
+  let i4 ← lift (x2 &&& 3#u8)
+  let i5 ← i4 <<< 4#i32
+  let i6 ← lift (i3 ||| i5)
+  let i7 ← lift (x3 &&& 3#u8)
+  let i8 ← i7 <<< 6#i32
+  ok (i6 ||| i8)
+
+/-- [lux_verified_core::quant_pack::qjl_byte]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 89:0-98:1
+    Visibility: public -/
+def quant_pack.qjl_byte (b : Array Std.U8 8#usize) : Result Std.U8 := do
+  let i ← Array.index_usize b 0#usize
+  let i1 ← lift (i &&& 1#u8)
+  let i2 ← Array.index_usize b 1#usize
+  let i3 ← lift (i2 &&& 1#u8)
+  let i4 ← i3 <<< 1#i32
+  let i5 ← lift (i1 ||| i4)
+  let i6 ← Array.index_usize b 2#usize
+  let i7 ← lift (i6 &&& 1#u8)
+  let i8 ← i7 <<< 2#i32
+  let i9 ← lift (i5 ||| i8)
+  let i10 ← Array.index_usize b 3#usize
+  let i11 ← lift (i10 &&& 1#u8)
+  let i12 ← i11 <<< 3#i32
+  let i13 ← lift (i9 ||| i12)
+  let i14 ← Array.index_usize b 4#usize
+  let i15 ← lift (i14 &&& 1#u8)
+  let i16 ← i15 <<< 4#i32
+  let i17 ← lift (i13 ||| i16)
+  let i18 ← Array.index_usize b 5#usize
+  let i19 ← lift (i18 &&& 1#u8)
+  let i20 ← i19 <<< 5#i32
+  let i21 ← lift (i17 ||| i20)
+  let i22 ← Array.index_usize b 6#usize
+  let i23 ← lift (i22 &&& 1#u8)
+  let i24 ← i23 <<< 6#i32
+  let i25 ← lift (i21 ||| i24)
+  let i26 ← Array.index_usize b 7#usize
+  let i27 ← lift (i26 &&& 1#u8)
+  let i28 ← i27 <<< 7#i32
+  ok (i25 ||| i28)
+
+/-- [lux_verified_core::quant_pack::nib3]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 101:0-103:1
+    Visibility: public -/
+def quant_pack.nib3 (m : Std.U8) (s : Std.U8) : Result Std.U8 := do
+  let i ← lift (m &&& 7#u8)
+  let i1 ← i <<< 1#i32
+  let i2 ← lift (s &&& 1#u8)
+  ok (i1 ||| i2)
+
+/-- [lux_verified_core::quant_pack::nib3_split]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 106:0-108:1
+    Visibility: public -/
+def quant_pack.nib3_split (n : Std.U8) : Result (Std.U8 × Std.U8) := do
+  let i ← n >>> 1#i32
+  let i1 ← lift (i &&& 7#u8)
+  let i2 ← lift (n &&& 1#u8)
+  ok (i1, i2)
+
+/-- [lux_verified_core::quant_pack::pack_i4]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 120:4-132:1
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.pack_i4_loop.body
+  (qs : Slice Std.I8) (out : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U8) × Std.Usize) (Option
+    (alloc.vec.Vec Std.U8)))
+  := do
+  let i1 := Slice.len qs
+  if i < i1
+  then
+    let q0 ← Slice.index_usize qs i
+    let i2 ← i + 1#usize
+    let q1 ← Slice.index_usize qs i2
+    if q0 < (-8)#i8
+    then ok (done none)
+    else
+      if q0 > 7#i8
+      then ok (done none)
+      else
+        if q1 < (-8)#i8
+        then ok (done none)
+        else
+          if q1 > 7#i8
+          then ok (done none)
+          else
+            let i3 ← q0 + 8#i8
+            let u0 ← lift (IScalar.hcast .U8 i3)
+            let i4 ← q1 + 8#i8
+            let u1 ← lift (IScalar.hcast .U8 i4)
+            let i5 ← quant_pack.k8v4_byte u0 u1
+            let out1 ← alloc.vec.Vec.push out i5
+            let i6 ← i + 2#usize
+            ok (cont (out1, i6))
+  else ok (done (some out))
+
+/-- [lux_verified_core::quant_pack::pack_i4]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 120:4-132:1
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.pack_i4_loop
+  (qs : Slice Std.I8) (out : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (Option (alloc.vec.Vec Std.U8))
+  := do
+  loop
+    (fun (out1, i1) => quant_pack.pack_i4_loop.body qs out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::quant_pack::pack_i4]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 114:0-132:1
+    Visibility: public -/
+def quant_pack.pack_i4
+  (qs : Slice Std.I8) : Result (Option (alloc.vec.Vec Std.U8)) := do
+  let i := Slice.len qs
+  let i1 ← i % 2#usize
+  if i1 != 0#usize
+  then ok none
+  else quant_pack.pack_i4_loop qs (alloc.vec.Vec.new Std.U8) 0#usize
+
+/-- [lux_verified_core::quant_pack::unpack_i4]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 142:4-149:5
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.unpack_i4_loop.body
+  (bs : Slice Std.U8) (out : alloc.vec.Vec Std.I8) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.I8) × Std.Usize) (alloc.vec.Vec
+    Std.I8))
+  := do
+  let i1 := Slice.len bs
+  if i < i1
+  then
+    let b ← Slice.index_usize bs i
+    let i2 ← quant_pack.field 4#u8 b 0#u8
+    let i3 ← lift (UScalar.hcast .I8 i2)
+    let lo ← i3 - 8#i8
+    let i4 ← quant_pack.field 4#u8 b 1#u8
+    let i5 ← lift (UScalar.hcast .I8 i4)
+    let hi ← i5 - 8#i8
+    let out1 ← alloc.vec.Vec.push out lo
+    let out2 ← alloc.vec.Vec.push out1 hi
+    let i6 ← i + 1#usize
+    ok (cont (out2, i6))
+  else ok (done out)
+
+/-- [lux_verified_core::quant_pack::unpack_i4]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 142:4-149:5
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.unpack_i4_loop
+  (bs : Slice Std.U8) (out : alloc.vec.Vec Std.I8) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.I8)
+  := do
+  loop
+    (fun (out1, i1) => quant_pack.unpack_i4_loop.body bs out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::quant_pack::unpack_i4]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 136:0-151:1
+    Visibility: public -/
+def quant_pack.unpack_i4
+  (bs : Slice Std.U8) : Result (Option (alloc.vec.Vec Std.I8)) := do
+  let i := Slice.len bs
+  let i1 ← core.num.Usize.MAX / 2#usize
+  if i > i1
+  then ok none
+  else
+    let out ← quant_pack.unpack_i4_loop bs (alloc.vec.Vec.new Std.I8) 0#usize
+    ok (some out)
+
+/-- [lux_verified_core::quant_pack::pack_tq4]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 161:4-171:1
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.pack_tq4_loop.body
+  (xs : Slice Std.U8) (out : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U8) × Std.Usize) (Option
+    (alloc.vec.Vec Std.U8)))
+  := do
+  let i1 := Slice.len xs
+  if i < i1
+  then
+    let x0 ← Slice.index_usize xs i
+    let i2 ← i + 1#usize
+    let x1 ← Slice.index_usize xs i2
+    if x0 >= 16#u8
+    then ok (done none)
+    else
+      if x1 >= 16#u8
+      then ok (done none)
+      else
+        let i3 ← quant_pack.tq4_byte x0 x1
+        let out1 ← alloc.vec.Vec.push out i3
+        let i4 ← i + 2#usize
+        ok (cont (out1, i4))
+  else ok (done (some out))
+
+/-- [lux_verified_core::quant_pack::pack_tq4]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 161:4-171:1
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.pack_tq4_loop
+  (xs : Slice Std.U8) (out : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (Option (alloc.vec.Vec Std.U8))
+  := do
+  loop
+    (fun (out1, i1) => quant_pack.pack_tq4_loop.body xs out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::quant_pack::pack_tq4]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 155:0-171:1
+    Visibility: public -/
+def quant_pack.pack_tq4
+  (xs : Slice Std.U8) : Result (Option (alloc.vec.Vec Std.U8)) := do
+  let i := Slice.len xs
+  let i1 ← i % 2#usize
+  if i1 != 0#usize
+  then ok none
+  else quant_pack.pack_tq4_loop xs (alloc.vec.Vec.new Std.U8) 0#usize
+
+/-- [lux_verified_core::quant_pack::unpack_tq4]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 180:4-185:5
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.unpack_tq4_loop.body
+  (bs : Slice Std.U8) (out : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U8) × Std.Usize) (alloc.vec.Vec
+    Std.U8))
+  := do
+  let i1 := Slice.len bs
+  if i < i1
+  then
+    let b ← Slice.index_usize bs i
+    let i2 ← quant_pack.field 4#u8 b 0#u8
+    let out1 ← alloc.vec.Vec.push out i2
+    let i3 ← quant_pack.field 4#u8 b 1#u8
+    let out2 ← alloc.vec.Vec.push out1 i3
+    let i4 ← i + 1#usize
+    ok (cont (out2, i4))
+  else ok (done out)
+
+/-- [lux_verified_core::quant_pack::unpack_tq4]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 180:4-185:5
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.unpack_tq4_loop
+  (bs : Slice Std.U8) (out : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  loop
+    (fun (out1, i1) => quant_pack.unpack_tq4_loop.body bs out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::quant_pack::unpack_tq4]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 174:0-187:1
+    Visibility: public -/
+def quant_pack.unpack_tq4
+  (bs : Slice Std.U8) : Result (Option (alloc.vec.Vec Std.U8)) := do
+  let i := Slice.len bs
+  let i1 ← core.num.Usize.MAX / 2#usize
+  if i > i1
+  then ok none
+  else
+    let out ←
+      quant_pack.unpack_tq4_loop bs (alloc.vec.Vec.new Std.U8) 0#usize
+    ok (some out)
+
+/-- [lux_verified_core::quant_pack::pack_tq3]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 197:4-209:1
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.pack_tq3_loop.body
+  (ms : Slice Std.U8) (ss : Slice Std.U8) (out : alloc.vec.Vec Std.U8)
+  (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U8) × Std.Usize) (Option
+    (alloc.vec.Vec Std.U8)))
+  := do
+  let i1 := Slice.len ms
+  if i < i1
+  then
+    let m0 ← Slice.index_usize ms i
+    let s0 ← Slice.index_usize ss i
+    let i2 ← i + 1#usize
+    let m1 ← Slice.index_usize ms i2
+    let s1 ← Slice.index_usize ss i2
+    if m0 >= 8#u8
+    then ok (done none)
+    else
+      if s0 >= 2#u8
+      then ok (done none)
+      else
+        if m1 >= 8#u8
+        then ok (done none)
+        else
+          if s1 >= 2#u8
+          then ok (done none)
+          else
+            let i3 ← quant_pack.nib3 m0 s0
+            let i4 ← quant_pack.nib3 m1 s1
+            let i5 ← quant_pack.tq4_byte i3 i4
+            let out1 ← alloc.vec.Vec.push out i5
+            let i6 ← i + 2#usize
+            ok (cont (out1, i6))
+  else ok (done (some out))
+
+/-- [lux_verified_core::quant_pack::pack_tq3]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 197:4-209:1
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.pack_tq3_loop
+  (ms : Slice Std.U8) (ss : Slice Std.U8) (out : alloc.vec.Vec Std.U8)
+  (i : Std.Usize) :
+  Result (Option (alloc.vec.Vec Std.U8))
+  := do
+  loop
+    (fun (out1, i1) => quant_pack.pack_tq3_loop.body ms ss out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::quant_pack::pack_tq3]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 191:0-209:1
+    Visibility: public -/
+def quant_pack.pack_tq3
+  (ms : Slice Std.U8) (ss : Slice Std.U8) :
+  Result (Option (alloc.vec.Vec Std.U8))
+  := do
+  let i := Slice.len ms
+  let i1 := Slice.len ss
+  if i != i1
+  then ok none
+  else
+    let i2 := Slice.len ms
+    let i3 ← i2 % 2#usize
+    if i3 != 0#usize
+    then ok none
+    else quant_pack.pack_tq3_loop ms ss (alloc.vec.Vec.new Std.U8) 0#usize
+
+/-- [lux_verified_core::quant_pack::unpack_tq3]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 219:4-228:5
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.unpack_tq3_loop.body
+  (bs : Slice Std.U8) (ms : alloc.vec.Vec Std.U8) (ss : alloc.vec.Vec Std.U8)
+  (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U8) × (alloc.vec.Vec Std.U8) ×
+    Std.Usize) ((alloc.vec.Vec Std.U8) × (alloc.vec.Vec Std.U8)))
+  := do
+  let i1 := Slice.len bs
+  if i < i1
+  then
+    let b ← Slice.index_usize bs i
+    let i2 ← quant_pack.field 4#u8 b 0#u8
+    let (m0, s0) ← quant_pack.nib3_split i2
+    let i3 ← quant_pack.field 4#u8 b 1#u8
+    let (m1, s1) ← quant_pack.nib3_split i3
+    let ms1 ← alloc.vec.Vec.push ms m0
+    let ss1 ← alloc.vec.Vec.push ss s0
+    let ms2 ← alloc.vec.Vec.push ms1 m1
+    let ss2 ← alloc.vec.Vec.push ss1 s1
+    let i4 ← i + 1#usize
+    ok (cont (ms2, ss2, i4))
+  else ok (done (ms, ss))
+
+/-- [lux_verified_core::quant_pack::unpack_tq3]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 219:4-228:5
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.unpack_tq3_loop
+  (bs : Slice Std.U8) (ms : alloc.vec.Vec Std.U8) (ss : alloc.vec.Vec Std.U8)
+  (i : Std.Usize) :
+  Result ((alloc.vec.Vec Std.U8) × (alloc.vec.Vec Std.U8))
+  := do
+  loop
+    (fun (ms1, ss1, i1) => quant_pack.unpack_tq3_loop.body bs ms1 ss1 i1)
+    (ms, ss, i)
+
+/-- [lux_verified_core::quant_pack::unpack_tq3]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 212:0-230:1
+    Visibility: public -/
+def quant_pack.unpack_tq3
+  (bs : Slice Std.U8) :
+  Result (Option ((alloc.vec.Vec Std.U8) × (alloc.vec.Vec Std.U8)))
+  := do
+  let i := Slice.len bs
+  let i1 ← core.num.Usize.MAX / 2#usize
+  if i > i1
+  then ok none
+  else
+    let (ms, ss) ←
+      quant_pack.unpack_tq3_loop bs (alloc.vec.Vec.new Std.U8)
+        (alloc.vec.Vec.new Std.U8) 0#usize
+    ok (some (ms, ss))
+
+/-- [lux_verified_core::quant_pack::pack_tq2]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 239:4-251:1
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.pack_tq2_loop.body
+  (xs : Slice Std.U8) (out : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U8) × Std.Usize) (Option
+    (alloc.vec.Vec Std.U8)))
+  := do
+  let i1 := Slice.len xs
+  if i < i1
+  then
+    let x0 ← Slice.index_usize xs i
+    let i2 ← i + 1#usize
+    let x1 ← Slice.index_usize xs i2
+    let i3 ← i + 2#usize
+    let x2 ← Slice.index_usize xs i3
+    let i4 ← i + 3#usize
+    let x3 ← Slice.index_usize xs i4
+    if x0 >= 4#u8
+    then ok (done none)
+    else
+      if x1 >= 4#u8
+      then ok (done none)
+      else
+        if x2 >= 4#u8
+        then ok (done none)
+        else
+          if x3 >= 4#u8
+          then ok (done none)
+          else
+            let i5 ← quant_pack.tq2_byte x0 x1 x2 x3
+            let out1 ← alloc.vec.Vec.push out i5
+            let i6 ← i + 4#usize
+            ok (cont (out1, i6))
+  else ok (done (some out))
+
+/-- [lux_verified_core::quant_pack::pack_tq2]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 239:4-251:1
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.pack_tq2_loop
+  (xs : Slice Std.U8) (out : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (Option (alloc.vec.Vec Std.U8))
+  := do
+  loop
+    (fun (out1, i1) => quant_pack.pack_tq2_loop.body xs out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::quant_pack::pack_tq2]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 233:0-251:1
+    Visibility: public -/
+def quant_pack.pack_tq2
+  (xs : Slice Std.U8) : Result (Option (alloc.vec.Vec Std.U8)) := do
+  let i := Slice.len xs
+  let i1 ← i % 4#usize
+  if i1 != 0#usize
+  then ok none
+  else quant_pack.pack_tq2_loop xs (alloc.vec.Vec.new Std.U8) 0#usize
+
+/-- [lux_verified_core::quant_pack::unpack_tq2]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 260:4-267:5
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.unpack_tq2_loop.body
+  (bs : Slice Std.U8) (out : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U8) × Std.Usize) (alloc.vec.Vec
+    Std.U8))
+  := do
+  let i1 := Slice.len bs
+  if i < i1
+  then
+    let b ← Slice.index_usize bs i
+    let i2 ← quant_pack.field 2#u8 b 0#u8
+    let out1 ← alloc.vec.Vec.push out i2
+    let i3 ← quant_pack.field 2#u8 b 1#u8
+    let out2 ← alloc.vec.Vec.push out1 i3
+    let i4 ← quant_pack.field 2#u8 b 2#u8
+    let out3 ← alloc.vec.Vec.push out2 i4
+    let i5 ← quant_pack.field 2#u8 b 3#u8
+    let out4 ← alloc.vec.Vec.push out3 i5
+    let i6 ← i + 1#usize
+    ok (cont (out4, i6))
+  else ok (done out)
+
+/-- [lux_verified_core::quant_pack::unpack_tq2]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 260:4-267:5
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.unpack_tq2_loop
+  (bs : Slice Std.U8) (out : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  loop
+    (fun (out1, i1) => quant_pack.unpack_tq2_loop.body bs out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::quant_pack::unpack_tq2]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 254:0-269:1
+    Visibility: public -/
+def quant_pack.unpack_tq2
+  (bs : Slice Std.U8) : Result (Option (alloc.vec.Vec Std.U8)) := do
+  let i := Slice.len bs
+  let i1 ← core.num.Usize.MAX / 4#usize
+  if i > i1
+  then ok none
+  else
+    let out ←
+      quant_pack.unpack_tq2_loop bs (alloc.vec.Vec.new Std.U8) 0#usize
+    ok (some out)
+
+/-- [lux_verified_core::quant_pack::pack_qjl]: loop body 1:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 282:8-290:9
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.pack_qjl_loop0_loop0.body
+  (xs : Slice Std.U8) (i : Std.Usize) (ok1 : Bool)
+  (lane : Array Std.U8 8#usize) (t : Std.Usize) :
+  Result (ControlFlow (Bool × (Array Std.U8 8#usize) × Std.Usize) (Bool ×
+    (Array Std.U8 8#usize)))
+  := do
+  if ok1
+  then
+    if t < 8#usize
+    then
+      let i1 ← i + t
+      let v ← Slice.index_usize xs i1
+      let (ok2, lane1) ←
+        if v >= 2#u8
+        then ok (false, lane)
+        else do
+             let a ← Array.update lane t v
+             ok (ok1, a)
+      let t1 ← t + 1#usize
+      ok (cont (ok2, lane1, t1))
+    else ok (done (ok1, lane))
+  else ok (done (ok1, lane))
+
+/-- [lux_verified_core::quant_pack::pack_qjl]: loop 1:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 282:8-290:9
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.pack_qjl_loop0_loop0
+  (xs : Slice Std.U8) (ok1 : Bool) (i : Std.Usize)
+  (lane : Array Std.U8 8#usize) (t : Std.Usize) :
+  Result (Bool × (Array Std.U8 8#usize))
+  := do
+  loop
+    (fun (ok2, lane1, t1) => quant_pack.pack_qjl_loop0_loop0.body xs i ok2
+      lane1 t1)
+    (ok1, lane, t)
+
+/-- [lux_verified_core::quant_pack::pack_qjl]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 279:4-295:5
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.pack_qjl_loop0.body
+  (xs : Slice Std.U8) (out : alloc.vec.Vec Std.U8) (ok1 : Bool) (i : Std.Usize)
+  :
+  Result (ControlFlow ((alloc.vec.Vec Std.U8) × Bool × Std.Usize)
+    ((alloc.vec.Vec Std.U8) × Bool))
+  := do
+  if ok1
+  then
+    let i1 := Slice.len xs
+    if i < i1
+    then
+      let lane := Array.repeat 8#usize 0#u8
+      let (ok2, lane1) ←
+        quant_pack.pack_qjl_loop0_loop0 xs ok1 i lane 0#usize
+      let out1 ←
+        if ok2
+        then do
+             let i2 ← quant_pack.qjl_byte lane1
+             alloc.vec.Vec.push out i2
+        else ok out
+      let i2 ← i + 8#usize
+      ok (cont (out1, ok2, i2))
+    else ok (done (out, ok1))
+  else ok (done (out, ok1))
+
+/-- [lux_verified_core::quant_pack::pack_qjl]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 279:4-295:5
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.pack_qjl_loop0
+  (xs : Slice Std.U8) (out : alloc.vec.Vec Std.U8) (ok1 : Bool) (i : Std.Usize)
+  :
+  Result ((alloc.vec.Vec Std.U8) × Bool)
+  := do
+  loop
+    (fun (out1, ok2, i1) => quant_pack.pack_qjl_loop0.body xs out1 ok2 i1)
+    (out, ok1, i)
+
+/-- [lux_verified_core::quant_pack::pack_qjl]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 272:0-301:1
+    Visibility: public -/
+def quant_pack.pack_qjl
+  (xs : Slice Std.U8) : Result (Option (alloc.vec.Vec Std.U8)) := do
+  let i := Slice.len xs
+  let i1 ← i % 8#usize
+  if i1 != 0#usize
+  then ok none
+  else
+    let (out, ok1) ←
+      quant_pack.pack_qjl_loop0 xs (alloc.vec.Vec.new Std.U8) true 0#usize
+    if ok1
+    then ok (some out)
+    else ok none
+
+/-- [lux_verified_core::quant_pack::unpack_qjl]: loop body 1:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 313:8-316:9
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.unpack_qjl_loop0_loop0.body
+  (b : Std.U8) (out : alloc.vec.Vec Std.U8) (t : Std.U8) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U8) × Std.U8) (alloc.vec.Vec
+    Std.U8))
+  := do
+  if t < 8#u8
+  then
+    let i ← quant_pack.field 1#u8 b t
+    let out1 ← alloc.vec.Vec.push out i
+    let t1 ← t + 1#u8
+    ok (cont (out1, t1))
+  else ok (done out)
+
+/-- [lux_verified_core::quant_pack::unpack_qjl]: loop 1:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 313:8-316:9
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.unpack_qjl_loop0_loop0
+  (out : alloc.vec.Vec Std.U8) (b : Std.U8) (t : Std.U8) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  loop
+    (fun (out1, t1) => quant_pack.unpack_qjl_loop0_loop0.body b out1 t1)
+    (out, t)
+
+/-- [lux_verified_core::quant_pack::unpack_qjl]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 310:4-318:5
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.unpack_qjl_loop0.body
+  (bs : Slice Std.U8) (out : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U8) × Std.Usize) (alloc.vec.Vec
+    Std.U8))
+  := do
+  let i1 := Slice.len bs
+  if i < i1
+  then
+    let b ← Slice.index_usize bs i
+    let out1 ← quant_pack.unpack_qjl_loop0_loop0 out b 0#u8
+    let i2 ← i + 1#usize
+    ok (cont (out1, i2))
+  else ok (done out)
+
+/-- [lux_verified_core::quant_pack::unpack_qjl]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 310:4-318:5
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.unpack_qjl_loop0
+  (bs : Slice Std.U8) (out : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  loop
+    (fun (out1, i1) => quant_pack.unpack_qjl_loop0.body bs out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::quant_pack::unpack_qjl]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 304:0-320:1
+    Visibility: public -/
+def quant_pack.unpack_qjl
+  (bs : Slice Std.U8) : Result (Option (alloc.vec.Vec Std.U8)) := do
+  let i := Slice.len bs
+  let i1 ← core.num.Usize.MAX / 8#usize
+  if i > i1
+  then ok none
+  else
+    let out ←
+      quant_pack.unpack_qjl_loop0 bs (alloc.vec.Vec.new Std.U8) 0#usize
+    ok (some out)
+
+/-- [lux_verified_core::quant_pack::TqFmt]
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 327:0-333:1
+    Visibility: public -/
+@[discriminant isize]
+inductive quant_pack.TqFmt where
+| Tq4MseV4 : quant_pack.TqFmt
+| Tq4V4 : quant_pack.TqFmt
+| Tq4V4Noqjl : quant_pack.TqFmt
+| Tq3V4 : quant_pack.TqFmt
+| Tq3V2 : quant_pack.TqFmt
+
+/-- [lux_verified_core::quant_pack::{impl core::clone::Clone for lux_verified_core::quant_pack::TqFmt}::clone]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 325:9-325:14
+    Visibility: public -/
+def quant_pack.TqFmt.Insts.CoreCloneClone.clone
+  (self : quant_pack.TqFmt) : Result quant_pack.TqFmt := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::quant_pack::{impl core::clone::Clone for lux_verified_core::quant_pack::TqFmt}]
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 325:9-325:14 -/
+@[reducible]
+def quant_pack.TqFmt.Insts.CoreCloneClone : core.clone.Clone quant_pack.TqFmt
+  := {
+  clone := quant_pack.TqFmt.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::quant_pack::{impl core::marker::Copy for lux_verified_core::quant_pack::TqFmt}]
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 325:16-325:20 -/
+@[reducible]
+def quant_pack.TqFmt.Insts.CoreMarkerCopy : core.marker.Copy quant_pack.TqFmt
+  := {
+  cloneInst := quant_pack.TqFmt.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::quant_pack::{impl core::cmp::PartialEq<lux_verified_core::quant_pack::TqFmt> for lux_verified_core::quant_pack::TqFmt}::eq]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 325:22-325:31
+    Visibility: public -/
+def quant_pack.TqFmt.Insts.CoreCmpPartialEqTqFmt.eq
+  (self : quant_pack.TqFmt) (other : quant_pack.TqFmt) : Result Bool := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [lux_verified_core::quant_pack::{impl core::cmp::PartialEq<lux_verified_core::quant_pack::TqFmt> for lux_verified_core::quant_pack::TqFmt}]
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 325:22-325:31 -/
+@[reducible]
+impl_def quant_pack.TqFmt.Insts.CoreCmpPartialEqTqFmt : core.cmp.PartialEq
+  quant_pack.TqFmt quant_pack.TqFmt := {
+  eq := quant_pack.TqFmt.Insts.CoreCmpPartialEqTqFmt.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    quant_pack.TqFmt.Insts.CoreCmpPartialEqTqFmt
+}
+
+/-- Trait implementation: [lux_verified_core::quant_pack::{impl core::marker::StructuralPartialEq for lux_verified_core::quant_pack::TqFmt}]
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 325:22-325:31 -/
+@[reducible]
+def quant_pack.TqFmt.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq quant_pack.TqFmt := {
+}
+
+/-- Trait implementation: [lux_verified_core::quant_pack::{impl core::cmp::Eq for lux_verified_core::quant_pack::TqFmt}]
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 325:33-325:35 -/
+@[reducible]
+impl_def quant_pack.TqFmt.Insts.CoreCmpEq : core.cmp.Eq quant_pack.TqFmt := {
+  partialEqInst := quant_pack.TqFmt.Insts.CoreCmpPartialEqTqFmt
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    quant_pack.TqFmt.Insts.CoreCmpEq
+}
+
+/-- [lux_verified_core::quant_pack::tq_fmt_of_bytes]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 336:0-350:1
+    Visibility: public -/
+def quant_pack.tq_fmt_of_bytes
+  («name» : Slice Std.U8) : Result (Option quant_pack.TqFmt) := do
+  let s ←
+    lift (Array.to_slice
+      (Array.make 10#usize [
+        116#u8, 113#u8, 52#u8, 95#u8, 109#u8, 115#u8, 101#u8, 95#u8, 118#u8,
+        52#u8
+        ]))
+  let b ← quant_pack.eq_bytes «name» s
+  if b
+  then ok (some quant_pack.TqFmt.Tq4MseV4)
+  else
+    let s1 ←
+      lift (Array.to_slice
+        (Array.make 6#usize [ 116#u8, 113#u8, 52#u8, 95#u8, 118#u8, 52#u8 ]))
+    let b1 ← quant_pack.eq_bytes «name» s1
+    if b1
+    then ok (some quant_pack.TqFmt.Tq4V4)
+    else
+      let s2 ←
+        lift (Array.to_slice
+          (Array.make 12#usize [
+            116#u8, 113#u8, 52#u8, 95#u8, 118#u8, 52#u8, 95#u8, 110#u8, 111#u8,
+            113#u8, 106#u8, 108#u8
+            ]))
+      let b2 ← quant_pack.eq_bytes «name» s2
+      if b2
+      then ok (some quant_pack.TqFmt.Tq4V4Noqjl)
+      else
+        let s3 ←
+          lift (Array.to_slice
+            (Array.make 6#usize [
+              116#u8, 113#u8, 51#u8, 95#u8, 118#u8, 52#u8
+              ]))
+        let b3 ← quant_pack.eq_bytes «name» s3
+        if b3
+        then ok (some quant_pack.TqFmt.Tq3V4)
+        else
+          let s4 ←
+            lift (Array.to_slice
+              (Array.make 6#usize [
+                116#u8, 113#u8, 51#u8, 95#u8, 118#u8, 50#u8
+                ]))
+          let b4 ← quant_pack.eq_bytes «name» s4
+          if b4
+          then ok (some quant_pack.TqFmt.Tq3V2)
+          else ok none
+
+/-- [lux_verified_core::quant_pack::tq_codec_fmt]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 353:0-359:1
+    Visibility: public -/
+def quant_pack.tq_codec_fmt
+  («name» : Slice Std.U8) (dim : Std.I64) :
+  Result (Option quant_pack.TqFmt)
+  := do
+  if dim <= 0#i64
+  then ok none
+  else
+    let i ← dim % 8#i64
+    if i != 0#i64
+    then ok none
+    else quant_pack.tq_fmt_of_bytes «name»
+
+/-- [lux_verified_core::quant_pack::tq_use_qjl]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 361:0-366:1
+    Visibility: public -/
+def quant_pack.tq_use_qjl (f : quant_pack.TqFmt) : Result Bool := do
+  match f with
+  | quant_pack.TqFmt.Tq4MseV4 => ok false
+  | quant_pack.TqFmt.Tq4V4 => ok true
+  | quant_pack.TqFmt.Tq4V4Noqjl => ok false
+  | quant_pack.TqFmt.Tq3V4 => ok true
+  | quant_pack.TqFmt.Tq3V2 => ok true
+
+/-- [lux_verified_core::quant_pack::tq_k_mse_bits]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 368:0-374:1
+    Visibility: public -/
+def quant_pack.tq_k_mse_bits (f : quant_pack.TqFmt) : Result Std.U8 := do
+  match f with
+  | quant_pack.TqFmt.Tq4MseV4 => ok 4#u8
+  | quant_pack.TqFmt.Tq4V4 => ok 3#u8
+  | quant_pack.TqFmt.Tq4V4Noqjl => ok 3#u8
+  | quant_pack.TqFmt.Tq3V4 => ok 2#u8
+  | quant_pack.TqFmt.Tq3V2 => ok 2#u8
+
+/-- [lux_verified_core::quant_pack::tq_v_mse_bits]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 376:0-381:1
+    Visibility: public -/
+def quant_pack.tq_v_mse_bits (f : quant_pack.TqFmt) : Result Std.U8 := do
+  match f with
+  | quant_pack.TqFmt.Tq4MseV4 => ok 4#u8
+  | quant_pack.TqFmt.Tq4V4 => ok 4#u8
+  | quant_pack.TqFmt.Tq4V4Noqjl => ok 4#u8
+  | quant_pack.TqFmt.Tq3V4 => ok 4#u8
+  | quant_pack.TqFmt.Tq3V2 => ok 2#u8
+
+/-- [lux_verified_core::quant_pack::tq_bytes_per_token]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 385:0-393:1
+    Visibility: public -/
+def quant_pack.tq_bytes_per_token
+  (f : quant_pack.TqFmt) (dim : Std.U64) :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64)
+  := do
+  let k_bits ← quant_pack.tq_k_mse_bits f
+  let v_bits ← quant_pack.tq_v_mse_bits f
+  let k_packed ← if k_bits = 2#u8
+                   then dim / 4#u64
+                   else dim / 2#u64
+  let k_qjl ← if k_bits = 2#u8
+                then dim / 8#u64
+                else ok 0#u64
+  let v_packed ← if v_bits = 2#u8
+                   then dim / 4#u64
+                   else dim / 2#u64
+  let b ← quant_pack.tq_use_qjl f
+  if b
+  then ok (k_packed, k_qjl, v_packed, 3#u64)
+  else ok (k_packed, k_qjl, v_packed, 2#u64)
+
+/-- [lux_verified_core::quant_pack::eff_g]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 402:4-404:5
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.eff_g_loop.body
+  (dim : Std.U64) (e : Std.U64) : Result (ControlFlow Std.U64 Std.U64) := do
+  let i ← dim % e
+  if i != 0#u64
+  then if e > 2#u64
+       then let e1 ← e / 2#u64
+            ok (cont e1)
+       else ok (done e)
+  else ok (done e)
+
+/-- [lux_verified_core::quant_pack::eff_g]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 402:4-404:5
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.eff_g_loop (dim : Std.U64) (e : Std.U64) : Result Std.U64 := do
+  loop
+    (fun e1 => quant_pack.eff_g_loop.body dim e1)
+    e
+
+/-- [lux_verified_core::quant_pack::eff_g]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 397:0-406:1
+    Visibility: public -/
+def quant_pack.eff_g (g : Std.U64) (dim : Std.U64) : Result Std.U64 := do
+  let e ← if g < dim
+            then ok g
+            else ok dim
+  if e = 0#u64
+  then ok 0#u64
+  else quant_pack.eff_g_loop dim e
+
+/-- [lux_verified_core::quant_pack::k8v4_bytes]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 410:0-422:1
+    Visibility: public -/
+def quant_pack.k8v4_bytes
+  (dim : Std.U64) (g : Std.U64) : Result (Option Std.U64) := do
+  if g = 0#u64
+  then ok none
+  else
+    let groups ← dim / g
+    let o ← quant_pack.mul_u64 4#u64 groups
+    match o with
+    | none => ok none
+    | some scales =>
+      let i ← dim / 2#u64
+      let o1 ← quant_pack.add_u64 dim i
+      match o1 with
+      | none => ok none
+      | some codes => quant_pack.add_u64 codes scales
+
+/-- [lux_verified_core::quant_pack::bf16_bytes]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 425:0-427:1
+    Visibility: public -/
+def quant_pack.bf16_bytes (dim : Std.U64) : Result (Option Std.U64) := do
+  quant_pack.mul_u64 4#u64 dim
+
+/-- [lux_verified_core::quant_pack::bucketize]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 436:4-441:5
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.bucketize_loop.body
+  (thresholds : Slice Std.I64) (z : Std.I64) (count : Std.Usize)
+  (i : Std.Usize) :
+  Result (ControlFlow (Std.Usize × Std.Usize) Std.Usize)
+  := do
+  let i1 := Slice.len thresholds
+  if i < i1
+  then
+    let i2 ← Slice.index_usize thresholds i
+    let count1 ← if i2 < z
+                   then count + 1#usize
+                   else ok count
+    let i3 ← i + 1#usize
+    ok (cont (count1, i3))
+  else ok (done count)
+
+/-- [lux_verified_core::quant_pack::bucketize]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 436:4-441:5
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.bucketize_loop
+  (thresholds : Slice Std.I64) (z : Std.I64) (count : Std.Usize)
+  (i : Std.Usize) :
+  Result Std.Usize
+  := do
+  loop
+    (fun (count1, i1) => quant_pack.bucketize_loop.body thresholds z count1 i1)
+    (count, i)
+
+/-- [lux_verified_core::quant_pack::bucketize]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 433:0-443:1
+    Visibility: public -/
+@[reducible]
+def quant_pack.bucketize
+  (thresholds : Slice Std.I64) (z : Std.I64) : Result Std.Usize := do
+  quant_pack.bucketize_loop thresholds z 0#usize 0#usize
+
+/-- [lux_verified_core::quant_pack::qjl_bit]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 446:0-452:1
+    Visibility: public -/
+def quant_pack.qjl_bit (proj : Std.I64) : Result Std.U8 := do
+  if proj >= 0#i64
+  then ok 1#u8
+  else ok 0#u8
+
+/-- [lux_verified_core::quant_pack::qjl_sign]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 455:0-461:1
+    Visibility: public -/
+def quant_pack.qjl_sign (bit : Std.U8) : Result Std.I8 := do
+  let i ← lift (bit &&& 1#u8)
+  if i = 0#u8
+  then ok (-1)#i8
+  else ok 1#i8
+
+/-- [lux_verified_core::quant_pack::lut_dequant4]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 470:4-475:5
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.lut_dequant4_loop.body
+  (codebook : Slice Std.I64) (bs : Slice Std.U8) (out : alloc.vec.Vec Std.I64)
+  (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.I64) × Std.Usize) (alloc.vec.Vec
+    Std.I64))
+  := do
+  let i1 := Slice.len bs
+  if i < i1
+  then
+    let b ← Slice.index_usize bs i
+    let i2 ← quant_pack.field 4#u8 b 0#u8
+    let i3 ← lift (UScalar.cast .Usize i2)
+    let i4 ← Slice.index_usize codebook i3
+    let out1 ← alloc.vec.Vec.push out i4
+    let i5 ← quant_pack.field 4#u8 b 1#u8
+    let i6 ← lift (UScalar.cast .Usize i5)
+    let i7 ← Slice.index_usize codebook i6
+    let out2 ← alloc.vec.Vec.push out1 i7
+    let i8 ← i + 1#usize
+    ok (cont (out2, i8))
+  else ok (done out)
+
+/-- [lux_verified_core::quant_pack::lut_dequant4]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 470:4-475:5
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.lut_dequant4_loop
+  (codebook : Slice Std.I64) (bs : Slice Std.U8) (out : alloc.vec.Vec Std.I64)
+  (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.I64)
+  := do
+  loop
+    (fun (out1, i1) => quant_pack.lut_dequant4_loop.body codebook bs out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::quant_pack::lut_dequant4]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 464:0-477:1
+    Visibility: public -/
+def quant_pack.lut_dequant4
+  (codebook : Slice Std.I64) (bs : Slice Std.U8) :
+  Result (Option (alloc.vec.Vec Std.I64))
+  := do
+  let i := Slice.len codebook
+  if i < 16#usize
+  then ok none
+  else
+    let i1 := Slice.len bs
+    let i2 ← core.num.Usize.MAX / 2#usize
+    if i1 > i2
+    then ok none
+    else
+      let out ←
+        quant_pack.lut_dequant4_loop codebook bs (alloc.vec.Vec.new Std.I64)
+          0#usize
+      ok (some out)
+
+/-- [lux_verified_core::quant_pack::lut_dequant2]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 486:4-493:5
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.lut_dequant2_loop.body
+  (codebook : Slice Std.I64) (bs : Slice Std.U8) (out : alloc.vec.Vec Std.I64)
+  (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.I64) × Std.Usize) (alloc.vec.Vec
+    Std.I64))
+  := do
+  let i1 := Slice.len bs
+  if i < i1
+  then
+    let b ← Slice.index_usize bs i
+    let i2 ← quant_pack.field 2#u8 b 0#u8
+    let i3 ← lift (UScalar.cast .Usize i2)
+    let i4 ← Slice.index_usize codebook i3
+    let out1 ← alloc.vec.Vec.push out i4
+    let i5 ← quant_pack.field 2#u8 b 1#u8
+    let i6 ← lift (UScalar.cast .Usize i5)
+    let i7 ← Slice.index_usize codebook i6
+    let out2 ← alloc.vec.Vec.push out1 i7
+    let i8 ← quant_pack.field 2#u8 b 2#u8
+    let i9 ← lift (UScalar.cast .Usize i8)
+    let i10 ← Slice.index_usize codebook i9
+    let out3 ← alloc.vec.Vec.push out2 i10
+    let i11 ← quant_pack.field 2#u8 b 3#u8
+    let i12 ← lift (UScalar.cast .Usize i11)
+    let i13 ← Slice.index_usize codebook i12
+    let out4 ← alloc.vec.Vec.push out3 i13
+    let i14 ← i + 1#usize
+    ok (cont (out4, i14))
+  else ok (done out)
+
+/-- [lux_verified_core::quant_pack::lut_dequant2]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 486:4-493:5
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.lut_dequant2_loop
+  (codebook : Slice Std.I64) (bs : Slice Std.U8) (out : alloc.vec.Vec Std.I64)
+  (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.I64)
+  := do
+  loop
+    (fun (out1, i1) => quant_pack.lut_dequant2_loop.body codebook bs out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::quant_pack::lut_dequant2]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 480:0-495:1
+    Visibility: public -/
+def quant_pack.lut_dequant2
+  (codebook : Slice Std.I64) (bs : Slice Std.U8) :
+  Result (Option (alloc.vec.Vec Std.I64))
+  := do
+  let i := Slice.len codebook
+  if i < 4#usize
+  then ok none
+  else
+    let i1 := Slice.len bs
+    let i2 ← core.num.Usize.MAX / 4#usize
+    if i1 > i2
+    then ok none
+    else
+      let out ←
+        quant_pack.lut_dequant2_loop codebook bs (alloc.vec.Vec.new Std.I64)
+          0#usize
+      ok (some out)
+
+/-- [lux_verified_core::quant_pack::lut_dequant3_mse]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 504:4-511:5
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.lut_dequant3_mse_loop.body
+  (codebook : Slice Std.I64) (bs : Slice Std.U8) (out : alloc.vec.Vec Std.I64)
+  (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.I64) × Std.Usize) (alloc.vec.Vec
+    Std.I64))
+  := do
+  let i1 := Slice.len bs
+  if i < i1
+  then
+    let b ← Slice.index_usize bs i
+    let i2 ← quant_pack.field 4#u8 b 0#u8
+    let (m0, _) ← quant_pack.nib3_split i2
+    let i3 ← quant_pack.field 4#u8 b 1#u8
+    let (m1, _) ← quant_pack.nib3_split i3
+    let i4 ← lift (UScalar.cast .Usize m0)
+    let i5 ← Slice.index_usize codebook i4
+    let out1 ← alloc.vec.Vec.push out i5
+    let i6 ← lift (UScalar.cast .Usize m1)
+    let i7 ← Slice.index_usize codebook i6
+    let out2 ← alloc.vec.Vec.push out1 i7
+    let i8 ← i + 1#usize
+    ok (cont (out2, i8))
+  else ok (done out)
+
+/-- [lux_verified_core::quant_pack::lut_dequant3_mse]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 504:4-511:5
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.lut_dequant3_mse_loop
+  (codebook : Slice Std.I64) (bs : Slice Std.U8) (out : alloc.vec.Vec Std.I64)
+  (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.I64)
+  := do
+  loop
+    (fun (out1, i1) => quant_pack.lut_dequant3_mse_loop.body codebook bs out1
+      i1)
+    (out, i)
+
+/-- [lux_verified_core::quant_pack::lut_dequant3_mse]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 498:0-513:1
+    Visibility: public -/
+def quant_pack.lut_dequant3_mse
+  (codebook : Slice Std.I64) (bs : Slice Std.U8) :
+  Result (Option (alloc.vec.Vec Std.I64))
+  := do
+  let i := Slice.len codebook
+  if i < 8#usize
+  then ok none
+  else
+    let i1 := Slice.len bs
+    let i2 ← core.num.Usize.MAX / 2#usize
+    if i1 > i2
+    then ok none
+    else
+      let out ←
+        quant_pack.lut_dequant3_mse_loop codebook bs (alloc.vec.Vec.new
+          Std.I64) 0#usize
+      ok (some out)
+
+/-- [lux_verified_core::quant_pack::lut_dequant3_qjl]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 522:4-529:5
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.lut_dequant3_qjl_loop.body
+  (bs : Slice Std.U8) (out : alloc.vec.Vec Std.I8) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.I8) × Std.Usize) (alloc.vec.Vec
+    Std.I8))
+  := do
+  let i1 := Slice.len bs
+  if i < i1
+  then
+    let b ← Slice.index_usize bs i
+    let i2 ← quant_pack.field 4#u8 b 0#u8
+    let (_, s0) ← quant_pack.nib3_split i2
+    let i3 ← quant_pack.field 4#u8 b 1#u8
+    let (_, s1) ← quant_pack.nib3_split i3
+    let i4 ← quant_pack.qjl_sign s0
+    let out1 ← alloc.vec.Vec.push out i4
+    let i5 ← quant_pack.qjl_sign s1
+    let out2 ← alloc.vec.Vec.push out1 i5
+    let i6 ← i + 1#usize
+    ok (cont (out2, i6))
+  else ok (done out)
+
+/-- [lux_verified_core::quant_pack::lut_dequant3_qjl]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 522:4-529:5
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.lut_dequant3_qjl_loop
+  (bs : Slice Std.U8) (out : alloc.vec.Vec Std.I8) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.I8)
+  := do
+  loop
+    (fun (out1, i1) => quant_pack.lut_dequant3_qjl_loop.body bs out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::quant_pack::lut_dequant3_qjl]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 516:0-531:1
+    Visibility: public -/
+def quant_pack.lut_dequant3_qjl
+  (bs : Slice Std.U8) : Result (Option (alloc.vec.Vec Std.I8)) := do
+  let i := Slice.len bs
+  let i1 ← core.num.Usize.MAX / 2#usize
+  if i > i1
+  then ok none
+  else
+    let out ←
+      quant_pack.lut_dequant3_qjl_loop bs (alloc.vec.Vec.new Std.I8) 0#usize
+    ok (some out)
+
+/-- [lux_verified_core::quant_pack::lut_dequant_qjl]: loop body 1:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 543:8-546:9
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.lut_dequant_qjl_loop0_loop0.body
+  (b : Std.U8) (out : alloc.vec.Vec Std.I8) (t : Std.U8) :
+  Result (ControlFlow ((alloc.vec.Vec Std.I8) × Std.U8) (alloc.vec.Vec
+    Std.I8))
+  := do
+  if t < 8#u8
+  then
+    let i ← quant_pack.field 1#u8 b t
+    let i1 ← quant_pack.qjl_sign i
+    let out1 ← alloc.vec.Vec.push out i1
+    let t1 ← t + 1#u8
+    ok (cont (out1, t1))
+  else ok (done out)
+
+/-- [lux_verified_core::quant_pack::lut_dequant_qjl]: loop 1:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 543:8-546:9
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.lut_dequant_qjl_loop0_loop0
+  (out : alloc.vec.Vec Std.I8) (b : Std.U8) (t : Std.U8) :
+  Result (alloc.vec.Vec Std.I8)
+  := do
+  loop
+    (fun (out1, t1) => quant_pack.lut_dequant_qjl_loop0_loop0.body b out1 t1)
+    (out, t)
+
+/-- [lux_verified_core::quant_pack::lut_dequant_qjl]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 540:4-548:5
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.lut_dequant_qjl_loop0.body
+  (bs : Slice Std.U8) (out : alloc.vec.Vec Std.I8) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.I8) × Std.Usize) (alloc.vec.Vec
+    Std.I8))
+  := do
+  let i1 := Slice.len bs
+  if i < i1
+  then
+    let b ← Slice.index_usize bs i
+    let out1 ← quant_pack.lut_dequant_qjl_loop0_loop0 out b 0#u8
+    let i2 ← i + 1#usize
+    ok (cont (out1, i2))
+  else ok (done out)
+
+/-- [lux_verified_core::quant_pack::lut_dequant_qjl]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 540:4-548:5
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.lut_dequant_qjl_loop0
+  (bs : Slice Std.U8) (out : alloc.vec.Vec Std.I8) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.I8)
+  := do
+  loop
+    (fun (out1, i1) => quant_pack.lut_dequant_qjl_loop0.body bs out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::quant_pack::lut_dequant_qjl]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 534:0-550:1
+    Visibility: public -/
+def quant_pack.lut_dequant_qjl
+  (bs : Slice Std.U8) : Result (Option (alloc.vec.Vec Std.I8)) := do
+  let i := Slice.len bs
+  let i1 ← core.num.Usize.MAX / 8#usize
+  if i > i1
+  then ok none
+  else
+    let out ←
+      quant_pack.lut_dequant_qjl_loop0 bs (alloc.vec.Vec.new Std.I8) 0#usize
+    ok (some out)
+
+/-- [lux_verified_core::quant_pack::TqFlushState]
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 557:0-562:1
+    Visibility: public -/
+structure quant_pack.TqFlushState where
+  total : Std.U64
+  sink : Std.U64
+  tiles : Std.U64
+  tail : Std.U64
+
+/-- [lux_verified_core::quant_pack::{impl core::clone::Clone for lux_verified_core::quant_pack::TqFlushState}::clone]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 555:9-555:14
+    Visibility: public -/
+def quant_pack.TqFlushState.Insts.CoreCloneClone.clone
+  (self : quant_pack.TqFlushState) : Result quant_pack.TqFlushState := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::quant_pack::{impl core::clone::Clone for lux_verified_core::quant_pack::TqFlushState}]
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 555:9-555:14 -/
+@[reducible]
+def quant_pack.TqFlushState.Insts.CoreCloneClone : core.clone.Clone
+  quant_pack.TqFlushState := {
+  clone := quant_pack.TqFlushState.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::quant_pack::{impl core::marker::Copy for lux_verified_core::quant_pack::TqFlushState}]
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 555:16-555:20 -/
+@[reducible]
+def quant_pack.TqFlushState.Insts.CoreMarkerCopy : core.marker.Copy
+  quant_pack.TqFlushState := {
+  cloneInst := quant_pack.TqFlushState.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::quant_pack::{impl core::cmp::PartialEq<lux_verified_core::quant_pack::TqFlushState> for lux_verified_core::quant_pack::TqFlushState}::eq]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 555:22-555:31
+    Visibility: public -/
+def quant_pack.TqFlushState.Insts.CoreCmpPartialEqTqFlushState.eq
+  (self : quant_pack.TqFlushState) (other : quant_pack.TqFlushState) :
+  Result Bool
+  := do
+  if self.total = other.total
+  then
+    if self.sink = other.sink
+    then
+      if self.tiles = other.tiles
+      then ok (self.tail = other.tail)
+      else ok false
+    else ok false
+  else ok false
+
+/-- Trait implementation: [lux_verified_core::quant_pack::{impl core::cmp::PartialEq<lux_verified_core::quant_pack::TqFlushState> for lux_verified_core::quant_pack::TqFlushState}]
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 555:22-555:31 -/
+@[reducible]
+impl_def quant_pack.TqFlushState.Insts.CoreCmpPartialEqTqFlushState :
+  core.cmp.PartialEq quant_pack.TqFlushState quant_pack.TqFlushState := {
+  eq := quant_pack.TqFlushState.Insts.CoreCmpPartialEqTqFlushState.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    quant_pack.TqFlushState.Insts.CoreCmpPartialEqTqFlushState
+}
+
+/-- Trait implementation: [lux_verified_core::quant_pack::{impl core::marker::StructuralPartialEq for lux_verified_core::quant_pack::TqFlushState}]
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 555:22-555:31 -/
+@[reducible]
+def quant_pack.TqFlushState.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq quant_pack.TqFlushState := {
+}
+
+/-- [lux_verified_core::quant_pack::{impl core::cmp::Eq for lux_verified_core::quant_pack::TqFlushState}::assert_fields_are_eq]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 555:33-555:35
+    Visibility: public -/
+def quant_pack.TqFlushState.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : quant_pack.TqFlushState) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [lux_verified_core::quant_pack::{impl core::cmp::Eq for lux_verified_core::quant_pack::TqFlushState}]
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 555:33-555:35 -/
+@[reducible]
+def quant_pack.TqFlushState.Insts.CoreCmpEq : core.cmp.Eq
+  quant_pack.TqFlushState := {
+  partialEqInst := quant_pack.TqFlushState.Insts.CoreCmpPartialEqTqFlushState
+  assert_fields_are_eq :=
+    quant_pack.TqFlushState.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [lux_verified_core::quant_pack::tq_flush_init]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 565:0-572:1
+    Visibility: public -/
+def quant_pack.tq_flush_init : Result quant_pack.TqFlushState := do
+  ok { total := 0#u64, sink := 0#u64, tiles := 0#u64, tail := 0#u64 }
+
+/-- [lux_verified_core::quant_pack::tq_append]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 576:0-635:1
+    Visibility: public -/
+def quant_pack.tq_append
+  (tile_size : Std.U64) (sink_cap : Std.U64) (recent_window : Std.U64)
+  (s : quant_pack.TqFlushState) (t : Std.U64) :
+  Result (Option quant_pack.TqFlushState)
+  := do
+  if tile_size = 0#u64
+  then ok none
+  else
+    if t = 0#u64
+    then ok (some s)
+    else
+      let o ← quant_pack.add_u64 s.total t
+      match o with
+      | none => ok none
+      | some v =>
+        let sink_room ←
+          if sink_cap > s.sink
+          then sink_cap - s.sink
+          else ok 0#u64
+        let take ← if sink_room < t
+                     then ok sink_room
+                     else ok t
+        let o1 ← quant_pack.add_u64 s.sink take
+        match o1 with
+        | none => ok none
+        | some v1 =>
+          let rem ← t - take
+          if rem = 0#u64
+          then ok (some { s with total := v, sink := v1 })
+          else
+            let o2 ← quant_pack.add_u64 s.tail rem
+            match o2 with
+            | none => ok none
+            | some v2 =>
+              let excess ←
+                if v2 > recent_window
+                then v2 - recent_window
+                else ok 0#u64
+              let n_new ← excess / tile_size
+              let o3 ← quant_pack.add_u64 s.tiles n_new
+              match o3 with
+              | none => ok none
+              | some v3 =>
+                let flushed ← n_new * tile_size
+                let tail_new ← v2 - flushed
+                ok (some
+                  { total := v, sink := v1, tiles := v3, tail := tail_new })
+
+/-- [lux_verified_core::quant_pack::tq_run]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 649:4-657:1
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.tq_run_loop.body
+  (tile_size : Std.U64) (sink_cap : Std.U64) (recent_window : Std.U64)
+  (chunks : Slice Std.U64) (st : quant_pack.TqFlushState) (i : Std.Usize) :
+  Result (ControlFlow (quant_pack.TqFlushState × Std.Usize) (Option
+    quant_pack.TqFlushState))
+  := do
+  let i1 := Slice.len chunks
+  if i < i1
+  then
+    let i2 ← Slice.index_usize chunks i
+    let o ← quant_pack.tq_append tile_size sink_cap recent_window st i2
+    match o with
+    | none => ok (done none)
+    | some next => let i3 ← i + 1#usize
+                   ok (cont (next, i3))
+  else ok (done (some st))
+
+/-- [lux_verified_core::quant_pack::tq_run]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 649:4-657:1
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.tq_run_loop
+  (tile_size : Std.U64) (sink_cap : Std.U64) (recent_window : Std.U64)
+  (chunks : Slice Std.U64) (st : quant_pack.TqFlushState) (i : Std.Usize) :
+  Result (Option quant_pack.TqFlushState)
+  := do
+  loop
+    (fun (st1, i1) => quant_pack.tq_run_loop.body tile_size sink_cap
+      recent_window chunks st1 i1)
+    (st, i)
+
+/-- [lux_verified_core::quant_pack::tq_run]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 638:0-657:1
+    Visibility: public -/
+def quant_pack.tq_run
+  (tile_size : Std.U64) (sink_cap : Std.U64) (recent_window : Std.U64)
+  (chunks : Slice Std.U64) :
+  Result (Option quant_pack.TqFlushState)
+  := do
+  if tile_size = 0#u64
+  then ok none
+  else
+    let st ← quant_pack.tq_flush_init
+    quant_pack.tq_run_loop tile_size sink_cap recent_window chunks st 0#usize
+
+/-- [lux_verified_core::quant_pack::tq_tile_span]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 660:0-674:1
+    Visibility: public -/
+def quant_pack.tq_tile_span
+  (tile_size : Std.U64) (tile_idx : Std.U64) :
+  Result (Option (Std.U64 × Std.U64))
+  := do
+  if tile_size = 0#u64
+  then ok none
+  else
+    let o ← quant_pack.mul_u64 tile_idx tile_size
+    match o with
+    | none => ok none
+    | some start =>
+      let o1 ← quant_pack.add_u64 tile_idx 1#u64
+      match o1 with
+      | none => ok none
+      | some next_idx =>
+        let o2 ← quant_pack.mul_u64 next_idx tile_size
+        match o2 with
+        | none => ok none
+        | some «end» => ok (some (start, «end»))
+
+/-- [lux_verified_core::quant_pack::tq_list_max]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 682:4-687:5
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.tq_list_max_loop.body
+  (xs : Slice Std.U64) (m : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
+  := do
+  let i1 := Slice.len xs
+  if i < i1
+  then
+    let i2 ← Slice.index_usize xs i
+    let m1 ← if i2 > m
+               then ok i2
+               else ok m
+    let i3 ← i + 1#usize
+    ok (cont (m1, i3))
+  else ok (done m)
+
+/-- [lux_verified_core::quant_pack::tq_list_max]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 682:4-687:5
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.tq_list_max_loop
+  (xs : Slice Std.U64) (m : Std.U64) (i : Std.Usize) : Result Std.U64 := do
+  loop
+    (fun (m1, i1) => quant_pack.tq_list_max_loop.body xs m1 i1)
+    (m, i)
+
+/-- [lux_verified_core::quant_pack::tq_list_max]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 679:0-689:1
+    Visibility: public -/
+@[reducible]
+def quant_pack.tq_list_max (xs : Slice Std.U64) : Result Std.U64 := do
+  quant_pack.tq_list_max_loop xs 0#u64 0#usize
+
+/-- [lux_verified_core::quant_pack::tq_list_min]: loop body 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 698:4-703:5
+    Visibility: public -/
+@[rust_loop_body]
+def quant_pack.tq_list_min_loop.body
+  (xs : Slice Std.U64) (m : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
+  := do
+  let i1 := Slice.len xs
+  if i < i1
+  then
+    let i2 ← Slice.index_usize xs i
+    let m1 ← if i2 < m
+               then ok i2
+               else ok m
+    let i3 ← i + 1#usize
+    ok (cont (m1, i3))
+  else ok (done m)
+
+/-- [lux_verified_core::quant_pack::tq_list_min]: loop 0:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 698:4-703:5
+    Visibility: public -/
+@[rust_loop]
+def quant_pack.tq_list_min_loop
+  (xs : Slice Std.U64) (m : Std.U64) (i : Std.Usize) : Result Std.U64 := do
+  loop
+    (fun (m1, i1) => quant_pack.tq_list_min_loop.body xs m1 i1)
+    (m, i)
+
+/-- [lux_verified_core::quant_pack::tq_list_min]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 692:0-705:1
+    Visibility: public -/
+def quant_pack.tq_list_min (xs : Slice Std.U64) : Result Std.U64 := do
+  let b ← core.slice.Slice.is_empty xs
+  if b
+  then ok 0#u64
+  else
+    let m ← Slice.index_usize xs 0#usize
+    quant_pack.tq_list_min_loop xs m 1#usize
+
+/-- [lux_verified_core::quant_pack::tq_tile_needs_causal]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 709:0-711:1
+    Visibility: public -/
+def quant_pack.tq_tile_needs_causal
+  (causal : Bool) (q_pos : Slice Std.U64) (tile_pos : Slice Std.U64) :
+  Result Bool
+  := do
+  if causal
+  then
+    let i := Slice.len q_pos
+    if i > 1#usize
+    then
+      let i1 ← quant_pack.tq_list_min q_pos
+      let i2 ← quant_pack.tq_list_max tile_pos
+      ok (i1 <= i2)
+    else ok false
+  else ok false
+
+/-- [lux_verified_core::quant_pack::tq_tile_visible]:
+    Source: 'crates/lux-verified-core/src/quant_pack.rs', lines 715:0-721:1
+    Visibility: public -/
+def quant_pack.tq_tile_visible
+  (causal : Bool) (q_pos : Slice Std.U64) (tile_pos : Slice Std.U64)
+  (q : Std.U64) (p : Std.U64) :
+  Result Bool
+  := do
+  let b ← quant_pack.tq_tile_needs_causal causal q_pos tile_pos
+  if b
+  then ok (p <= q)
+  else ok true
+
+/-- [lux_verified_core::schedule::add_u64]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 22:0-28:1 -/
+def schedule.add_u64
+  (a : Std.U64) (b : Std.U64) : Result (Option Std.U64) := do
+  let i ← core.num.U64.MAX - b
+  if a > i
+  then ok none
+  else let i1 ← a + b
+       ok (some i1)
+
+/-- [lux_verified_core::schedule::mul_u64]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 30:0-36:1 -/
+def schedule.mul_u64
+  (a : Std.U64) (b : Std.U64) : Result (Option Std.U64) := do
+  if b != 0#u64
+  then
+    let i ← core.num.U64.MAX / b
+    if a > i
+    then ok none
+    else let i1 ← a * b
+         ok (some i1)
+  else let i ← a * b
+       ok (some i)
+
+/-- [lux_verified_core::schedule::max_u64]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 38:0-44:1 -/
+def schedule.max_u64 (a : Std.U64) (b : Std.U64) : Result Std.U64 := do
+  if a > b
+  then ok a
+  else ok b
+
+/-- [lux_verified_core::schedule::max_usize]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 46:0-52:1 -/
+def schedule.max_usize (a : Std.Usize) (b : Std.Usize) : Result Std.Usize := do
+  if a > b
+  then ok a
+  else ok b
+
+/-- [lux_verified_core::schedule::to_lower_ascii]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 54:0-60:1 -/
+def schedule.to_lower_ascii (b : Std.U8) : Result Std.U8 := do
+  if b >= 65#u8
+  then if b <= 90#u8
+       then b + 32#u8
+       else ok b
+  else ok b
+
+/-- [lux_verified_core::schedule::eq_ascii_lower]: loop body 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 67:4-74:1 -/
+@[rust_loop_body]
+def schedule.eq_ascii_lower_loop.body
+  (input : Slice Std.U8) (lower_lit : Slice Std.U8) (i : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  let i1 := Slice.len input
+  if i < i1
+  then
+    let i2 ← Slice.index_usize input i
+    let i3 ← schedule.to_lower_ascii i2
+    let i4 ← Slice.index_usize lower_lit i
+    if i3 != i4
+    then ok (done false)
+    else let i5 ← i + 1#usize
+         ok (cont i5)
+  else ok (done true)
+
+/-- [lux_verified_core::schedule::eq_ascii_lower]: loop 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 67:4-74:1 -/
+@[rust_loop]
+def schedule.eq_ascii_lower_loop
+  (input : Slice Std.U8) (lower_lit : Slice Std.U8) (i : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun i1 => schedule.eq_ascii_lower_loop.body input lower_lit i1)
+    i
+
+/-- [lux_verified_core::schedule::eq_ascii_lower]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 62:0-74:1 -/
+def schedule.eq_ascii_lower
+  (input : Slice Std.U8) (lower_lit : Slice Std.U8) : Result Bool := do
+  let i := Slice.len input
+  let i1 := Slice.len lower_lit
+  if i != i1
+  then ok false
+  else schedule.eq_ascii_lower_loop input lower_lit 0#usize
+
+/-- [lux_verified_core::schedule::contains_u64]: loop body 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 78:4-85:1 -/
+@[rust_loop_body]
+def schedule.contains_u64_loop.body
+  (xs : Slice Std.U64) (target : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  let i1 := Slice.len xs
+  if i < i1
+  then
+    let i2 ← Slice.index_usize xs i
+    if i2 = target
+    then ok (done true)
+    else let i3 ← i + 1#usize
+         ok (cont i3)
+  else ok (done false)
+
+/-- [lux_verified_core::schedule::contains_u64]: loop 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 78:4-85:1 -/
+@[rust_loop]
+def schedule.contains_u64_loop
+  (xs : Slice Std.U64) (target : Std.U64) (i : Std.Usize) : Result Bool := do
+  loop
+    (fun i1 => schedule.contains_u64_loop.body xs target i1)
+    i
+
+/-- [lux_verified_core::schedule::contains_u64]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 76:0-85:1 -/
+@[reducible]
+def schedule.contains_u64
+  (xs : Slice Std.U64) (target : Std.U64) : Result Bool := do
+  schedule.contains_u64_loop xs target 0#usize
+
+/-- [lux_verified_core::schedule::depth_den]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 90:0-96:1
+    Visibility: public -/
+def schedule.depth_den (num_layers : Std.U64) : Result Std.U64 := do
+  if num_layers > 1#u64
+  then num_layers - 1#u64
+  else ok 1#u64
+
+/-- [lux_verified_core::schedule::in_peak]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 100:0-115:1
+    Visibility: public -/
+def schedule.in_peak
+  (num_layers : Std.U64) (lid : Std.U64) : Result (Option Bool) := do
+  let den ← schedule.depth_den num_layers
+  let o ← schedule.mul_u64 11#u64 den
+  match o with
+  | none => ok none
+  | some lhs1 =>
+    let o1 ← schedule.mul_u64 20#u64 lid
+    match o1 with
+    | none => ok none
+    | some rhs1 =>
+      let o2 ← schedule.mul_u64 10#u64 lid
+      match o2 with
+      | none => ok none
+      | some lhs2 =>
+        let o3 ← schedule.mul_u64 9#u64 den
+        match o3 with
+        | none => ok none
+        | some rhs2 =>
+          if lhs1 <= rhs1
+          then ok (some (lhs2 <= rhs2))
+          else ok (some false)
+
+/-- [lux_verified_core::schedule::sched_a]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 118:0-123:1
+    Visibility: public -/
+def schedule.sched_a
+  (num_layers : Std.U64) (lid : Std.U64) : Result (Option Std.U64) := do
+  let o ← schedule.in_peak num_layers lid
+  match o with
+  | none => ok none
+  | some peak => if peak
+                 then ok (some 16#u64)
+                 else ok (some 32#u64)
+
+/-- [lux_verified_core::schedule::sched_b]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 126:0-131:1
+    Visibility: public -/
+def schedule.sched_b
+  (num_layers : Std.U64) (lid : Std.U64) : Result (Option Std.U64) := do
+  let o ← schedule.in_peak num_layers lid
+  match o with
+  | none => ok none
+  | some peak => if peak
+                 then ok (some 32#u64)
+                 else ok (some 64#u64)
+
+/-- [lux_verified_core::schedule::sched_c3]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 134:0-140:1
+    Visibility: public -/
+def schedule.sched_c3
+  (num_layers : Std.U64) (lid : Std.U64) : Result (Option Std.U64) := do
+  let den ← schedule.depth_den num_layers
+  let o ← schedule.mul_u64 2#u64 lid
+  match o with
+  | none => ok none
+  | some two_lid =>
+    if two_lid < den
+    then ok (some 128#u64)
+    else ok (some 32#u64)
+
+/-- [lux_verified_core::schedule::Sched]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 145:0-150:1
+    Visibility: public -/
+@[discriminant isize]
+inductive schedule.Sched where
+| None : schedule.Sched
+| A : schedule.Sched
+| B : schedule.Sched
+| C3 : schedule.Sched
+
+/-- [lux_verified_core::schedule::{impl core::clone::Clone for lux_verified_core::schedule::Sched}::clone]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 143:9-143:14
+    Visibility: public -/
+def schedule.Sched.Insts.CoreCloneClone.clone
+  (self : schedule.Sched) : Result schedule.Sched := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::schedule::{impl core::clone::Clone for lux_verified_core::schedule::Sched}]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 143:9-143:14 -/
+@[reducible]
+def schedule.Sched.Insts.CoreCloneClone : core.clone.Clone schedule.Sched := {
+  clone := schedule.Sched.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::schedule::{impl core::marker::Copy for lux_verified_core::schedule::Sched}]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 143:16-143:20 -/
+@[reducible]
+def schedule.Sched.Insts.CoreMarkerCopy : core.marker.Copy schedule.Sched := {
+  cloneInst := schedule.Sched.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::schedule::{impl core::cmp::PartialEq<lux_verified_core::schedule::Sched> for lux_verified_core::schedule::Sched}::eq]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 143:22-143:31
+    Visibility: public -/
+def schedule.Sched.Insts.CoreCmpPartialEqSched.eq
+  (self : schedule.Sched) (other : schedule.Sched) : Result Bool := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [lux_verified_core::schedule::{impl core::cmp::PartialEq<lux_verified_core::schedule::Sched> for lux_verified_core::schedule::Sched}]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 143:22-143:31 -/
+@[reducible]
+impl_def schedule.Sched.Insts.CoreCmpPartialEqSched : core.cmp.PartialEq
+  schedule.Sched schedule.Sched := {
+  eq := schedule.Sched.Insts.CoreCmpPartialEqSched.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    schedule.Sched.Insts.CoreCmpPartialEqSched
+}
+
+/-- Trait implementation: [lux_verified_core::schedule::{impl core::marker::StructuralPartialEq for lux_verified_core::schedule::Sched}]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 143:22-143:31 -/
+@[reducible]
+def schedule.Sched.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq schedule.Sched := {
+}
+
+/-- Trait implementation: [lux_verified_core::schedule::{impl core::cmp::Eq for lux_verified_core::schedule::Sched}]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 143:33-143:35 -/
+@[reducible]
+impl_def schedule.Sched.Insts.CoreCmpEq : core.cmp.Eq schedule.Sched := {
+  partialEqInst := schedule.Sched.Insts.CoreCmpPartialEqSched
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    schedule.Sched.Insts.CoreCmpEq
+}
+
+/-- [lux_verified_core::schedule::sched_of_config]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 154:0-164:1
+    Visibility: public -/
+def schedule.sched_of_config
+  («name» : Slice Std.U8) : Result schedule.Sched := do
+  let s ← lift (Array.to_slice (Array.make 2#usize [ 99#u8, 51#u8 ]))
+  let b ← schedule.eq_ascii_lower «name» s
+  if b
+  then ok schedule.Sched.C3
+  else
+    let s1 ←
+      lift (Array.to_slice
+        (Array.make 8#usize [
+          115#u8, 99#u8, 104#u8, 101#u8, 100#u8, 95#u8, 99#u8, 51#u8
+          ]))
+    let b1 ← schedule.eq_ascii_lower «name» s1
+    if b1
+    then ok schedule.Sched.C3
+    else
+      let s2 ← lift (Array.to_slice (Array.make 1#usize [ 98#u8 ]))
+      let b2 ← schedule.eq_ascii_lower «name» s2
+      if b2
+      then ok schedule.Sched.B
+      else
+        let s3 ←
+          lift (Array.to_slice
+            (Array.make 7#usize [
+              115#u8, 99#u8, 104#u8, 101#u8, 100#u8, 95#u8, 98#u8
+              ]))
+        let b3 ← schedule.eq_ascii_lower «name» s3
+        if b3
+        then ok schedule.Sched.B
+        else
+          let s4 ← lift (Array.to_slice (Array.make 1#usize [ 97#u8 ]))
+          let b4 ← schedule.eq_ascii_lower «name» s4
+          if b4
+          then ok schedule.Sched.A
+          else
+            let s5 ←
+              lift (Array.to_slice
+                (Array.make 7#usize [
+                  115#u8, 99#u8, 104#u8, 101#u8, 100#u8, 95#u8, 97#u8
+                  ]))
+            let b5 ← schedule.eq_ascii_lower «name» s5
+            if b5
+            then ok schedule.Sched.A
+            else ok schedule.Sched.None
+
+/-- [lux_verified_core::schedule::sched_group_size]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 167:0-174:1
+    Visibility: public -/
+def schedule.sched_group_size
+  (sched : schedule.Sched) (num_layers : Std.U64) (lid : Std.U64) :
+  Result (Option Std.U64)
+  := do
+  match sched with
+  | schedule.Sched.None => ok (some 1#u64)
+  | schedule.Sched.A => schedule.sched_a num_layers lid
+  | schedule.Sched.B => schedule.sched_b num_layers lid
+  | schedule.Sched.C3 => schedule.sched_c3 num_layers lid
+
+/-- [lux_verified_core::schedule::groups_for]: loop body 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 180:4-189:1
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.groups_for_loop.body
+  (sched : schedule.Sched) (num_layers : Std.U64) (kv_layers : Slice Std.U64)
+  (out : alloc.vec.Vec (Std.U64 × Std.U64)) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.U64 × Std.U64)) × Std.Usize)
+    (Option (alloc.vec.Vec (Std.U64 × Std.U64))))
+  := do
+  let i1 := Slice.len kv_layers
+  if i < i1
+  then
+    let lid ← Slice.index_usize kv_layers i
+    let o ← schedule.sched_group_size sched num_layers lid
+    match o with
+    | none => ok (done none)
+    | some g =>
+      let out1 ← alloc.vec.Vec.push out (lid, g)
+      let i2 ← i + 1#usize
+      ok (cont (out1, i2))
+  else ok (done (some out))
+
+/-- [lux_verified_core::schedule::groups_for]: loop 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 180:4-189:1
+    Visibility: public -/
+@[rust_loop]
+def schedule.groups_for_loop
+  (sched : schedule.Sched) (num_layers : Std.U64) (kv_layers : Slice Std.U64)
+  (out : alloc.vec.Vec (Std.U64 × Std.U64)) (i : Std.Usize) :
+  Result (Option (alloc.vec.Vec (Std.U64 × Std.U64)))
+  := do
+  loop
+    (fun (out1, i1) => schedule.groups_for_loop.body sched num_layers kv_layers
+      out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::schedule::groups_for]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 177:0-189:1
+    Visibility: public -/
+@[reducible]
+def schedule.groups_for
+  (sched : schedule.Sched) (num_layers : Std.U64) (kv_layers : Slice Std.U64) :
+  Result (Option (alloc.vec.Vec (Std.U64 × Std.U64)))
+  := do
+  schedule.groups_for_loop sched num_layers kv_layers (alloc.vec.Vec.new
+    (Std.U64 × Std.U64)) 0#usize
+
+/-- [lux_verified_core::schedule::select_sched]: loop body 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 206:12-209:13
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.select_sched_loop.body
+  (m : Slice (Std.U64 × Std.U64)) (out : alloc.vec.Vec (Std.U64 × Std.U64))
+  (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.U64 × Std.U64)) × Std.Usize)
+    (alloc.vec.Vec (Std.U64 × Std.U64)))
+  := do
+  let i1 := Slice.len m
+  if i < i1
+  then
+    let p ← Slice.index_usize m i
+    let out1 ← alloc.vec.Vec.push out p
+    let i2 ← i + 1#usize
+    ok (cont (out1, i2))
+  else ok (done out)
+
+/-- [lux_verified_core::schedule::select_sched]: loop 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 206:12-209:13
+    Visibility: public -/
+@[rust_loop]
+def schedule.select_sched_loop
+  (m : Slice (Std.U64 × Std.U64)) (out : alloc.vec.Vec (Std.U64 × Std.U64))
+  (i : Std.Usize) :
+  Result (alloc.vec.Vec (Std.U64 × Std.U64))
+  := do
+  loop
+    (fun (out1, i1) => schedule.select_sched_loop.body m out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::schedule::select_sched]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 193:0-224:1
+    Visibility: public -/
+def schedule.select_sched
+  (explicit : Option (Slice (Std.U64 × Std.U64))) (use_c3 : Bool)
+  (use_b : Bool) (use_a : Bool) (cfg : schedule.Sched) (num_layers : Std.U64)
+  (kv_layers : Slice Std.U64) :
+  Result (Option (alloc.vec.Vec (Std.U64 × Std.U64)))
+  := do
+  match explicit with
+  | none =>
+    if use_c3
+    then schedule.groups_for schedule.Sched.C3 num_layers kv_layers
+    else
+      let b ←
+        schedule.Sched.Insts.CoreCmpPartialEqSched.eq cfg schedule.Sched.C3
+      if b
+      then schedule.groups_for schedule.Sched.C3 num_layers kv_layers
+      else
+        if use_b
+        then schedule.groups_for schedule.Sched.B num_layers kv_layers
+        else
+          let b1 ←
+            schedule.Sched.Insts.CoreCmpPartialEqSched.eq cfg schedule.Sched.B
+          if b1
+          then schedule.groups_for schedule.Sched.B num_layers kv_layers
+          else
+            if use_a
+            then schedule.groups_for schedule.Sched.A num_layers kv_layers
+            else
+              let b2 ←
+                schedule.Sched.Insts.CoreCmpPartialEqSched.eq cfg
+                  schedule.Sched.A
+              if b2
+              then schedule.groups_for schedule.Sched.A num_layers kv_layers
+              else schedule.groups_for schedule.Sched.None num_layers kv_layers
+  | some m =>
+    let out ←
+      schedule.select_sched_loop m (alloc.vec.Vec.new (Std.U64 × Std.U64))
+        0#usize
+    ok (some out)
+
+/-- [lux_verified_core::schedule::LoopedLayerSchedule]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 231:0-237:1
+    Visibility: public -/
+structure schedule.LoopedLayerSchedule where
+  physical_layers : Std.U64
+  core_start : Std.U64
+  core_end : Std.U64
+  num_passes : Std.U64
+
+/-- [lux_verified_core::schedule::{impl core::clone::Clone for lux_verified_core::schedule::LoopedLayerSchedule}::clone]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 229:9-229:14
+    Visibility: public -/
+def schedule.LoopedLayerSchedule.Insts.CoreCloneClone.clone
+  (self : schedule.LoopedLayerSchedule) :
+  Result schedule.LoopedLayerSchedule
+  := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::schedule::{impl core::clone::Clone for lux_verified_core::schedule::LoopedLayerSchedule}]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 229:9-229:14 -/
+@[reducible]
+def schedule.LoopedLayerSchedule.Insts.CoreCloneClone : core.clone.Clone
+  schedule.LoopedLayerSchedule := {
+  clone := schedule.LoopedLayerSchedule.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::schedule::{impl core::marker::Copy for lux_verified_core::schedule::LoopedLayerSchedule}]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 229:16-229:20 -/
+@[reducible]
+def schedule.LoopedLayerSchedule.Insts.CoreMarkerCopy : core.marker.Copy
+  schedule.LoopedLayerSchedule := {
+  cloneInst := schedule.LoopedLayerSchedule.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::schedule::{impl core::cmp::PartialEq<lux_verified_core::schedule::LoopedLayerSchedule> for lux_verified_core::schedule::LoopedLayerSchedule}::eq]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 229:22-229:31
+    Visibility: public -/
+def schedule.LoopedLayerSchedule.Insts.CoreCmpPartialEqLoopedLayerSchedule.eq
+  (self : schedule.LoopedLayerSchedule) (other : schedule.LoopedLayerSchedule)
+  :
+  Result Bool
+  := do
+  if self.physical_layers = other.physical_layers
+  then
+    if self.core_start = other.core_start
+    then
+      if self.core_end = other.core_end
+      then ok (self.num_passes = other.num_passes)
+      else ok false
+    else ok false
+  else ok false
+
+/-- Trait implementation: [lux_verified_core::schedule::{impl core::cmp::PartialEq<lux_verified_core::schedule::LoopedLayerSchedule> for lux_verified_core::schedule::LoopedLayerSchedule}]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 229:22-229:31 -/
+@[reducible]
+impl_def schedule.LoopedLayerSchedule.Insts.CoreCmpPartialEqLoopedLayerSchedule
+  : core.cmp.PartialEq schedule.LoopedLayerSchedule
+  schedule.LoopedLayerSchedule := {
+  eq :=
+    schedule.LoopedLayerSchedule.Insts.CoreCmpPartialEqLoopedLayerSchedule.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    schedule.LoopedLayerSchedule.Insts.CoreCmpPartialEqLoopedLayerSchedule
+}
+
+/-- Trait implementation: [lux_verified_core::schedule::{impl core::marker::StructuralPartialEq for lux_verified_core::schedule::LoopedLayerSchedule}]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 229:22-229:31 -/
+@[reducible]
+def schedule.LoopedLayerSchedule.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq schedule.LoopedLayerSchedule := {
+}
+
+/-- [lux_verified_core::schedule::{impl core::cmp::Eq for lux_verified_core::schedule::LoopedLayerSchedule}::assert_fields_are_eq]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 229:33-229:35
+    Visibility: public -/
+def schedule.LoopedLayerSchedule.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : schedule.LoopedLayerSchedule) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [lux_verified_core::schedule::{impl core::cmp::Eq for lux_verified_core::schedule::LoopedLayerSchedule}]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 229:33-229:35 -/
+@[reducible]
+def schedule.LoopedLayerSchedule.Insts.CoreCmpEq : core.cmp.Eq
+  schedule.LoopedLayerSchedule := {
+  partialEqInst :=
+    schedule.LoopedLayerSchedule.Insts.CoreCmpPartialEqLoopedLayerSchedule
+  assert_fields_are_eq :=
+    schedule.LoopedLayerSchedule.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [lux_verified_core::schedule::core_length]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 240:0-246:1
+    Visibility: public -/
+def schedule.core_length
+  (s : schedule.LoopedLayerSchedule) : Result Std.U64 := do
+  if s.core_end > s.core_start
+  then s.core_end - s.core_start
+  else ok 0#u64
+
+/-- [lux_verified_core::schedule::is_flat]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 249:0-251:1
+    Visibility: public -/
+def schedule.is_flat (s : schedule.LoopedLayerSchedule) : Result Bool := do
+  if s.num_passes <= 1#u64
+  then ok true
+  else let i ← schedule.core_length s
+       ok (i = 0#u64)
+
+/-- [lux_verified_core::schedule::logical_layer_count]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 255:0-273:1
+    Visibility: public -/
+def schedule.logical_layer_count
+  (s : schedule.LoopedLayerSchedule) : Result (Option Std.U64) := do
+  let b ← schedule.is_flat s
+  if b
+  then ok (some s.physical_layers)
+  else
+    let cl ← schedule.core_length s
+    let coda ←
+      if s.physical_layers > s.core_end
+      then s.physical_layers - s.core_end
+      else ok 0#u64
+    let o ← schedule.mul_u64 s.num_passes cl
+    match o with
+    | none => ok none
+    | some looped =>
+      let o1 ← schedule.add_u64 s.core_start looped
+      match o1 with
+      | none => ok none
+      | some pre_and_core => schedule.add_u64 pre_and_core coda
+
+/-- [lux_verified_core::schedule::execution_order]: loop body 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 288:16-291:17
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.execution_order_loop0.body
+  (s : schedule.LoopedLayerSchedule) (out : alloc.vec.Vec Std.U64)
+  (i : Std.U64) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × Std.U64) (alloc.vec.Vec
+    Std.U64))
+  := do
+  if i < s.physical_layers
+  then
+    let out1 ← alloc.vec.Vec.push out i
+    let i1 ← i + 1#u64
+    ok (cont (out1, i1))
+  else ok (done out)
+
+/-- [lux_verified_core::schedule::execution_order]: loop 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 288:16-291:17
+    Visibility: public -/
+@[rust_loop]
+def schedule.execution_order_loop0
+  (s : schedule.LoopedLayerSchedule) (out : alloc.vec.Vec Std.U64)
+  (i : Std.U64) :
+  Result (alloc.vec.Vec Std.U64)
+  := do
+  loop
+    (fun (out1, i1) => schedule.execution_order_loop0.body s out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::schedule::execution_order]: loop body 1:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 294:16-297:17
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.execution_order_loop1.body
+  (s : schedule.LoopedLayerSchedule) (out : alloc.vec.Vec Std.U64)
+  (i : Std.U64) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × Std.U64) (Std.U64 × Std.U64
+    × Std.U64 × Std.U64 × (alloc.vec.Vec Std.U64)))
+  := do
+  if i < s.core_start
+  then
+    let out1 ← alloc.vec.Vec.push out i
+    let i1 ← i + 1#u64
+    ok (cont (out1, i1))
+  else
+    ok (done (s.physical_layers, s.core_start, s.core_end, s.num_passes, out))
+
+/-- [lux_verified_core::schedule::execution_order]: loop 1:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 294:16-297:17
+    Visibility: public -/
+@[rust_loop]
+def schedule.execution_order_loop1
+  (s : schedule.LoopedLayerSchedule) (out : alloc.vec.Vec Std.U64)
+  (i : Std.U64) :
+  Result (Std.U64 × Std.U64 × Std.U64 × Std.U64 × (alloc.vec.Vec Std.U64))
+  := do
+  loop
+    (fun (out1, i1) => schedule.execution_order_loop1.body s out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::schedule::execution_order]: loop body 3:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 302:20-305:21
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.execution_order_loop2_loop0.body
+  (i : Std.U64) (cl : Std.U64) (out : alloc.vec.Vec Std.U64) (offset : Std.U64)
+  :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × Std.U64) (alloc.vec.Vec
+    Std.U64))
+  := do
+  if offset < cl
+  then
+    let i1 ← i + offset
+    let out1 ← alloc.vec.Vec.push out i1
+    let offset1 ← offset + 1#u64
+    ok (cont (out1, offset1))
+  else ok (done out)
+
+/-- [lux_verified_core::schedule::execution_order]: loop 3:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 302:20-305:21
+    Visibility: public -/
+@[rust_loop]
+def schedule.execution_order_loop2_loop0
+  (i : Std.U64) (out : alloc.vec.Vec Std.U64) (cl : Std.U64) (offset : Std.U64)
+  :
+  Result (alloc.vec.Vec Std.U64)
+  := do
+  loop
+    (fun (out1, offset1) => schedule.execution_order_loop2_loop0.body i cl out1
+      offset1)
+    (out, offset)
+
+/-- [lux_verified_core::schedule::execution_order]: loop body 2:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 300:16-307:17
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.execution_order_loop2.body
+  (i : Std.U64) (i1 : Std.U64) (cl : Std.U64) (out : alloc.vec.Vec Std.U64)
+  (pass : Std.U64) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × Std.U64) (alloc.vec.Vec
+    Std.U64))
+  := do
+  if pass < i1
+  then
+    let out1 ← schedule.execution_order_loop2_loop0 i out cl 0#u64
+    let pass1 ← pass + 1#u64
+    ok (cont (out1, pass1))
+  else ok (done out)
+
+/-- [lux_verified_core::schedule::execution_order]: loop 2:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 300:16-307:17
+    Visibility: public -/
+@[rust_loop]
+def schedule.execution_order_loop2
+  (i : Std.U64) (i1 : Std.U64) (out : alloc.vec.Vec Std.U64) (cl : Std.U64)
+  (pass : Std.U64) :
+  Result (alloc.vec.Vec Std.U64)
+  := do
+  loop
+    (fun (out1, pass1) => schedule.execution_order_loop2.body i i1 cl out1
+      pass1)
+    (out, pass)
+
+/-- [lux_verified_core::schedule::execution_order]: loop body 4:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 314:16-317:17
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.execution_order_loop3.body
+  (i : Std.U64) (coda : Std.U64) (out : alloc.vec.Vec Std.U64) (c : Std.U64) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × Std.U64) (alloc.vec.Vec
+    Std.U64))
+  := do
+  if c < coda
+  then
+    let i1 ← i + c
+    let out1 ← alloc.vec.Vec.push out i1
+    let c1 ← c + 1#u64
+    ok (cont (out1, c1))
+  else ok (done out)
+
+/-- [lux_verified_core::schedule::execution_order]: loop 4:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 314:16-317:17
+    Visibility: public -/
+@[rust_loop]
+def schedule.execution_order_loop3
+  (i : Std.U64) (out : alloc.vec.Vec Std.U64) (coda : Std.U64) (c : Std.U64) :
+  Result (alloc.vec.Vec Std.U64)
+  := do
+  loop
+    (fun (out1, c1) => schedule.execution_order_loop3.body i coda out1 c1)
+    (out, c)
+
+/-- [lux_verified_core::schedule::execution_order]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 278:0-322:1
+    Visibility: public -/
+def schedule.execution_order
+  (s : schedule.LoopedLayerSchedule) :
+  Result (Option (alloc.vec.Vec Std.U64))
+  := do
+  let o ← schedule.logical_layer_count s
+  match o with
+  | none => ok none
+  | some total =>
+    let i ← lift (UScalar.cast .U64 core.num.U32.MAX)
+    if total > i
+    then ok none
+    else
+      let b ← schedule.is_flat s
+      if b
+      then
+        let out ←
+          schedule.execution_order_loop0 s (alloc.vec.Vec.new Std.U64) 0#u64
+        ok (some out)
+      else
+        let (i1, i2, i3, i4, out) ←
+          schedule.execution_order_loop1 s (alloc.vec.Vec.new Std.U64) 0#u64
+        let cl ←
+          schedule.core_length
+            {
+              physical_layers := i1,
+              core_start := i2,
+              core_end := i3,
+              num_passes := i4
+            }
+        let out1 ← schedule.execution_order_loop2 i2 i4 out cl 0#u64
+        let coda ← if i1 > i3
+                     then i1 - i3
+                     else ok 0#u64
+        let out2 ← schedule.execution_order_loop3 i3 out1 coda 0#u64
+        ok (some out2)
+
+/-- [lux_verified_core::schedule::LayerKind]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 327:0-333:1
+    Visibility: public -/
+@[discriminant isize]
+inductive schedule.LayerKind where
+| FullAttention : schedule.LayerKind
+| LinearAttention : schedule.LayerKind
+| SlidingAttention : schedule.LayerKind
+| MlaSparse : schedule.LayerKind
+| QsaSparse : schedule.LayerKind
+
+/-- [lux_verified_core::schedule::{impl core::clone::Clone for lux_verified_core::schedule::LayerKind}::clone]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 325:9-325:14
+    Visibility: public -/
+def schedule.LayerKind.Insts.CoreCloneClone.clone
+  (self : schedule.LayerKind) : Result schedule.LayerKind := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::schedule::{impl core::clone::Clone for lux_verified_core::schedule::LayerKind}]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 325:9-325:14 -/
+@[reducible]
+def schedule.LayerKind.Insts.CoreCloneClone : core.clone.Clone
+  schedule.LayerKind := {
+  clone := schedule.LayerKind.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::schedule::{impl core::marker::Copy for lux_verified_core::schedule::LayerKind}]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 325:16-325:20 -/
+@[reducible]
+def schedule.LayerKind.Insts.CoreMarkerCopy : core.marker.Copy
+  schedule.LayerKind := {
+  cloneInst := schedule.LayerKind.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::schedule::{impl core::cmp::PartialEq<lux_verified_core::schedule::LayerKind> for lux_verified_core::schedule::LayerKind}::eq]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 325:22-325:31
+    Visibility: public -/
+def schedule.LayerKind.Insts.CoreCmpPartialEqLayerKind.eq
+  (self : schedule.LayerKind) (other : schedule.LayerKind) : Result Bool := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [lux_verified_core::schedule::{impl core::cmp::PartialEq<lux_verified_core::schedule::LayerKind> for lux_verified_core::schedule::LayerKind}]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 325:22-325:31 -/
+@[reducible]
+impl_def schedule.LayerKind.Insts.CoreCmpPartialEqLayerKind :
+  core.cmp.PartialEq schedule.LayerKind schedule.LayerKind := {
+  eq := schedule.LayerKind.Insts.CoreCmpPartialEqLayerKind.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    schedule.LayerKind.Insts.CoreCmpPartialEqLayerKind
+}
+
+/-- Trait implementation: [lux_verified_core::schedule::{impl core::marker::StructuralPartialEq for lux_verified_core::schedule::LayerKind}]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 325:22-325:31 -/
+@[reducible]
+def schedule.LayerKind.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq schedule.LayerKind := {
+}
+
+/-- Trait implementation: [lux_verified_core::schedule::{impl core::cmp::Eq for lux_verified_core::schedule::LayerKind}]
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 325:33-325:35 -/
+@[reducible]
+impl_def schedule.LayerKind.Insts.CoreCmpEq : core.cmp.Eq schedule.LayerKind
+  := {
+  partialEqInst := schedule.LayerKind.Insts.CoreCmpPartialEqLayerKind
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    schedule.LayerKind.Insts.CoreCmpEq
+}
+
+/-- [lux_verified_core::schedule::is_full_attention]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 336:0-341:1
+    Visibility: public -/
+def schedule.is_full_attention (k : schedule.LayerKind) : Result Bool := do
+  match k with
+  | schedule.LayerKind.FullAttention => ok true
+  | schedule.LayerKind.LinearAttention => ok false
+  | schedule.LayerKind.SlidingAttention => ok false
+  | schedule.LayerKind.MlaSparse => ok true
+  | schedule.LayerKind.QsaSparse => ok true
+
+/-- [lux_verified_core::schedule::unroll_layer_types]: loop body 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 353:12-361:13
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.unroll_layer_types_loop.body
+  (phys : Slice schedule.LayerKind) (order : alloc.vec.Vec Std.U64)
+  (phys_len : Std.U64) (out : alloc.vec.Vec schedule.LayerKind) (ok1 : Bool)
+  (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec schedule.LayerKind) × Bool × Std.Usize)
+    ((alloc.vec.Vec schedule.LayerKind) × Bool))
+  := do
+  if ok1
+  then
+    let i1 := alloc.vec.Vec.len order
+    if i < i1
+    then
+      let pid ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U64)
+          order i
+      let (out1, ok2) ←
+        if pid >= phys_len
+        then ok (out, false)
+        else
+          do
+          let i2 ← lift (UScalar.cast .Usize pid)
+          let lk ← Slice.index_usize phys i2
+          let out2 ← alloc.vec.Vec.push out lk
+          ok (out2, ok1)
+      let i2 ← i + 1#usize
+      ok (cont (out1, ok2, i2))
+    else ok (done (out, ok1))
+  else ok (done (out, ok1))
+
+/-- [lux_verified_core::schedule::unroll_layer_types]: loop 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 353:12-361:13
+    Visibility: public -/
+@[rust_loop]
+def schedule.unroll_layer_types_loop
+  (phys : Slice schedule.LayerKind) (order : alloc.vec.Vec Std.U64)
+  (phys_len : Std.U64) (out : alloc.vec.Vec schedule.LayerKind) (ok1 : Bool)
+  (i : Std.Usize) :
+  Result ((alloc.vec.Vec schedule.LayerKind) × Bool)
+  := do
+  loop
+    (fun (out1, ok2, i1) => schedule.unroll_layer_types_loop.body phys order
+      phys_len out1 ok2 i1)
+    (out, ok1, i)
+
+/-- [lux_verified_core::schedule::unroll_layer_types]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 345:0-369:1
+    Visibility: public -/
+def schedule.unroll_layer_types
+  (s : schedule.LoopedLayerSchedule) (phys : Slice schedule.LayerKind) :
+  Result (Option (alloc.vec.Vec schedule.LayerKind))
+  := do
+  let o ← schedule.execution_order s
+  match o with
+  | none => ok none
+  | some order =>
+    let i := Slice.len phys
+    let phys_len ← lift (UScalar.cast .U64 i)
+    let (out, ok1) ←
+      schedule.unroll_layer_types_loop phys order phys_len (alloc.vec.Vec.new
+        schedule.LayerKind) true 0#usize
+    if ok1
+    then ok (some out)
+    else ok none
+
+/-- [lux_verified_core::schedule::physical_to_logical_map]: loop body 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 383:12-388:13
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.physical_to_logical_map_loop0.body
+  (i : Std.U64) (order : alloc.vec.Vec Std.U64) (ok1 : Bool) (k : Std.Usize) :
+  Result (ControlFlow (Bool × Std.Usize) Bool)
+  := do
+  if ok1
+  then
+    let i1 := alloc.vec.Vec.len order
+    if k < i1
+    then
+      let i2 ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U64)
+          order k
+      let ok2 ← if i2 >= i
+                  then ok false
+                  else ok ok1
+      let k1 ← k + 1#usize
+      ok (cont (ok2, k1))
+    else ok (done ok1)
+  else ok (done ok1)
+
+/-- [lux_verified_core::schedule::physical_to_logical_map]: loop 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 383:12-388:13
+    Visibility: public -/
+@[rust_loop]
+def schedule.physical_to_logical_map_loop0
+  (i : Std.U64) (order : alloc.vec.Vec Std.U64) (ok1 : Bool) (k : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun (ok2, k1) => schedule.physical_to_logical_map_loop0.body i order ok2
+      k1)
+    (ok1, k)
+
+/-- [lux_verified_core::schedule::physical_to_logical_map]: loop body 2:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 397:20-402:21
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.physical_to_logical_map_loop1_loop0.body
+  (order : alloc.vec.Vec Std.U64) (p : Std.U64)
+  (indices : alloc.vec.Vec Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × Std.Usize) (alloc.vec.Vec
+    Std.U64))
+  := do
+  let i1 := alloc.vec.Vec.len order
+  if i < i1
+  then
+    let i2 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U64) order
+        i
+    let indices1 ←
+      if i2 = p
+      then
+        do
+        let i3 ← lift (UScalar.cast .U64 i)
+        alloc.vec.Vec.push indices i3
+      else ok indices
+    let i3 ← i + 1#usize
+    ok (cont (indices1, i3))
+  else ok (done indices)
+
+/-- [lux_verified_core::schedule::physical_to_logical_map]: loop 2:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 397:20-402:21
+    Visibility: public -/
+@[rust_loop]
+def schedule.physical_to_logical_map_loop1_loop0
+  (order : alloc.vec.Vec Std.U64) (p : Std.U64)
+  (indices : alloc.vec.Vec Std.U64) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U64)
+  := do
+  loop
+    (fun (indices1, i1) => schedule.physical_to_logical_map_loop1_loop0.body
+      order p indices1 i1)
+    (indices, i)
+
+/-- [lux_verified_core::schedule::physical_to_logical_map]: loop body 1:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 394:16-405:17
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.physical_to_logical_map_loop1.body
+  (i : Std.U64) (order : alloc.vec.Vec Std.U64)
+  (map : alloc.vec.Vec (alloc.vec.Vec Std.U64)) (p : Std.U64) :
+  Result (ControlFlow ((alloc.vec.Vec (alloc.vec.Vec Std.U64)) × Std.U64)
+    (alloc.vec.Vec (alloc.vec.Vec Std.U64)))
+  := do
+  if p < i
+  then
+    let indices ←
+      schedule.physical_to_logical_map_loop1_loop0 order p (alloc.vec.Vec.new
+        Std.U64) 0#usize
+    let map1 ← alloc.vec.Vec.push map indices
+    let p1 ← p + 1#u64
+    ok (cont (map1, p1))
+  else ok (done map)
+
+/-- [lux_verified_core::schedule::physical_to_logical_map]: loop 1:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 394:16-405:17
+    Visibility: public -/
+@[rust_loop]
+def schedule.physical_to_logical_map_loop1
+  (i : Std.U64) (order : alloc.vec.Vec Std.U64)
+  (map : alloc.vec.Vec (alloc.vec.Vec Std.U64)) (p : Std.U64) :
+  Result (alloc.vec.Vec (alloc.vec.Vec Std.U64))
+  := do
+  loop
+    (fun (map1, p1) => schedule.physical_to_logical_map_loop1.body i order map1
+      p1)
+    (map, p)
+
+/-- [lux_verified_core::schedule::physical_to_logical_map]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 374:0-410:1
+    Visibility: public -/
+def schedule.physical_to_logical_map
+  (s : schedule.LoopedLayerSchedule) :
+  Result (Option (alloc.vec.Vec (alloc.vec.Vec Std.U64)))
+  := do
+  let i ← lift (UScalar.cast .U64 core.num.U32.MAX)
+  if s.physical_layers > i
+  then ok none
+  else
+    let o ← schedule.execution_order s
+    match o with
+    | none => ok none
+    | some order =>
+      let ok1 ←
+        schedule.physical_to_logical_map_loop0 s.physical_layers order true
+          0#usize
+      if ok1
+      then
+        let map ←
+          schedule.physical_to_logical_map_loop1 s.physical_layers order
+            (alloc.vec.Vec.new (alloc.vec.Vec Std.U64)) 0#u64
+        ok (some map)
+      else ok none
+
+/-- [lux_verified_core::schedule::physical_kv_source_layers]: loop body 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 421:12-424:13
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.physical_kv_source_layers_loop0.body
+  (kv_source_layers : Slice Std.U64) (out : alloc.vec.Vec Std.U64)
+  (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × Std.Usize) (alloc.vec.Vec
+    Std.U64))
+  := do
+  let i1 := Slice.len kv_source_layers
+  if i < i1
+  then
+    let i2 ← Slice.index_usize kv_source_layers i
+    let out1 ← alloc.vec.Vec.push out i2
+    let i3 ← i + 1#usize
+    ok (cont (out1, i3))
+  else ok (done out)
+
+/-- [lux_verified_core::schedule::physical_kv_source_layers]: loop 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 421:12-424:13
+    Visibility: public -/
+@[rust_loop]
+def schedule.physical_kv_source_layers_loop0
+  (kv_source_layers : Slice Std.U64) (out : alloc.vec.Vec Std.U64)
+  (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U64)
+  := do
+  loop
+    (fun (out1, i1) => schedule.physical_kv_source_layers_loop0.body
+      kv_source_layers out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::schedule::physical_kv_source_layers]: loop body 1:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 432:16-440:17
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.physical_kv_source_layers_loop1.body
+  (kv_source_layers : Slice Std.U64) (order : alloc.vec.Vec Std.U64)
+  (seen : alloc.vec.Vec Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × Std.Usize) (alloc.vec.Vec
+    Std.U64))
+  := do
+  let i1 := alloc.vec.Vec.len order
+  if i < i1
+  then
+    let i2 ← lift (UScalar.cast .U64 i)
+    let b ← schedule.contains_u64 kv_source_layers i2
+    let seen1 ←
+      if b
+      then
+        do
+        let ph ←
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U64)
+            order i
+        let s := alloc.vec.Vec.deref seen
+        let b1 ← schedule.contains_u64 s ph
+        if b1
+        then ok seen
+        else alloc.vec.Vec.push seen ph
+      else ok seen
+    let i3 ← i + 1#usize
+    ok (cont (seen1, i3))
+  else ok (done seen)
+
+/-- [lux_verified_core::schedule::physical_kv_source_layers]: loop 1:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 432:16-440:17
+    Visibility: public -/
+@[rust_loop]
+def schedule.physical_kv_source_layers_loop1
+  (kv_source_layers : Slice Std.U64) (order : alloc.vec.Vec Std.U64)
+  (seen : alloc.vec.Vec Std.U64) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U64)
+  := do
+  loop
+    (fun (seen1, i1) => schedule.physical_kv_source_layers_loop1.body
+      kv_source_layers order seen1 i1)
+    (seen, i)
+
+/-- [lux_verified_core::schedule::physical_kv_source_layers]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 413:0-445:1
+    Visibility: public -/
+def schedule.physical_kv_source_layers
+  (loop_schedule : Option schedule.LoopedLayerSchedule)
+  (kv_source_layers : Slice Std.U64) :
+  Result (Option (alloc.vec.Vec Std.U64))
+  := do
+  match loop_schedule with
+  | none =>
+    let out ←
+      schedule.physical_kv_source_layers_loop0 kv_source_layers
+        (alloc.vec.Vec.new Std.U64) 0#usize
+    ok (some out)
+  | some s =>
+    let o ← schedule.execution_order s
+    match o with
+    | none => ok none
+    | some order =>
+      let seen ←
+        schedule.physical_kv_source_layers_loop1 kv_source_layers order
+          (alloc.vec.Vec.new Std.U64) 0#usize
+      ok (some seen)
+
+/-- [lux_verified_core::schedule::physical_to_logical_kv_map]: loop body 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 457:12-463:13
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.physical_to_logical_kv_map_loop0.body
+  (kv_source_layers : Slice Std.U64)
+  (out : alloc.vec.Vec (Std.U64 × (alloc.vec.Vec Std.U64))) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.U64 × (alloc.vec.Vec Std.U64))) ×
+    Std.Usize) (alloc.vec.Vec (Std.U64 × (alloc.vec.Vec Std.U64))))
+  := do
+  let i1 := Slice.len kv_source_layers
+  if i < i1
+  then
+    let lid ← Slice.index_usize kv_source_layers i
+    let v ← alloc.vec.Vec.push (alloc.vec.Vec.new Std.U64) lid
+    let out1 ← alloc.vec.Vec.push out (lid, v)
+    let i2 ← i + 1#usize
+    ok (cont (out1, i2))
+  else ok (done out)
+
+/-- [lux_verified_core::schedule::physical_to_logical_kv_map]: loop 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 457:12-463:13
+    Visibility: public -/
+@[rust_loop]
+def schedule.physical_to_logical_kv_map_loop0
+  (kv_source_layers : Slice Std.U64)
+  (out : alloc.vec.Vec (Std.U64 × (alloc.vec.Vec Std.U64))) (i : Std.Usize) :
+  Result (alloc.vec.Vec (Std.U64 × (alloc.vec.Vec Std.U64)))
+  := do
+  loop
+    (fun (out1, i1) => schedule.physical_to_logical_kv_map_loop0.body
+      kv_source_layers out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::schedule::physical_to_logical_kv_map]: loop body 2:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 475:20-480:21
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.physical_to_logical_kv_map_loop1_loop0.body
+  (kv_source_layers : Slice Std.U64) (ls : alloc.vec.Vec Std.U64)
+  (filtered : alloc.vec.Vec Std.U64) (j : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × Std.Usize) (alloc.vec.Vec
+    Std.U64))
+  := do
+  let i := alloc.vec.Vec.len ls
+  if j < i
+  then
+    let i1 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U64) ls j
+    let b ← schedule.contains_u64 kv_source_layers i1
+    let filtered1 ← if b
+                      then alloc.vec.Vec.push filtered i1
+                      else ok filtered
+    let j1 ← j + 1#usize
+    ok (cont (filtered1, j1))
+  else ok (done filtered)
+
+/-- [lux_verified_core::schedule::physical_to_logical_kv_map]: loop 2:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 475:20-480:21
+    Visibility: public -/
+@[rust_loop]
+def schedule.physical_to_logical_kv_map_loop1_loop0
+  (kv_source_layers : Slice Std.U64) (ls : alloc.vec.Vec Std.U64)
+  (filtered : alloc.vec.Vec Std.U64) (j : Std.Usize) :
+  Result (alloc.vec.Vec Std.U64)
+  := do
+  loop
+    (fun (filtered1, j1) =>
+      schedule.physical_to_logical_kv_map_loop1_loop0.body kv_source_layers ls
+      filtered1 j1)
+    (filtered, j)
+
+/-- [lux_verified_core::schedule::physical_to_logical_kv_map]: loop body 1:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 471:16-485:17
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.physical_to_logical_kv_map_loop1.body
+  (kv_source_layers : Slice Std.U64)
+  (map : alloc.vec.Vec (alloc.vec.Vec Std.U64))
+  (out : alloc.vec.Vec (Std.U64 × (alloc.vec.Vec Std.U64))) (ph : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.U64 × (alloc.vec.Vec Std.U64))) ×
+    Std.Usize) (alloc.vec.Vec (Std.U64 × (alloc.vec.Vec Std.U64))))
+  := do
+  let i := alloc.vec.Vec.len map
+  if ph < i
+  then
+    let ls ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (alloc.vec.Vec
+        Std.U64)) map ph
+    let filtered ←
+      schedule.physical_to_logical_kv_map_loop1_loop0 kv_source_layers ls
+        (alloc.vec.Vec.new Std.U64) 0#usize
+    let b ← alloc.vec.Vec.is_empty filtered
+    let out1 ←
+      if b
+      then ok out
+      else
+        do
+        let i1 ← lift (UScalar.cast .U64 ph)
+        alloc.vec.Vec.push out (i1, filtered)
+    let ph1 ← ph + 1#usize
+    ok (cont (out1, ph1))
+  else ok (done out)
+
+/-- [lux_verified_core::schedule::physical_to_logical_kv_map]: loop 1:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 471:16-485:17
+    Visibility: public -/
+@[rust_loop]
+def schedule.physical_to_logical_kv_map_loop1
+  (kv_source_layers : Slice Std.U64)
+  (map : alloc.vec.Vec (alloc.vec.Vec Std.U64))
+  (out : alloc.vec.Vec (Std.U64 × (alloc.vec.Vec Std.U64))) (ph : Std.Usize) :
+  Result (alloc.vec.Vec (Std.U64 × (alloc.vec.Vec Std.U64)))
+  := do
+  loop
+    (fun (out1, ph1) => schedule.physical_to_logical_kv_map_loop1.body
+      kv_source_layers map out1 ph1)
+    (out, ph)
+
+/-- [lux_verified_core::schedule::physical_to_logical_kv_map]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 449:0-490:1
+    Visibility: public -/
+def schedule.physical_to_logical_kv_map
+  (loop_schedule : Option schedule.LoopedLayerSchedule)
+  (kv_source_layers : Slice Std.U64) :
+  Result (Option (alloc.vec.Vec (Std.U64 × (alloc.vec.Vec Std.U64))))
+  := do
+  match loop_schedule with
+  | none =>
+    let out ←
+      schedule.physical_to_logical_kv_map_loop0 kv_source_layers
+        (alloc.vec.Vec.new (Std.U64 × (alloc.vec.Vec Std.U64))) 0#usize
+    ok (some out)
+  | some s =>
+    let o ← schedule.physical_to_logical_map s
+    match o with
+    | none => ok none
+    | some map =>
+      let out ←
+        schedule.physical_to_logical_kv_map_loop1 kv_source_layers map
+          (alloc.vec.Vec.new (Std.U64 × (alloc.vec.Vec Std.U64))) 0#usize
+      ok (some out)
+
+/-- [lux_verified_core::schedule::nope_dim]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 493:0-499:1
+    Visibility: public -/
+def schedule.nope_dim
+  (head_dim : Std.U64) (rotary_dim : Std.U64) : Result Std.U64 := do
+  if head_dim > rotary_dim
+  then head_dim - rotary_dim
+  else ok 0#u64
+
+/-- [lux_verified_core::schedule::gqa_group_size]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 502:0-508:1
+    Visibility: public -/
+def schedule.gqa_group_size
+  (num_attention_heads : Std.U64) (num_kv_heads : Std.U64) :
+  Result (Option Std.U64)
+  := do
+  if num_kv_heads = 0#u64
+  then ok none
+  else let i ← num_attention_heads / num_kv_heads
+       ok (some i)
+
+/-- [lux_verified_core::schedule::zone_partition]: loop body 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 534:4-543:5
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.zone_partition_loop.body
+  (kv_layers : Slice Std.U64) (n : Std.Usize) (e : Std.Usize) (c : Std.Usize)
+  (early : alloc.vec.Vec Std.U64) (core : alloc.vec.Vec Std.U64)
+  (retrieval : alloc.vec.Vec Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × (alloc.vec.Vec Std.U64) ×
+    (alloc.vec.Vec Std.U64) × Std.Usize) ((alloc.vec.Vec Std.U64) ×
+    (alloc.vec.Vec Std.U64) × (alloc.vec.Vec Std.U64)))
+  := do
+  if i < n
+  then
+    let (early1, core1, retrieval1) ←
+      if i < e
+      then
+        do
+        let i1 ← Slice.index_usize kv_layers i
+        let early2 ← alloc.vec.Vec.push early i1
+        ok (early2, core, retrieval)
+      else
+        do
+        let (v, v1) ←
+          if i < c
+          then
+            do
+            let i1 ← Slice.index_usize kv_layers i
+            let core2 ← alloc.vec.Vec.push core i1
+            ok (core2, retrieval)
+          else
+            do
+            let i1 ← Slice.index_usize kv_layers i
+            let retrieval2 ← alloc.vec.Vec.push retrieval i1
+            ok (core, retrieval2)
+        ok (early, v, v1)
+    let i1 ← i + 1#usize
+    ok (cont (early1, core1, retrieval1, i1))
+  else ok (done (early, core, retrieval))
+
+/-- [lux_verified_core::schedule::zone_partition]: loop 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 534:4-543:5
+    Visibility: public -/
+@[rust_loop]
+def schedule.zone_partition_loop
+  (kv_layers : Slice Std.U64) (n : Std.Usize) (e : Std.Usize) (c : Std.Usize)
+  (early : alloc.vec.Vec Std.U64) (core : alloc.vec.Vec Std.U64)
+  (retrieval : alloc.vec.Vec Std.U64) (i : Std.Usize) :
+  Result ((alloc.vec.Vec Std.U64) × (alloc.vec.Vec Std.U64) × (alloc.vec.Vec
+    Std.U64))
+  := do
+  loop
+    (fun (early1, core1, retrieval1, i1) => schedule.zone_partition_loop.body
+      kv_layers n e c early1 core1 retrieval1 i1)
+    (early, core, retrieval, i)
+
+/-- [lux_verified_core::schedule::zone_partition]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 512:0-545:1
+    Visibility: public -/
+def schedule.zone_partition
+  (kv_layers : Slice Std.U64) :
+  Result ((alloc.vec.Vec Std.U64) × (alloc.vec.Vec Std.U64) × (alloc.vec.Vec
+    Std.U64))
+  := do
+  let n := Slice.len kv_layers
+  let (e, c) ←
+    if n <= 4#usize
+    then
+      do
+      let e1 ← if n < 1#usize
+                 then ok n
+                 else ok 1#usize
+      let i ← if n < 3#usize
+                then ok n
+                else ok 3#usize
+      ok (e1, i)
+    else
+      do
+      let i ← n / 4#usize
+      let e0 ← schedule.max_usize 1#usize i
+      let q ← n / 100#usize
+      let r ← n % 100#usize
+      let i1 ← q * 55#usize
+      let i2 ← r * 55#usize
+      let i3 ← i2 / 100#usize
+      let c55 ← i1 + i3
+      let i4 ← e0 + 1#usize
+      let c0 ← schedule.max_usize i4 c55
+      let i5 ← if c0 > n
+                 then ok n
+                 else ok c0
+      ok (e0, i5)
+  schedule.zone_partition_loop kv_layers n e c (alloc.vec.Vec.new Std.U64)
+    (alloc.vec.Vec.new Std.U64) (alloc.vec.Vec.new Std.U64) 0#usize
+
+/-- [lux_verified_core::schedule::full_attention_indices]: loop body 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 551:4-556:5
+    Visibility: public -/
+@[rust_loop_body]
+def schedule.full_attention_indices_loop.body
+  (layer_types : Slice schedule.LayerKind) (out : alloc.vec.Vec Std.U64)
+  (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × Std.Usize) (alloc.vec.Vec
+    Std.U64))
+  := do
+  let i1 := Slice.len layer_types
+  if i < i1
+  then
+    let lk ← Slice.index_usize layer_types i
+    let b ←
+      schedule.LayerKind.Insts.CoreCmpPartialEqLayerKind.eq lk
+        schedule.LayerKind.FullAttention
+    let out1 ←
+      if b
+      then do
+           let i2 ← lift (UScalar.cast .U64 i)
+           alloc.vec.Vec.push out i2
+      else ok out
+    let i2 ← i + 1#usize
+    ok (cont (out1, i2))
+  else ok (done out)
+
+/-- [lux_verified_core::schedule::full_attention_indices]: loop 0:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 551:4-556:5
+    Visibility: public -/
+@[rust_loop]
+def schedule.full_attention_indices_loop
+  (layer_types : Slice schedule.LayerKind) (out : alloc.vec.Vec Std.U64)
+  (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U64)
+  := do
+  loop
+    (fun (out1, i1) => schedule.full_attention_indices_loop.body layer_types
+      out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::schedule::full_attention_indices]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 548:0-558:1
+    Visibility: public -/
+@[reducible]
+def schedule.full_attention_indices
+  (layer_types : Slice schedule.LayerKind) :
+  Result (alloc.vec.Vec Std.U64)
+  := do
+  schedule.full_attention_indices_loop layer_types (alloc.vec.Vec.new Std.U64)
+    0#usize
+
+/-- [lux_verified_core::schedule::inkling_schedule]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 561:0-568:1
+    Visibility: public -/
+def schedule.inkling_schedule : Result schedule.LoopedLayerSchedule := do
+  ok
+    {
+      physical_layers := 24#u64,
+      core_start := 6#u64,
+      core_end := 18#u64,
+      num_passes := 3#u64
+    }
+
+/-- [lux_verified_core::schedule::logical_num_layers]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 571:0-576:1
+    Visibility: public -/
+def schedule.logical_num_layers
+  (num_hidden_layers : Std.U64)
+  (loop_schedule : Option schedule.LoopedLayerSchedule) :
+  Result (Option Std.U64)
+  := do
+  match loop_schedule with
+  | none => ok (some num_hidden_layers)
+  | some s => schedule.logical_layer_count s
+
+/-- [lux_verified_core::schedule::max_layer_depth_den]:
+    Source: 'crates/lux-verified-core/src/schedule.rs', lines 579:0-581:1
+    Visibility: public -/
+def schedule.max_layer_depth_den
+  (l1 : Std.U64) (l2 : Std.U64) : Result Std.U64 := do
+  let i ← schedule.depth_den l1
+  let i1 ← schedule.depth_den l2
+  schedule.max_u64 i i1
+
+/-- [lux_verified_core::state_machine::add_u64]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 28:0-34:1 -/
+def state_machine.add_u64
+  (a : Std.U64) (b : Std.U64) : Result (Option Std.U64) := do
+  let i ← core.num.U64.MAX - b
+  if a > i
+  then ok none
+  else let i1 ← a + b
+       ok (some i1)
+
+/-- [lux_verified_core::state_machine::mul_u64]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 36:0-42:1 -/
+def state_machine.mul_u64
+  (a : Std.U64) (b : Std.U64) : Result (Option Std.U64) := do
+  if b != 0#u64
+  then
+    let i ← core.num.U64.MAX / b
+    if a > i
+    then ok none
+    else let i1 ← a * b
+         ok (some i1)
+  else let i ← a * b
+       ok (some i)
+
+/-- [lux_verified_core::state_machine::add_usize]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 44:0-50:1 -/
+def state_machine.add_usize
+  (a : Std.Usize) (b : Std.Usize) : Result (Option Std.Usize) := do
+  let i ← core.num.Usize.MAX - b
+  if a > i
+  then ok none
+  else let i1 ← a + b
+       ok (some i1)
+
+/-- [lux_verified_core::state_machine::mul_usize]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 52:0-58:1 -/
+def state_machine.mul_usize
+  (a : Std.Usize) (b : Std.Usize) : Result (Option Std.Usize) := do
+  if b != 0#usize
+  then
+    let i ← core.num.Usize.MAX / b
+    if a > i
+    then ok none
+    else let i1 ← a * b
+         ok (some i1)
+  else let i ← a * b
+       ok (some i)
+
+/-- [lux_verified_core::state_machine::add_i64]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 60:0-66:1 -/
+def state_machine.add_i64
+  (a : Std.I64) (b : Std.I64) : Result (Option Std.I64) := do
+  if b > 0#i64
+  then
+    let i ← core.num.I64.MAX - b
+    if a > i
+    then ok none
+    else
+      if b < 0#i64
+      then
+        let i1 ← core.num.I64.MIN - b
+        if a < i1
+        then ok none
+        else let i2 ← a + b
+             ok (some i2)
+      else let i1 ← a + b
+           ok (some i1)
+  else
+    if b < 0#i64
+    then
+      let i ← core.num.I64.MIN - b
+      if a < i
+      then ok none
+      else let i1 ← a + b
+           ok (some i1)
+    else let i ← a + b
+         ok (some i)
+
+/-- [lux_verified_core::state_machine::sub_i64]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 68:0-74:1 -/
+def state_machine.sub_i64
+  (a : Std.I64) (b : Std.I64) : Result (Option Std.I64) := do
+  if b < 0#i64
+  then
+    let i ← core.num.I64.MAX + b
+    if a > i
+    then ok none
+    else
+      if b > 0#i64
+      then
+        let i1 ← core.num.I64.MIN + b
+        if a < i1
+        then ok none
+        else let i2 ← a - b
+             ok (some i2)
+      else let i1 ← a - b
+           ok (some i1)
+  else
+    if b > 0#i64
+    then
+      let i ← core.num.I64.MIN + b
+      if a < i
+      then ok none
+      else let i1 ← a - b
+           ok (some i1)
+    else let i ← a - b
+         ok (some i)
+
+/-- [lux_verified_core::state_machine::mul_i64]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 76:0-103:1 -/
+def state_machine.mul_i64
+  (a : Std.I64) (b : Std.I64) : Result (Option Std.I64) := do
+  if a = 0#i64
+  then ok (some 0#i64)
+  else
+    if b = 0#i64
+    then ok (some 0#i64)
+    else
+      if a > 0#i64
+      then
+        if b > 0#i64
+        then
+          let i ← core.num.I64.MAX / b
+          if a > i
+          then ok none
+          else let i1 ← a * b
+               ok (some i1)
+        else
+          let i ← core.num.I64.MIN / a
+          if b < i
+          then ok none
+          else let i1 ← a * b
+               ok (some i1)
+      else
+        if b > 0#i64
+        then
+          let i ← core.num.I64.MIN / b
+          if a < i
+          then ok none
+          else let i1 ← a * b
+               ok (some i1)
+        else
+          let i ← core.num.I64.MAX / b
+          if a < i
+          then ok none
+          else let i1 ← a * b
+               ok (some i1)
+
+/-- [lux_verified_core::state_machine::min_u64]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 105:0-111:1 -/
+def state_machine.min_u64 (a : Std.U64) (b : Std.U64) : Result Std.U64 := do
+  if a < b
+  then ok a
+  else ok b
+
+/-- [lux_verified_core::state_machine::max_u64]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 113:0-119:1 -/
+def state_machine.max_u64 (a : Std.U64) (b : Std.U64) : Result Std.U64 := do
+  if a > b
+  then ok a
+  else ok b
+
+/-- [lux_verified_core::state_machine::min_usize]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 121:0-127:1 -/
+def state_machine.min_usize
+  (a : Std.Usize) (b : Std.Usize) : Result Std.Usize := do
+  if a < b
+  then ok a
+  else ok b
+
+/-- [lux_verified_core::state_machine::min_i64]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 129:0-135:1 -/
+def state_machine.min_i64 (a : Std.I64) (b : Std.I64) : Result Std.I64 := do
+  if a < b
+  then ok a
+  else ok b
+
+/-- [lux_verified_core::state_machine::max_i64]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 137:0-143:1 -/
+def state_machine.max_i64 (a : Std.I64) (b : Std.I64) : Result Std.I64 := do
+  if a > b
+  then ok a
+  else ok b
+
+/-- [lux_verified_core::state_machine::abs_diff_usize]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 145:0-151:1 -/
+def state_machine.abs_diff_usize
+  (a : Std.Usize) (b : Std.Usize) : Result Std.Usize := do
+  if a >= b
+  then a - b
+  else b - a
+
+/-- [lux_verified_core::state_machine::eq_bytes]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 158:4-165:1 -/
+@[rust_loop_body]
+def state_machine.eq_bytes_loop.body
+  (a : Slice Std.U8) (b : Slice Std.U8) (i : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  let i1 := Slice.len a
+  if i < i1
+  then
+    let i2 ← Slice.index_usize a i
+    let i3 ← Slice.index_usize b i
+    if i2 != i3
+    then ok (done false)
+    else let i4 ← i + 1#usize
+         ok (cont i4)
+  else ok (done true)
+
+/-- [lux_verified_core::state_machine::eq_bytes]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 158:4-165:1 -/
+@[rust_loop]
+def state_machine.eq_bytes_loop
+  (a : Slice Std.U8) (b : Slice Std.U8) (i : Std.Usize) : Result Bool := do
+  loop
+    (fun i1 => state_machine.eq_bytes_loop.body a b i1)
+    i
+
+/-- [lux_verified_core::state_machine::eq_bytes]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 153:0-165:1 -/
+def state_machine.eq_bytes
+  (a : Slice Std.U8) (b : Slice Std.U8) : Result Bool := do
+  let i := Slice.len a
+  let i1 := Slice.len b
+  if i != i1
+  then ok false
+  else state_machine.eq_bytes_loop a b 0#usize
+
+/-- [lux_verified_core::state_machine::contains_usize]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 169:4-176:1 -/
+@[rust_loop_body]
+def state_machine.contains_usize_loop.body
+  (xs : Slice Std.Usize) (target : Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  let i1 := Slice.len xs
+  if i < i1
+  then
+    let i2 ← Slice.index_usize xs i
+    if i2 = target
+    then ok (done true)
+    else let i3 ← i + 1#usize
+         ok (cont i3)
+  else ok (done false)
+
+/-- [lux_verified_core::state_machine::contains_usize]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 169:4-176:1 -/
+@[rust_loop]
+def state_machine.contains_usize_loop
+  (xs : Slice Std.Usize) (target : Std.Usize) (i : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun i1 => state_machine.contains_usize_loop.body xs target i1)
+    i
+
+/-- [lux_verified_core::state_machine::contains_usize]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 167:0-176:1 -/
+@[reducible]
+def state_machine.contains_usize
+  (xs : Slice Std.Usize) (target : Std.Usize) : Result Bool := do
+  state_machine.contains_usize_loop xs target 0#usize
+
+/-- [lux_verified_core::state_machine::list_min_u64]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 184:4-189:5 -/
+@[rust_loop_body]
+def state_machine.list_min_u64_loop.body
+  (xs : Slice Std.U64) (m : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.Usize) Std.U64)
+  := do
+  let i1 := Slice.len xs
+  if i < i1
+  then
+    let i2 ← Slice.index_usize xs i
+    let m1 ← if i2 < m
+               then ok i2
+               else ok m
+    let i3 ← i + 1#usize
+    ok (cont (m1, i3))
+  else ok (done m)
+
+/-- [lux_verified_core::state_machine::list_min_u64]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 184:4-189:5 -/
+@[rust_loop]
+def state_machine.list_min_u64_loop
+  (xs : Slice Std.U64) (m : Std.U64) (i : Std.Usize) : Result Std.U64 := do
+  loop
+    (fun (m1, i1) => state_machine.list_min_u64_loop.body xs m1 i1)
+    (m, i)
+
+/-- [lux_verified_core::state_machine::list_min_u64]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 178:0-191:1 -/
+def state_machine.list_min_u64 (xs : Slice Std.U64) : Result Std.U64 := do
+  let b ← core.slice.Slice.is_empty xs
+  if b
+  then ok 0#u64
+  else
+    let m ← Slice.index_usize xs 0#usize
+    state_machine.list_min_u64_loop xs m 1#usize
+
+/-- [lux_verified_core::state_machine::Fixes]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 199:0-207:1
+    Visibility: public -/
+structure state_machine.Fixes where
+  v09_parent_beam_dup : Bool
+  v09_mtp_zero_commit : Bool
+  v09_top_k_invalid : Bool
+  v09_non_monotonic_pos : Bool
+  eos_in_accepted : Bool
+  refresh_overrun : Bool
+  budget_floor : Bool
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::Fixes}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 197:9-197:14
+    Visibility: public -/
+def state_machine.Fixes.Insts.CoreCloneClone.clone
+  (self : state_machine.Fixes) : Result state_machine.Fixes := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::Fixes}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 197:9-197:14 -/
+@[reducible]
+def state_machine.Fixes.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.Fixes := {
+  clone := state_machine.Fixes.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::Copy for lux_verified_core::state_machine::Fixes}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 197:16-197:20 -/
+@[reducible]
+def state_machine.Fixes.Insts.CoreMarkerCopy : core.marker.Copy
+  state_machine.Fixes := {
+  cloneInst := state_machine.Fixes.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::Fixes> for lux_verified_core::state_machine::Fixes}::eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 197:22-197:31
+    Visibility: public -/
+def state_machine.Fixes.Insts.CoreCmpPartialEqFixes.eq
+  (self : state_machine.Fixes) (other : state_machine.Fixes) :
+  Result Bool
+  := do
+  if self.v09_parent_beam_dup = other.v09_parent_beam_dup
+  then
+    if self.v09_mtp_zero_commit = other.v09_mtp_zero_commit
+    then
+      if self.v09_top_k_invalid = other.v09_top_k_invalid
+      then
+        if self.v09_non_monotonic_pos = other.v09_non_monotonic_pos
+        then
+          if self.eos_in_accepted = other.eos_in_accepted
+          then
+            if self.refresh_overrun = other.refresh_overrun
+            then ok (self.budget_floor = other.budget_floor)
+            else ok false
+          else ok false
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::Fixes> for lux_verified_core::state_machine::Fixes}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 197:22-197:31 -/
+@[reducible]
+impl_def state_machine.Fixes.Insts.CoreCmpPartialEqFixes : core.cmp.PartialEq
+  state_machine.Fixes state_machine.Fixes := {
+  eq := state_machine.Fixes.Insts.CoreCmpPartialEqFixes.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    state_machine.Fixes.Insts.CoreCmpPartialEqFixes
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::StructuralPartialEq for lux_verified_core::state_machine::Fixes}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 197:22-197:31 -/
+@[reducible]
+def state_machine.Fixes.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq state_machine.Fixes := {
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::Fixes}::assert_fields_are_eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 197:33-197:35
+    Visibility: public -/
+def state_machine.Fixes.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : state_machine.Fixes) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::Fixes}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 197:33-197:35 -/
+@[reducible]
+def state_machine.Fixes.Insts.CoreCmpEq : core.cmp.Eq state_machine.Fixes := {
+  partialEqInst := state_machine.Fixes.Insts.CoreCmpPartialEqFixes
+  assert_fields_are_eq :=
+    state_machine.Fixes.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [lux_verified_core::state_machine::fixes_fixed]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 210:0-220:1
+    Visibility: public -/
+def state_machine.fixes_fixed : Result state_machine.Fixes := do
+  ok
+    {
+      v09_parent_beam_dup := true,
+      v09_mtp_zero_commit := true,
+      v09_top_k_invalid := true,
+      v09_non_monotonic_pos := true,
+      eos_in_accepted := true,
+      refresh_overrun := true,
+      budget_floor := true
+    }
+
+/-- [lux_verified_core::state_machine::fixes_python]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 223:0-233:1
+    Visibility: public -/
+def state_machine.fixes_python : Result state_machine.Fixes := do
+  ok
+    {
+      v09_parent_beam_dup := false,
+      v09_mtp_zero_commit := false,
+      v09_top_k_invalid := false,
+      v09_non_monotonic_pos := false,
+      eos_in_accepted := false,
+      refresh_overrun := false,
+      budget_floor := false
+    }
+
+/-- [lux_verified_core::state_machine::topk_desc_i64]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 244:4-247:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.topk_desc_i64_loop0.body
+  (n : Std.Usize) (used : alloc.vec.Vec Bool) (u : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  if u < n
+  then
+    let used1 ← alloc.vec.Vec.push used false
+    let u1 ← u + 1#usize
+    ok (cont (used1, u1))
+  else ok (done used)
+
+/-- [lux_verified_core::state_machine::topk_desc_i64]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 244:4-247:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.topk_desc_i64_loop0
+  (n : Std.Usize) (used : alloc.vec.Vec Bool) (u : Std.Usize) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (used1, u1) => state_machine.topk_desc_i64_loop0.body n used1 u1)
+    (used, u)
+
+/-- [lux_verified_core::state_machine::topk_desc_i64]: loop body 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 253:8-265:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.topk_desc_i64_loop1_loop0.body
+  (scores : Slice Std.I64) (n : Std.Usize) (used : alloc.vec.Vec Bool)
+  (best : Option Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((Option Std.Usize) × Std.Usize) (Option Std.Usize))
+  := do
+  if i < n
+  then
+    let b ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) used i
+    let best1 ←
+      if b
+      then ok best
+      else
+        do
+        let i1 ←
+          match best with
+          | none => ok i
+          | some b1 =>
+            do
+            let i2 ← Slice.index_usize scores i
+            let i3 ← Slice.index_usize scores b1
+            if i2 > i3
+            then ok i
+            else ok b1
+        ok (some i1)
+    let i1 ← i + 1#usize
+    ok (cont (best1, i1))
+  else ok (done best)
+
+/-- [lux_verified_core::state_machine::topk_desc_i64]: loop 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 253:8-265:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.topk_desc_i64_loop1_loop0
+  (scores : Slice Std.I64) (n : Std.Usize) (used : alloc.vec.Vec Bool)
+  (best : Option Std.Usize) (i : Std.Usize) :
+  Result (Option Std.Usize)
+  := do
+  loop
+    (fun (best1, i1) => state_machine.topk_desc_i64_loop1_loop0.body scores n
+      used best1 i1)
+    (best, i)
+
+/-- [lux_verified_core::state_machine::topk_desc_i64]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 250:4-274:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.topk_desc_i64_loop1.body
+  (scores : Slice Std.I64) (n : Std.Usize) (take : Std.Usize)
+  (used : alloc.vec.Vec Bool) (out : alloc.vec.Vec Std.Usize)
+  (step : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × (alloc.vec.Vec Std.Usize) ×
+    Std.Usize) (alloc.vec.Vec Std.Usize))
+  := do
+  if step < take
+  then
+    let best ←
+      state_machine.topk_desc_i64_loop1_loop0 scores n used none 0#usize
+    match best with
+    | none => ok (done out)
+    | some b =>
+      let (_, index_mut_back) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Bool)
+          used b
+      let out1 ← alloc.vec.Vec.push out b
+      let step1 ← step + 1#usize
+      let used1 := index_mut_back true
+      ok (cont (used1, out1, step1))
+  else ok (done out)
+
+/-- [lux_verified_core::state_machine::topk_desc_i64]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 250:4-274:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.topk_desc_i64_loop1
+  (scores : Slice Std.I64) (n : Std.Usize) (take : Std.Usize)
+  (used : alloc.vec.Vec Bool) (out : alloc.vec.Vec Std.Usize)
+  (step : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (used1, out1, step1) => state_machine.topk_desc_i64_loop1.body scores
+      n take used1 out1 step1)
+    (used, out, step)
+
+/-- [lux_verified_core::state_machine::topk_desc_i64]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 239:0-276:1
+    Visibility: public -/
+def state_machine.topk_desc_i64
+  (scores : Slice Std.I64) (k : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  let n := Slice.len scores
+  let take ← state_machine.min_usize k n
+  let used ←
+    state_machine.topk_desc_i64_loop0 n (alloc.vec.Vec.new Bool) 0#usize
+  state_machine.topk_desc_i64_loop1 scores n take used (alloc.vec.Vec.new
+    Std.Usize) 0#usize
+
+/-- [lux_verified_core::state_machine::topk_desc_opt_i64]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 285:4-288:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.topk_desc_opt_i64_loop0.body
+  (n : Std.Usize) (used : alloc.vec.Vec Bool) (u : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  if u < n
+  then
+    let used1 ← alloc.vec.Vec.push used false
+    let u1 ← u + 1#usize
+    ok (cont (used1, u1))
+  else ok (done used)
+
+/-- [lux_verified_core::state_machine::topk_desc_opt_i64]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 285:4-288:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.topk_desc_opt_i64_loop0
+  (n : Std.Usize) (used : alloc.vec.Vec Bool) (u : Std.Usize) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (used1, u1) => state_machine.topk_desc_opt_i64_loop0.body n used1 u1)
+    (used, u)
+
+/-- [lux_verified_core::state_machine::topk_desc_opt_i64]: loop body 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 294:8-311:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.topk_desc_opt_i64_loop1_loop0.body
+  (scores : Slice (Option Std.I64)) (n : Std.Usize) (used : alloc.vec.Vec Bool)
+  (best : Option Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((Option Std.Usize) × Std.Usize) (Option Std.Usize))
+  := do
+  if i < n
+  then
+    let b ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) used i
+    let best1 ←
+      if b
+      then ok best
+      else
+        do
+        let i1 ←
+          match best with
+          | none => ok i
+          | some b1 =>
+            do
+            let o ← Slice.index_usize scores i
+            let o1 ← Slice.index_usize scores b1
+            let beats ←
+              match o with
+              | none => ok false
+              | some xi =>
+                match o1 with
+                | none => ok true
+                | some xb => ok (xi > xb)
+            if beats
+            then ok i
+            else ok b1
+        ok (some i1)
+    let i1 ← i + 1#usize
+    ok (cont (best1, i1))
+  else ok (done best)
+
+/-- [lux_verified_core::state_machine::topk_desc_opt_i64]: loop 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 294:8-311:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.topk_desc_opt_i64_loop1_loop0
+  (scores : Slice (Option Std.I64)) (n : Std.Usize) (used : alloc.vec.Vec Bool)
+  (best : Option Std.Usize) (i : Std.Usize) :
+  Result (Option Std.Usize)
+  := do
+  loop
+    (fun (best1, i1) => state_machine.topk_desc_opt_i64_loop1_loop0.body scores
+      n used best1 i1)
+    (best, i)
+
+/-- [lux_verified_core::state_machine::topk_desc_opt_i64]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 291:4-320:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.topk_desc_opt_i64_loop1.body
+  (scores : Slice (Option Std.I64)) (n : Std.Usize) (take : Std.Usize)
+  (used : alloc.vec.Vec Bool) (out : alloc.vec.Vec Std.Usize)
+  (step : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × (alloc.vec.Vec Std.Usize) ×
+    Std.Usize) (alloc.vec.Vec Std.Usize))
+  := do
+  if step < take
+  then
+    let best ←
+      state_machine.topk_desc_opt_i64_loop1_loop0 scores n used none 0#usize
+    match best with
+    | none => ok (done out)
+    | some b =>
+      let (_, index_mut_back) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Bool)
+          used b
+      let out1 ← alloc.vec.Vec.push out b
+      let step1 ← step + 1#usize
+      let used1 := index_mut_back true
+      ok (cont (used1, out1, step1))
+  else ok (done out)
+
+/-- [lux_verified_core::state_machine::topk_desc_opt_i64]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 291:4-320:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.topk_desc_opt_i64_loop1
+  (scores : Slice (Option Std.I64)) (n : Std.Usize) (take : Std.Usize)
+  (used : alloc.vec.Vec Bool) (out : alloc.vec.Vec Std.Usize)
+  (step : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (used1, out1, step1) => state_machine.topk_desc_opt_i64_loop1.body
+      scores n take used1 out1 step1)
+    (used, out, step)
+
+/-- [lux_verified_core::state_machine::topk_desc_opt_i64]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 280:0-322:1
+    Visibility: public -/
+def state_machine.topk_desc_opt_i64
+  (scores : Slice (Option Std.I64)) (k : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  let n := Slice.len scores
+  let take ← state_machine.min_usize k n
+  let used ←
+    state_machine.topk_desc_opt_i64_loop0 n (alloc.vec.Vec.new Bool) 0#usize
+  state_machine.topk_desc_opt_i64_loop1 scores n take used (alloc.vec.Vec.new
+    Std.Usize) 0#usize
+
+/-- [lux_verified_core::state_machine::RouteErr]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 329:0-337:1
+    Visibility: public -/
+@[discriminant isize]
+inductive state_machine.RouteErr where
+| ValueError : state_machine.RouteErr
+| IndexError : state_machine.RouteErr
+| RuntimeError : state_machine.RouteErr
+| ParentBeam : state_machine.RouteErr
+| TopKInvalid : state_machine.RouteErr
+| NonMonotonic : state_machine.RouteErr
+| Overflow : state_machine.RouteErr
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::RouteErr}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 327:9-327:14
+    Visibility: public -/
+def state_machine.RouteErr.Insts.CoreCloneClone.clone
+  (self : state_machine.RouteErr) : Result state_machine.RouteErr := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::RouteErr}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 327:9-327:14 -/
+@[reducible]
+def state_machine.RouteErr.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.RouteErr := {
+  clone := state_machine.RouteErr.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::Copy for lux_verified_core::state_machine::RouteErr}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 327:16-327:20 -/
+@[reducible]
+def state_machine.RouteErr.Insts.CoreMarkerCopy : core.marker.Copy
+  state_machine.RouteErr := {
+  cloneInst := state_machine.RouteErr.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::RouteErr> for lux_verified_core::state_machine::RouteErr}::eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 327:22-327:31
+    Visibility: public -/
+def state_machine.RouteErr.Insts.CoreCmpPartialEqRouteErr.eq
+  (self : state_machine.RouteErr) (other : state_machine.RouteErr) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::RouteErr> for lux_verified_core::state_machine::RouteErr}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 327:22-327:31 -/
+@[reducible]
+impl_def state_machine.RouteErr.Insts.CoreCmpPartialEqRouteErr :
+  core.cmp.PartialEq state_machine.RouteErr state_machine.RouteErr := {
+  eq := state_machine.RouteErr.Insts.CoreCmpPartialEqRouteErr.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    state_machine.RouteErr.Insts.CoreCmpPartialEqRouteErr
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::StructuralPartialEq for lux_verified_core::state_machine::RouteErr}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 327:22-327:31 -/
+@[reducible]
+def state_machine.RouteErr.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq state_machine.RouteErr := {
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::RouteErr}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 327:33-327:35 -/
+@[reducible]
+impl_def state_machine.RouteErr.Insts.CoreCmpEq : core.cmp.Eq
+  state_machine.RouteErr := {
+  partialEqInst := state_machine.RouteErr.Insts.CoreCmpPartialEqRouteErr
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    state_machine.RouteErr.Insts.CoreCmpEq
+}
+
+/-- [lux_verified_core::state_machine::AttnShape]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 342:0-348:1
+    Visibility: public -/
+structure state_machine.AttnShape where
+  hq : Std.U64
+  hkv : Std.U64
+  q_len : Std.Usize
+  bsz : Std.Usize
+  rel_bias : Bool
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::AttnShape}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 340:9-340:14
+    Visibility: public -/
+def state_machine.AttnShape.Insts.CoreCloneClone.clone
+  (self : state_machine.AttnShape) : Result state_machine.AttnShape := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::AttnShape}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 340:9-340:14 -/
+@[reducible]
+def state_machine.AttnShape.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.AttnShape := {
+  clone := state_machine.AttnShape.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::Copy for lux_verified_core::state_machine::AttnShape}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 340:16-340:20 -/
+@[reducible]
+def state_machine.AttnShape.Insts.CoreMarkerCopy : core.marker.Copy
+  state_machine.AttnShape := {
+  cloneInst := state_machine.AttnShape.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::AttnShape> for lux_verified_core::state_machine::AttnShape}::eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 340:22-340:31
+    Visibility: public -/
+def state_machine.AttnShape.Insts.CoreCmpPartialEqAttnShape.eq
+  (self : state_machine.AttnShape) (other : state_machine.AttnShape) :
+  Result Bool
+  := do
+  if self.hq = other.hq
+  then
+    if self.hkv = other.hkv
+    then
+      if self.rel_bias = other.rel_bias
+      then
+        if self.q_len = other.q_len
+        then ok (self.bsz = other.bsz)
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::AttnShape> for lux_verified_core::state_machine::AttnShape}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 340:22-340:31 -/
+@[reducible]
+impl_def state_machine.AttnShape.Insts.CoreCmpPartialEqAttnShape :
+  core.cmp.PartialEq state_machine.AttnShape state_machine.AttnShape := {
+  eq := state_machine.AttnShape.Insts.CoreCmpPartialEqAttnShape.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    state_machine.AttnShape.Insts.CoreCmpPartialEqAttnShape
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::StructuralPartialEq for lux_verified_core::state_machine::AttnShape}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 340:22-340:31 -/
+@[reducible]
+def state_machine.AttnShape.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq state_machine.AttnShape := {
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::AttnShape}::assert_fields_are_eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 340:33-340:35
+    Visibility: public -/
+def state_machine.AttnShape.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : state_machine.AttnShape) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::AttnShape}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 340:33-340:35 -/
+@[reducible]
+def state_machine.AttnShape.Insts.CoreCmpEq : core.cmp.Eq
+  state_machine.AttnShape := {
+  partialEqInst := state_machine.AttnShape.Insts.CoreCmpPartialEqAttnShape
+  assert_fields_are_eq :=
+    state_machine.AttnShape.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [lux_verified_core::state_machine::ceil_div_u64]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 351:0-363:1
+    Visibility: public -/
+def state_machine.ceil_div_u64
+  (n : Std.U64) (d : Std.U64) : Result (Option Std.U64) := do
+  if d = 0#u64
+  then ok none
+  else
+    let q ← n / d
+    let r ← n % d
+    if r = 0#u64
+    then ok (some q)
+    else state_machine.add_u64 q 1#u64
+
+/-- [lux_verified_core::state_machine::num_parents]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 367:0-375:1
+    Visibility: public -/
+def state_machine.num_parents
+  (n_c : Std.U64) (g : Std.U64) : Result (Option Std.U64) := do
+  if g = 0#u64
+  then ok none
+  else if n_c < g
+       then ok (some n_c)
+       else state_machine.ceil_div_u64 n_c g
+
+/-- [lux_verified_core::state_machine::parent_groups]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 387:8-390:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.parent_groups_loop0.body
+  (n_c : Std.Usize) (out : alloc.vec.Vec (Std.Usize × Std.Usize))
+  (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.Usize × Std.Usize)) × Std.Usize)
+    (alloc.vec.Vec (Std.Usize × Std.Usize)))
+  := do
+  if i < n_c
+  then
+    let i1 ← i + 1#usize
+    let out1 ← alloc.vec.Vec.push out (i, i1)
+    ok (cont (out1, i1))
+  else ok (done out)
+
+/-- [lux_verified_core::state_machine::parent_groups]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 387:8-390:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.parent_groups_loop0
+  (n_c : Std.Usize) (out : alloc.vec.Vec (Std.Usize × Std.Usize))
+  (i : Std.Usize) :
+  Result (alloc.vec.Vec (Std.Usize × Std.Usize))
+  := do
+  loop
+    (fun (out1, i1) => state_machine.parent_groups_loop0.body n_c out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::state_machine::parent_groups]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 393:8-398:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.parent_groups_loop1.body
+  (g : Std.Usize) (full : Std.Usize)
+  (out : alloc.vec.Vec (Std.Usize × Std.Usize)) (p : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.Usize × Std.Usize)) × Std.Usize)
+    (alloc.vec.Vec (Std.Usize × Std.Usize)))
+  := do
+  if p < full
+  then
+    let lo ← p * g
+    let hi ← lo + g
+    let out1 ← alloc.vec.Vec.push out (lo, hi)
+    let p1 ← p + 1#usize
+    ok (cont (out1, p1))
+  else ok (done out)
+
+/-- [lux_verified_core::state_machine::parent_groups]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 393:8-398:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.parent_groups_loop1
+  (g : Std.Usize) (out : alloc.vec.Vec (Std.Usize × Std.Usize))
+  (full : Std.Usize) (p : Std.Usize) :
+  Result (alloc.vec.Vec (Std.Usize × Std.Usize))
+  := do
+  loop
+    (fun (out1, p1) => state_machine.parent_groups_loop1.body g full out1 p1)
+    (out, p)
+
+/-- [lux_verified_core::state_machine::parent_groups]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 379:0-404:1
+    Visibility: public -/
+def state_machine.parent_groups
+  (n_c : Std.Usize) (g : Std.Usize) :
+  Result (Option (alloc.vec.Vec (Std.Usize × Std.Usize)))
+  := do
+  if g = 0#usize
+  then ok none
+  else
+    let full ← n_c / g
+    if full = 0#usize
+    then
+      let out ←
+        state_machine.parent_groups_loop0 n_c (alloc.vec.Vec.new (Std.Usize ×
+          Std.Usize)) 0#usize
+      ok (some out)
+    else
+      let out ←
+        state_machine.parent_groups_loop1 g (alloc.vec.Vec.new (Std.Usize ×
+          Std.Usize)) full 0#usize
+      let i ← n_c % g
+      if i != 0#usize
+      then
+        let i1 ← full * g
+        let out1 ← alloc.vec.Vec.push out (i1, n_c)
+        ok (some out1)
+      else ok (some out)
+
+/-- [lux_verified_core::state_machine::n_par_sel]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 407:0-418:1
+    Visibility: public -/
+def state_machine.n_par_sel
+  (g : Std.U64) (beam : Std.U64) (n_par : Std.U64) (k : Std.U64) :
+  Result (Option Std.U64)
+  := do
+  if g = 0#u64
+  then ok none
+  else
+    let o ← state_machine.mul_u64 2#u64 k
+    match o with
+    | none => ok none
+    | some two_k =>
+      let o1 ← state_machine.ceil_div_u64 two_k g
+      match o1 with
+      | none => ok none
+      | some need =>
+        let i ← state_machine.max_u64 beam need
+        let i1 ← state_machine.min_u64 n_par i
+        ok (some i1)
+
+/-- [lux_verified_core::state_machine::stage1_valid_mask]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 431:16-437:17
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.stage1_valid_mask_loop0_loop0.body
+  (n : Std.Usize) (g : Std.Usize) (base : Std.Usize)
+  (out : alloc.vec.Vec (Std.Usize × Bool)) (ok1 : Bool) (o : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.Usize × Bool)) × Bool ×
+    Std.Usize) ((alloc.vec.Vec (Std.Usize × Bool)) × Bool))
+  := do
+  if ok1
+  then
+    if o < g
+    then
+      let o1 ← state_machine.add_usize base o
+      let (out1, ok2) ←
+        match o1 with
+        | none => ok (out, false)
+        | some cand =>
+          do
+          let out2 ← alloc.vec.Vec.push out (cand, cand < n)
+          ok (out2, ok1)
+      let o2 ← o + 1#usize
+      ok (cont (out1, ok2, o2))
+    else ok (done (out, ok1))
+  else ok (done (out, ok1))
+
+/-- [lux_verified_core::state_machine::stage1_valid_mask]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 431:16-437:17
+    Visibility: public -/
+@[rust_loop]
+def state_machine.stage1_valid_mask_loop0_loop0
+  (n : Std.Usize) (g : Std.Usize) (out : alloc.vec.Vec (Std.Usize × Bool))
+  (ok1 : Bool) (base : Std.Usize) (o : Std.Usize) :
+  Result ((alloc.vec.Vec (Std.Usize × Bool)) × Bool)
+  := do
+  loop
+    (fun (out1, ok2, o1) => state_machine.stage1_valid_mask_loop0_loop0.body n
+      g base out1 ok2 o1)
+    (out, ok1, o)
+
+/-- [lux_verified_core::state_machine::stage1_valid_mask]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 426:4-441:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.stage1_valid_mask_loop0.body
+  (n : Std.Usize) (g : Std.Usize) (pids : Slice Std.Usize)
+  (out : alloc.vec.Vec (Std.Usize × Bool)) (ok1 : Bool) (pi : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.Usize × Bool)) × Bool ×
+    Std.Usize) ((alloc.vec.Vec (Std.Usize × Bool)) × Bool))
+  := do
+  if ok1
+  then
+    let i := Slice.len pids
+    if pi < i
+    then
+      let i1 ← Slice.index_usize pids pi
+      let o ← state_machine.mul_usize i1 g
+      match o with
+      | none => let pi1 ← pi + 1#usize
+                ok (cont (out, false, pi1))
+      | some base =>
+        let (out1, ok2) ←
+          state_machine.stage1_valid_mask_loop0_loop0 n g out ok1 base 0#usize
+        let pi1 ← pi + 1#usize
+        ok (cont (out1, ok2, pi1))
+    else ok (done (out, ok1))
+  else ok (done (out, ok1))
+
+/-- [lux_verified_core::state_machine::stage1_valid_mask]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 426:4-441:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.stage1_valid_mask_loop0
+  (n : Std.Usize) (g : Std.Usize) (pids : Slice Std.Usize)
+  (out : alloc.vec.Vec (Std.Usize × Bool)) (ok1 : Bool) (pi : Std.Usize) :
+  Result ((alloc.vec.Vec (Std.Usize × Bool)) × Bool)
+  := do
+  loop
+    (fun (out1, ok2, pi1) => state_machine.stage1_valid_mask_loop0.body n g
+      pids out1 ok2 pi1)
+    (out, ok1, pi)
+
+/-- [lux_verified_core::state_machine::stage1_valid_mask]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 422:0-447:1
+    Visibility: public -/
+def state_machine.stage1_valid_mask
+  (n : Std.Usize) (g : Std.Usize) (pids : Slice Std.Usize) :
+  Result (Option (alloc.vec.Vec (Std.Usize × Bool)))
+  := do
+  let (out, ok1) ←
+    state_machine.stage1_valid_mask_loop0 n g pids (alloc.vec.Vec.new
+      (Std.Usize × Bool)) true 0#usize
+  if ok1
+  then ok (some out)
+  else ok none
+
+/-- [lux_verified_core::state_machine::stage1_expand]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 468:4-476:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.stage1_expand_loop0.body
+  (leaf_scores : Slice Std.I64) (masked : alloc.vec.Vec (Std.Usize × Bool))
+  (cand_scores : alloc.vec.Vec (Option Std.I64)) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Option Std.I64)) × Std.Usize)
+    (alloc.vec.Vec (Option Std.I64)))
+  := do
+  let i1 := alloc.vec.Vec.len masked
+  if i < i1
+  then
+    let (cand, valid) ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Std.Usize ×
+        Bool)) masked i
+    let cand_scores1 ←
+      if valid
+      then
+        do
+        let i2 ← Slice.index_usize leaf_scores cand
+        alloc.vec.Vec.push cand_scores (some i2)
+      else alloc.vec.Vec.push cand_scores none
+    let i2 ← i + 1#usize
+    ok (cont (cand_scores1, i2))
+  else ok (done cand_scores)
+
+/-- [lux_verified_core::state_machine::stage1_expand]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 468:4-476:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.stage1_expand_loop0
+  (leaf_scores : Slice Std.I64) (masked : alloc.vec.Vec (Std.Usize × Bool))
+  (cand_scores : alloc.vec.Vec (Option Std.I64)) (i : Std.Usize) :
+  Result (alloc.vec.Vec (Option Std.I64))
+  := do
+  loop
+    (fun (cand_scores1, i1) => state_machine.stage1_expand_loop0.body
+      leaf_scores masked cand_scores1 i1)
+    (cand_scores, i)
+
+/-- [lux_verified_core::state_machine::stage1_expand]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 481:4-486:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.stage1_expand_loop1.body
+  (n : Std.Usize) (masked : alloc.vec.Vec (Std.Usize × Bool))
+  (picked : alloc.vec.Vec Std.Usize) (out : alloc.vec.Vec Std.Usize)
+  (j : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  let i := alloc.vec.Vec.len picked
+  if j < i
+  then
+    let i1 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+        picked j
+    let (cand, _) ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Std.Usize ×
+        Bool)) masked i1
+    let clamped ←
+      if n = 0#usize
+      then ok 0#usize
+      else do
+           let i2 ← n - 1#usize
+           state_machine.min_usize cand i2
+    let out1 ← alloc.vec.Vec.push out clamped
+    let j1 ← j + 1#usize
+    ok (cont (out1, j1))
+  else ok (done out)
+
+/-- [lux_verified_core::state_machine::stage1_expand]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 481:4-486:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.stage1_expand_loop1
+  (n : Std.Usize) (masked : alloc.vec.Vec (Std.Usize × Bool))
+  (picked : alloc.vec.Vec Std.Usize) (out : alloc.vec.Vec Std.Usize)
+  (j : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (out1, j1) => state_machine.stage1_expand_loop1.body n masked picked
+      out1 j1)
+    (out, j)
+
+/-- [lux_verified_core::state_machine::stage1_expand]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 452:0-488:1
+    Visibility: public -/
+def state_machine.stage1_expand
+  (n : Std.Usize) (g : Std.Usize) (k : Std.Usize) (pids : Slice Std.Usize)
+  (leaf_scores : Slice Std.I64) :
+  Result (Option (alloc.vec.Vec Std.Usize))
+  := do
+  let i := Slice.len leaf_scores
+  if i < n
+  then ok none
+  else
+    let o ← state_machine.stage1_valid_mask n g pids
+    match o with
+    | none => ok none
+    | some v =>
+      let cand_scores ←
+        state_machine.stage1_expand_loop0 leaf_scores v (alloc.vec.Vec.new
+          (Option Std.I64)) 0#usize
+      let i1 := alloc.vec.Vec.len v
+      let take ← state_machine.min_usize k i1
+      let s := alloc.vec.Vec.deref cand_scores
+      let picked ← state_machine.topk_desc_opt_i64 s take
+      let out ←
+        state_machine.stage1_expand_loop1 n v picked (alloc.vec.Vec.new
+          Std.Usize) 0#usize
+      ok (some out)
+
+/-- [lux_verified_core::state_machine::ub_route]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 518:8-521:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.ub_route_loop0.body
+  (np : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  if i < np
+  then
+    let all1 ← alloc.vec.Vec.push all i
+    let i1 ← i + 1#usize
+    ok (cont (all1, i1))
+  else ok (done all)
+
+/-- [lux_verified_core::state_machine::ub_route]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 518:8-521:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.ub_route_loop0
+  (np : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (all1, i1) => state_machine.ub_route_loop0.body np all1 i1)
+    (all, i)
+
+/-- [lux_verified_core::state_machine::ub_route]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 518:8-521:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.ub_route_loop1.body
+  (np : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  if i < np
+  then
+    let all1 ← alloc.vec.Vec.push all i
+    let i1 ← i + 1#usize
+    ok (cont (all1, i1))
+  else ok (done all)
+
+/-- [lux_verified_core::state_machine::ub_route]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 518:8-521:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.ub_route_loop1
+  (np : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (all1, i1) => state_machine.ub_route_loop1.body np all1 i1)
+    (all, i)
+
+/-- [lux_verified_core::state_machine::ub_route]: loop body 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 518:8-521:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.ub_route_loop2.body
+  (np : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  if i < np
+  then
+    let all1 ← alloc.vec.Vec.push all i
+    let i1 ← i + 1#usize
+    ok (cont (all1, i1))
+  else ok (done all)
+
+/-- [lux_verified_core::state_machine::ub_route]: loop 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 518:8-521:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.ub_route_loop2
+  (np : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (all1, i1) => state_machine.ub_route_loop2.body np all1 i1)
+    (all, i)
+
+/-- [lux_verified_core::state_machine::ub_route]: loop body 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 518:8-521:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.ub_route_loop3.body
+  (np : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  if i < np
+  then
+    let all1 ← alloc.vec.Vec.push all i
+    let i1 ← i + 1#usize
+    ok (cont (all1, i1))
+  else ok (done all)
+
+/-- [lux_verified_core::state_machine::ub_route]: loop 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 518:8-521:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.ub_route_loop3
+  (np : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (all1, i1) => state_machine.ub_route_loop3.body np all1 i1)
+    (all, i)
+
+/-- [lux_verified_core::state_machine::ub_route]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 491:0-553:1
+    Visibility: public -/
+def state_machine.ub_route
+  (fixes : state_machine.Fixes) (g : Std.Usize) (top_parents : Std.Usize)
+  (np : Std.Usize) (top_k : Std.I64) (parent_scores : Slice Std.I64)
+  (leaf_scores : Slice Std.I64) :
+  Result (core.result.Result (alloc.vec.Vec Std.Usize) state_machine.RouteErr)
+  := do
+  if fixes.v09_parent_beam_dup
+  then
+    if top_parents < 2#usize
+    then ok (core.result.Result.Err state_machine.RouteErr.ParentBeam)
+    else
+      if fixes.v09_top_k_invalid
+      then
+        if top_k <= 0#i64
+        then ok (core.result.Result.Err state_machine.RouteErr.TopKInvalid)
+        else
+          if g = 0#usize
+          then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+          else
+            let i := Slice.len leaf_scores
+            if i < np
+            then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+            else
+              let i1 ← lift (UScalar.cast .U64 np)
+              let i2 ← lift (IScalar.hcast .U64 core.num.I64.MAX)
+              if i1 > i2
+              then ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+              else
+                let np_i64 ← lift (UScalar.hcast .I64 np)
+                let k_eff ← state_machine.min_i64 top_k np_i64
+                if k_eff >= np_i64
+                then
+                  let all ←
+                    state_machine.ub_route_loop0 np (alloc.vec.Vec.new
+                      Std.Usize) 0#usize
+                  ok (core.result.Result.Ok all)
+                else
+                  if k_eff < 0#i64
+                  then
+                    ok (core.result.Result.Err
+                      state_machine.RouteErr.RuntimeError)
+                  else
+                    let k_u ← lift (IScalar.hcast .Usize k_eff)
+                    let o ← state_machine.mul_usize 4#usize g
+                    match o with
+                    | none =>
+                      ok (core.result.Result.Err
+                        state_machine.RouteErr.Overflow)
+                    | some v =>
+                      let i3 ← lift (UScalar.cast .U64 np)
+                      let i4 ← lift (UScalar.cast .U64 g)
+                      let o1 ← state_machine.num_parents i3 i4
+                      match o1 with
+                      | none =>
+                        ok (core.result.Result.Err
+                          state_machine.RouteErr.Overflow)
+                      | some v1 =>
+                        let n_par ← lift (UScalar.cast .Usize v1)
+                        if np > 4096#usize
+                        then
+                          if v <= np
+                          then
+                            if top_parents < n_par
+                            then
+                              let i5 := Slice.len parent_scores
+                              if i5 < n_par
+                              then
+                                ok (core.result.Result.Err
+                                  state_machine.RouteErr.ValueError)
+                              else
+                                let i6 ← lift (UScalar.cast .U64 g)
+                                let i7 ← lift (UScalar.cast .U64 top_parents)
+                                let i8 ← lift (UScalar.cast .U64 k_u)
+                                let o2 ← state_machine.n_par_sel i6 i7 v1 i8
+                                match o2 with
+                                | none =>
+                                  ok (core.result.Result.Err
+                                    state_machine.RouteErr.Overflow)
+                                | some v2 =>
+                                  let n_sel ← lift (UScalar.cast .Usize v2)
+                                  let s ←
+                                    core.slice.index.Slice.index
+                                      (core.slice.index.SliceIndexRangeToUsizeSlice
+                                      Std.I64) parent_scores
+                                      { «end» := n_par }
+                                  let pids ←
+                                    state_machine.topk_desc_i64 s n_sel
+                                  let s1 := alloc.vec.Vec.deref pids
+                                  let s2 ←
+                                    core.slice.index.Slice.index
+                                      (core.slice.index.SliceIndexRangeToUsizeSlice
+                                      Std.I64) leaf_scores { «end» := np }
+                                  let o3 ←
+                                    state_machine.stage1_expand np g k_u s1 s2
+                                  match o3 with
+                                  | none =>
+                                    ok (core.result.Result.Err
+                                      state_machine.RouteErr.Overflow)
+                                  | some ids => ok (core.result.Result.Ok ids)
+                            else
+                              let s ←
+                                core.slice.index.Slice.index
+                                  (core.slice.index.SliceIndexRangeToUsizeSlice
+                                  Std.I64) leaf_scores { «end» := np }
+                              let v2 ← state_machine.topk_desc_i64 s k_u
+                              ok (core.result.Result.Ok v2)
+                          else
+                            let s ←
+                              core.slice.index.Slice.index
+                                (core.slice.index.SliceIndexRangeToUsizeSlice
+                                Std.I64) leaf_scores { «end» := np }
+                            let v2 ← state_machine.topk_desc_i64 s k_u
+                            ok (core.result.Result.Ok v2)
+                        else
+                          let s ←
+                            core.slice.index.Slice.index
+                              (core.slice.index.SliceIndexRangeToUsizeSlice
+                              Std.I64) leaf_scores { «end» := np }
+                          let v2 ← state_machine.topk_desc_i64 s k_u
+                          ok (core.result.Result.Ok v2)
+      else
+        if g = 0#usize
+        then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+        else
+          let i := Slice.len leaf_scores
+          if i < np
+          then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+          else
+            let i1 ← lift (UScalar.cast .U64 np)
+            let i2 ← lift (IScalar.hcast .U64 core.num.I64.MAX)
+            if i1 > i2
+            then ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+            else
+              let np_i64 ← lift (UScalar.hcast .I64 np)
+              let k_eff ← state_machine.min_i64 top_k np_i64
+              if k_eff >= np_i64
+              then
+                let all ←
+                  state_machine.ub_route_loop1 np (alloc.vec.Vec.new Std.Usize)
+                    0#usize
+                ok (core.result.Result.Ok all)
+              else
+                if k_eff < 0#i64
+                then
+                  ok (core.result.Result.Err
+                    state_machine.RouteErr.RuntimeError)
+                else
+                  let k_u ← lift (IScalar.hcast .Usize k_eff)
+                  let o ← state_machine.mul_usize 4#usize g
+                  match o with
+                  | none =>
+                    ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+                  | some v =>
+                    let i3 ← lift (UScalar.cast .U64 np)
+                    let i4 ← lift (UScalar.cast .U64 g)
+                    let o1 ← state_machine.num_parents i3 i4
+                    match o1 with
+                    | none =>
+                      ok (core.result.Result.Err
+                        state_machine.RouteErr.Overflow)
+                    | some v1 =>
+                      let n_par ← lift (UScalar.cast .Usize v1)
+                      if np > 4096#usize
+                      then
+                        if v <= np
+                        then
+                          if top_parents < n_par
+                          then
+                            let i5 := Slice.len parent_scores
+                            if i5 < n_par
+                            then
+                              ok (core.result.Result.Err
+                                state_machine.RouteErr.ValueError)
+                            else
+                              let i6 ← lift (UScalar.cast .U64 g)
+                              let i7 ← lift (UScalar.cast .U64 top_parents)
+                              let i8 ← lift (UScalar.cast .U64 k_u)
+                              let o2 ← state_machine.n_par_sel i6 i7 v1 i8
+                              match o2 with
+                              | none =>
+                                ok (core.result.Result.Err
+                                  state_machine.RouteErr.Overflow)
+                              | some v2 =>
+                                let n_sel ← lift (UScalar.cast .Usize v2)
+                                let s ←
+                                  core.slice.index.Slice.index
+                                    (core.slice.index.SliceIndexRangeToUsizeSlice
+                                    Std.I64) parent_scores { «end» := n_par }
+                                let pids ←
+                                  state_machine.topk_desc_i64 s n_sel
+                                let s1 := alloc.vec.Vec.deref pids
+                                let s2 ←
+                                  core.slice.index.Slice.index
+                                    (core.slice.index.SliceIndexRangeToUsizeSlice
+                                    Std.I64) leaf_scores { «end» := np }
+                                let o3 ←
+                                  state_machine.stage1_expand np g k_u s1 s2
+                                match o3 with
+                                | none =>
+                                  ok (core.result.Result.Err
+                                    state_machine.RouteErr.Overflow)
+                                | some ids => ok (core.result.Result.Ok ids)
+                          else
+                            let s ←
+                              core.slice.index.Slice.index
+                                (core.slice.index.SliceIndexRangeToUsizeSlice
+                                Std.I64) leaf_scores { «end» := np }
+                            let v2 ← state_machine.topk_desc_i64 s k_u
+                            ok (core.result.Result.Ok v2)
+                        else
+                          let s ←
+                            core.slice.index.Slice.index
+                              (core.slice.index.SliceIndexRangeToUsizeSlice
+                              Std.I64) leaf_scores { «end» := np }
+                          let v2 ← state_machine.topk_desc_i64 s k_u
+                          ok (core.result.Result.Ok v2)
+                      else
+                        let s ←
+                          core.slice.index.Slice.index
+                            (core.slice.index.SliceIndexRangeToUsizeSlice
+                            Std.I64) leaf_scores { «end» := np }
+                        let v2 ← state_machine.topk_desc_i64 s k_u
+                        ok (core.result.Result.Ok v2)
+  else
+    if fixes.v09_top_k_invalid
+    then
+      if top_k <= 0#i64
+      then ok (core.result.Result.Err state_machine.RouteErr.TopKInvalid)
+      else
+        if g = 0#usize
+        then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+        else
+          let i := Slice.len leaf_scores
+          if i < np
+          then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+          else
+            let i1 ← lift (UScalar.cast .U64 np)
+            let i2 ← lift (IScalar.hcast .U64 core.num.I64.MAX)
+            if i1 > i2
+            then ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+            else
+              let np_i64 ← lift (UScalar.hcast .I64 np)
+              let k_eff ← state_machine.min_i64 top_k np_i64
+              if k_eff >= np_i64
+              then
+                let all ←
+                  state_machine.ub_route_loop2 np (alloc.vec.Vec.new Std.Usize)
+                    0#usize
+                ok (core.result.Result.Ok all)
+              else
+                if k_eff < 0#i64
+                then
+                  ok (core.result.Result.Err
+                    state_machine.RouteErr.RuntimeError)
+                else
+                  let k_u ← lift (IScalar.hcast .Usize k_eff)
+                  let o ← state_machine.mul_usize 4#usize g
+                  match o with
+                  | none =>
+                    ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+                  | some v =>
+                    let i3 ← lift (UScalar.cast .U64 np)
+                    let i4 ← lift (UScalar.cast .U64 g)
+                    let o1 ← state_machine.num_parents i3 i4
+                    match o1 with
+                    | none =>
+                      ok (core.result.Result.Err
+                        state_machine.RouteErr.Overflow)
+                    | some v1 =>
+                      let n_par ← lift (UScalar.cast .Usize v1)
+                      if np > 4096#usize
+                      then
+                        if v <= np
+                        then
+                          if top_parents < n_par
+                          then
+                            let i5 := Slice.len parent_scores
+                            if i5 < n_par
+                            then
+                              ok (core.result.Result.Err
+                                state_machine.RouteErr.ValueError)
+                            else
+                              let i6 ← lift (UScalar.cast .U64 g)
+                              let i7 ← lift (UScalar.cast .U64 top_parents)
+                              let i8 ← lift (UScalar.cast .U64 k_u)
+                              let o2 ← state_machine.n_par_sel i6 i7 v1 i8
+                              match o2 with
+                              | none =>
+                                ok (core.result.Result.Err
+                                  state_machine.RouteErr.Overflow)
+                              | some v2 =>
+                                let n_sel ← lift (UScalar.cast .Usize v2)
+                                let s ←
+                                  core.slice.index.Slice.index
+                                    (core.slice.index.SliceIndexRangeToUsizeSlice
+                                    Std.I64) parent_scores { «end» := n_par }
+                                let pids ←
+                                  state_machine.topk_desc_i64 s n_sel
+                                let s1 := alloc.vec.Vec.deref pids
+                                let s2 ←
+                                  core.slice.index.Slice.index
+                                    (core.slice.index.SliceIndexRangeToUsizeSlice
+                                    Std.I64) leaf_scores { «end» := np }
+                                let o3 ←
+                                  state_machine.stage1_expand np g k_u s1 s2
+                                match o3 with
+                                | none =>
+                                  ok (core.result.Result.Err
+                                    state_machine.RouteErr.Overflow)
+                                | some ids => ok (core.result.Result.Ok ids)
+                          else
+                            let s ←
+                              core.slice.index.Slice.index
+                                (core.slice.index.SliceIndexRangeToUsizeSlice
+                                Std.I64) leaf_scores { «end» := np }
+                            let v2 ← state_machine.topk_desc_i64 s k_u
+                            ok (core.result.Result.Ok v2)
+                        else
+                          let s ←
+                            core.slice.index.Slice.index
+                              (core.slice.index.SliceIndexRangeToUsizeSlice
+                              Std.I64) leaf_scores { «end» := np }
+                          let v2 ← state_machine.topk_desc_i64 s k_u
+                          ok (core.result.Result.Ok v2)
+                      else
+                        let s ←
+                          core.slice.index.Slice.index
+                            (core.slice.index.SliceIndexRangeToUsizeSlice
+                            Std.I64) leaf_scores { «end» := np }
+                        let v2 ← state_machine.topk_desc_i64 s k_u
+                        ok (core.result.Result.Ok v2)
+    else
+      if g = 0#usize
+      then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+      else
+        let i := Slice.len leaf_scores
+        if i < np
+        then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+        else
+          let i1 ← lift (UScalar.cast .U64 np)
+          let i2 ← lift (IScalar.hcast .U64 core.num.I64.MAX)
+          if i1 > i2
+          then ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+          else
+            let np_i64 ← lift (UScalar.hcast .I64 np)
+            let k_eff ← state_machine.min_i64 top_k np_i64
+            if k_eff >= np_i64
+            then
+              let all ←
+                state_machine.ub_route_loop3 np (alloc.vec.Vec.new Std.Usize)
+                  0#usize
+              ok (core.result.Result.Ok all)
+            else
+              if k_eff < 0#i64
+              then
+                ok (core.result.Result.Err state_machine.RouteErr.RuntimeError)
+              else
+                let k_u ← lift (IScalar.hcast .Usize k_eff)
+                let o ← state_machine.mul_usize 4#usize g
+                match o with
+                | none =>
+                  ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+                | some v =>
+                  let i3 ← lift (UScalar.cast .U64 np)
+                  let i4 ← lift (UScalar.cast .U64 g)
+                  let o1 ← state_machine.num_parents i3 i4
+                  match o1 with
+                  | none =>
+                    ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+                  | some v1 =>
+                    let n_par ← lift (UScalar.cast .Usize v1)
+                    if np > 4096#usize
+                    then
+                      if v <= np
+                      then
+                        if top_parents < n_par
+                        then
+                          let i5 := Slice.len parent_scores
+                          if i5 < n_par
+                          then
+                            ok (core.result.Result.Err
+                              state_machine.RouteErr.ValueError)
+                          else
+                            let i6 ← lift (UScalar.cast .U64 g)
+                            let i7 ← lift (UScalar.cast .U64 top_parents)
+                            let i8 ← lift (UScalar.cast .U64 k_u)
+                            let o2 ← state_machine.n_par_sel i6 i7 v1 i8
+                            match o2 with
+                            | none =>
+                              ok (core.result.Result.Err
+                                state_machine.RouteErr.Overflow)
+                            | some v2 =>
+                              let n_sel ← lift (UScalar.cast .Usize v2)
+                              let s ←
+                                core.slice.index.Slice.index
+                                  (core.slice.index.SliceIndexRangeToUsizeSlice
+                                  Std.I64) parent_scores { «end» := n_par }
+                              let pids ← state_machine.topk_desc_i64 s n_sel
+                              let s1 := alloc.vec.Vec.deref pids
+                              let s2 ←
+                                core.slice.index.Slice.index
+                                  (core.slice.index.SliceIndexRangeToUsizeSlice
+                                  Std.I64) leaf_scores { «end» := np }
+                              let o3 ←
+                                state_machine.stage1_expand np g k_u s1 s2
+                              match o3 with
+                              | none =>
+                                ok (core.result.Result.Err
+                                  state_machine.RouteErr.Overflow)
+                              | some ids => ok (core.result.Result.Ok ids)
+                        else
+                          let s ←
+                            core.slice.index.Slice.index
+                              (core.slice.index.SliceIndexRangeToUsizeSlice
+                              Std.I64) leaf_scores { «end» := np }
+                          let v2 ← state_machine.topk_desc_i64 s k_u
+                          ok (core.result.Result.Ok v2)
+                      else
+                        let s ←
+                          core.slice.index.Slice.index
+                            (core.slice.index.SliceIndexRangeToUsizeSlice
+                            Std.I64) leaf_scores { «end» := np }
+                        let v2 ← state_machine.topk_desc_i64 s k_u
+                        ok (core.result.Result.Ok v2)
+                    else
+                      let s ←
+                        core.slice.index.Slice.index
+                          (core.slice.index.SliceIndexRangeToUsizeSlice
+                          Std.I64) leaf_scores { «end» := np }
+                      let v2 ← state_machine.topk_desc_i64 s k_u
+                      ok (core.result.Result.Ok v2)
+
+/-- [lux_verified_core::state_machine::UbPages]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 558:0-561:1
+    Visibility: public -/
+@[discriminant isize]
+inductive state_machine.UbPages where
+| Sparse : alloc.vec.Vec Std.Usize → state_machine.UbPages
+| Dense : state_machine.UbPages
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::UbPages}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 556:9-556:14
+    Visibility: public -/
+def state_machine.UbPages.Insts.CoreCloneClone.clone
+  (self : state_machine.UbPages) : Result state_machine.UbPages := do
+  match self with
+  | state_machine.UbPages.Sparse __self_0 =>
+    let v ← alloc.vec.CloneVec.clone core.clone.CloneUsize __self_0
+    ok (state_machine.UbPages.Sparse v)
+  | state_machine.UbPages.Dense => ok state_machine.UbPages.Dense
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::UbPages}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 556:9-556:14 -/
+@[reducible]
+def state_machine.UbPages.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.UbPages := {
+  clone := state_machine.UbPages.Insts.CoreCloneClone.clone
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::UbPages> for lux_verified_core::state_machine::UbPages}::eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 556:16-556:25
+    Visibility: public -/
+def state_machine.UbPages.Insts.CoreCmpPartialEqUbPages.eq
+  (self : state_machine.UbPages) (other : state_machine.UbPages) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  if self1 = other1
+  then
+    match self with
+    | state_machine.UbPages.Sparse __self_0 =>
+      match other with
+      | state_machine.UbPages.Sparse __arg1_0 =>
+        alloc.vec.partial_eq.PartialEqVec.eq core.cmp.PartialEqUsize __self_0
+          __arg1_0
+      | state_machine.UbPages.Dense => ok true
+    | state_machine.UbPages.Dense => ok true
+  else ok false
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::UbPages> for lux_verified_core::state_machine::UbPages}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 556:16-556:25 -/
+@[reducible]
+impl_def state_machine.UbPages.Insts.CoreCmpPartialEqUbPages :
+  core.cmp.PartialEq state_machine.UbPages state_machine.UbPages := {
+  eq := state_machine.UbPages.Insts.CoreCmpPartialEqUbPages.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    state_machine.UbPages.Insts.CoreCmpPartialEqUbPages
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::StructuralPartialEq for lux_verified_core::state_machine::UbPages}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 556:16-556:25 -/
+@[reducible]
+def state_machine.UbPages.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq state_machine.UbPages := {
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::UbPages}::assert_fields_are_eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 556:27-556:29
+    Visibility: public -/
+def state_machine.UbPages.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : state_machine.UbPages) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::UbPages}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 556:27-556:29 -/
+@[reducible]
+def state_machine.UbPages.Insts.CoreCmpEq : core.cmp.Eq state_machine.UbPages
+  := {
+  partialEqInst := state_machine.UbPages.Insts.CoreCmpPartialEqUbPages
+  assert_fields_are_eq :=
+    state_machine.UbPages.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [lux_verified_core::state_machine::ub_dispatch]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 591:12-594:13
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.ub_dispatch_loop.body
+  (ids : Slice Std.Usize) (copy : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  let i1 := Slice.len ids
+  if i < i1
+  then
+    let i2 ← Slice.index_usize ids i
+    let copy1 ← alloc.vec.Vec.push copy i2
+    let i3 ← i + 1#usize
+    ok (cont (copy1, i3))
+  else ok (done copy)
+
+/-- [lux_verified_core::state_machine::ub_dispatch]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 591:12-594:13
+    Visibility: public -/
+@[rust_loop]
+def state_machine.ub_dispatch_loop
+  (ids : Slice Std.Usize) (copy : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (copy1, i1) => state_machine.ub_dispatch_loop.body ids copy1 i1)
+    (copy, i)
+
+/-- [lux_verified_core::state_machine::ub_dispatch]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 568:0-628:1
+    Visibility: public -/
+def state_machine.ub_dispatch
+  (fixes : state_machine.Fixes) (g : Std.Usize) (np : Std.Usize)
+  (shape : state_machine.AttnShape) (top_k : Option Std.I64)
+  (fixed_ids : Option (Slice Std.Usize)) (parent_scores : Slice Std.I64)
+  (leaf_scores : Slice Std.I64) :
+  Result (core.result.Result (Option state_machine.UbPages)
+    state_machine.RouteErr)
+  := do
+  if shape.q_len = 0#usize
+  then ok (core.result.Result.Ok none)
+  else
+    if shape.hkv = 0#u64
+    then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+    else
+      let i ← shape.hq % shape.hkv
+      if i != 0#u64
+      then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+      else
+        if np = 0#usize
+        then ok (core.result.Result.Ok (some state_machine.UbPages.Dense))
+        else
+          match fixed_ids with
+          | none =>
+            match top_k with
+            | none =>
+              ok (core.result.Result.Ok (some state_machine.UbPages.Dense))
+            | some k =>
+              let i1 ← lift (UScalar.cast .U64 np)
+              let i2 ← lift (IScalar.hcast .U64 core.num.I64.MAX)
+              if i1 > i2
+              then ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+              else
+                let np_i64 ← lift (UScalar.hcast .I64 np)
+                if k < np_i64
+                then
+                  let r ←
+                    state_machine.ub_route fixes g 32#usize np k parent_scores
+                      leaf_scores
+                  match r with
+                  | core.result.Result.Ok ids =>
+                    if shape.rel_bias
+                    then
+                      if shape.bsz != 1#usize
+                      then
+                        ok (core.result.Result.Err
+                          state_machine.RouteErr.ValueError)
+                      else
+                        let b ← alloc.vec.Vec.is_empty ids
+                        if b
+                        then
+                          ok (core.result.Result.Err
+                            state_machine.RouteErr.IndexError)
+                        else
+                          ok (core.result.Result.Ok (some
+                            (state_machine.UbPages.Sparse ids)))
+                    else
+                      let b ← alloc.vec.Vec.is_empty ids
+                      if b
+                      then
+                        ok (core.result.Result.Err
+                          state_machine.RouteErr.IndexError)
+                      else
+                        ok (core.result.Result.Ok (some
+                          (state_machine.UbPages.Sparse ids)))
+                  | core.result.Result.Err e => ok (core.result.Result.Err e)
+                else
+                  ok (core.result.Result.Ok (some state_machine.UbPages.Dense))
+          | some ids =>
+            let copy ←
+              state_machine.ub_dispatch_loop ids (alloc.vec.Vec.new Std.Usize)
+                0#usize
+            if shape.rel_bias
+            then
+              if shape.bsz != 1#usize
+              then
+                ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+              else
+                let b ← alloc.vec.Vec.is_empty copy
+                if b
+                then
+                  ok (core.result.Result.Err state_machine.RouteErr.IndexError)
+                else
+                  ok (core.result.Result.Ok (some (state_machine.UbPages.Sparse
+                    copy)))
+            else
+              let b ← alloc.vec.Vec.is_empty copy
+              if b
+              then
+                ok (core.result.Result.Err state_machine.RouteErr.IndexError)
+              else
+                ok (core.result.Result.Ok (some (state_machine.UbPages.Sparse
+                  copy)))
+
+/-- [lux_verified_core::state_machine::SegKind]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 633:0-637:1
+    Visibility: public -/
+@[discriminant isize]
+inductive state_machine.SegKind where
+| Tok : state_machine.SegKind
+| Tile : state_machine.SegKind
+| Summ : state_machine.SegKind
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::SegKind}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 631:9-631:14
+    Visibility: public -/
+def state_machine.SegKind.Insts.CoreCloneClone.clone
+  (self : state_machine.SegKind) : Result state_machine.SegKind := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::SegKind}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 631:9-631:14 -/
+@[reducible]
+def state_machine.SegKind.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.SegKind := {
+  clone := state_machine.SegKind.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::Copy for lux_verified_core::state_machine::SegKind}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 631:16-631:20 -/
+@[reducible]
+def state_machine.SegKind.Insts.CoreMarkerCopy : core.marker.Copy
+  state_machine.SegKind := {
+  cloneInst := state_machine.SegKind.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::SegKind> for lux_verified_core::state_machine::SegKind}::eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 631:22-631:31
+    Visibility: public -/
+def state_machine.SegKind.Insts.CoreCmpPartialEqSegKind.eq
+  (self : state_machine.SegKind) (other : state_machine.SegKind) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::SegKind> for lux_verified_core::state_machine::SegKind}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 631:22-631:31 -/
+@[reducible]
+impl_def state_machine.SegKind.Insts.CoreCmpPartialEqSegKind :
+  core.cmp.PartialEq state_machine.SegKind state_machine.SegKind := {
+  eq := state_machine.SegKind.Insts.CoreCmpPartialEqSegKind.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    state_machine.SegKind.Insts.CoreCmpPartialEqSegKind
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::StructuralPartialEq for lux_verified_core::state_machine::SegKind}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 631:22-631:31 -/
+@[reducible]
+def state_machine.SegKind.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq state_machine.SegKind := {
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::SegKind}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 631:33-631:35 -/
+@[reducible]
+impl_def state_machine.SegKind.Insts.CoreCmpEq : core.cmp.Eq
+  state_machine.SegKind := {
+  partialEqInst := state_machine.SegKind.Insts.CoreCmpPartialEqSegKind
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    state_machine.SegKind.Insts.CoreCmpEq
+}
+
+/-- [lux_verified_core::state_machine::Seg]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 642:0-645:1
+    Visibility: public -/
+structure state_machine.Seg where
+  kind : state_machine.SegKind
+  pos : alloc.vec.Vec Std.U64
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::Seg}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 640:9-640:14
+    Visibility: public -/
+def state_machine.Seg.Insts.CoreCloneClone.clone
+  (self : state_machine.Seg) : Result state_machine.Seg := do
+  let sk ← state_machine.SegKind.Insts.CoreCloneClone.clone self.kind
+  let v ← alloc.vec.CloneVec.clone core.clone.CloneU64 self.pos
+  ok { kind := sk, pos := v }
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::Seg}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 640:9-640:14 -/
+@[reducible]
+def state_machine.Seg.Insts.CoreCloneClone : core.clone.Clone state_machine.Seg
+  := {
+  clone := state_machine.Seg.Insts.CoreCloneClone.clone
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::Seg> for lux_verified_core::state_machine::Seg}::eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 640:16-640:25
+    Visibility: public -/
+def state_machine.Seg.Insts.CoreCmpPartialEqSeg.eq
+  (self : state_machine.Seg) (other : state_machine.Seg) : Result Bool := do
+  let b ←
+    state_machine.SegKind.Insts.CoreCmpPartialEqSegKind.eq self.kind other.kind
+  if b
+  then
+    alloc.vec.partial_eq.PartialEqVec.eq core.cmp.PartialEqU64 self.pos
+      other.pos
+  else ok false
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::Seg> for lux_verified_core::state_machine::Seg}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 640:16-640:25 -/
+@[reducible]
+impl_def state_machine.Seg.Insts.CoreCmpPartialEqSeg : core.cmp.PartialEq
+  state_machine.Seg state_machine.Seg := {
+  eq := state_machine.Seg.Insts.CoreCmpPartialEqSeg.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    state_machine.Seg.Insts.CoreCmpPartialEqSeg
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::StructuralPartialEq for lux_verified_core::state_machine::Seg}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 640:16-640:25 -/
+@[reducible]
+def state_machine.Seg.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq state_machine.Seg := {
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::Seg}::assert_fields_are_eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 640:27-640:29
+    Visibility: public -/
+def state_machine.Seg.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : state_machine.Seg) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::Seg}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 640:27-640:29 -/
+@[reducible]
+def state_machine.Seg.Insts.CoreCmpEq : core.cmp.Eq state_machine.Seg := {
+  partialEqInst := state_machine.Seg.Insts.CoreCmpPartialEqSeg
+  assert_fields_are_eq :=
+    state_machine.Seg.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [lux_verified_core::state_machine::is_non_decreasing]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 653:4-660:1
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.is_non_decreasing_loop.body
+  (xs : Slice Std.U64) (i : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  let i1 := Slice.len xs
+  if i < i1
+  then
+    let i2 ← i - 1#usize
+    let i3 ← Slice.index_usize xs i2
+    let i4 ← Slice.index_usize xs i
+    if i3 > i4
+    then ok (done false)
+    else let i5 ← i + 1#usize
+         ok (cont i5)
+  else ok (done true)
+
+/-- [lux_verified_core::state_machine::is_non_decreasing]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 653:4-660:1
+    Visibility: public -/
+@[rust_loop]
+def state_machine.is_non_decreasing_loop
+  (xs : Slice Std.U64) (i : Std.Usize) : Result Bool := do
+  loop
+    (fun i1 => state_machine.is_non_decreasing_loop.body xs i1)
+    i
+
+/-- [lux_verified_core::state_machine::is_non_decreasing]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 648:0-660:1
+    Visibility: public -/
+def state_machine.is_non_decreasing (xs : Slice Std.U64) : Result Bool := do
+  let i := Slice.len xs
+  if i <= 1#usize
+  then ok true
+  else state_machine.is_non_decreasing_loop xs 1#usize
+
+/-- [lux_verified_core::state_machine::seg_visible]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 664:0-678:1
+    Visibility: public -/
+def state_machine.seg_visible
+  (prefill : Bool) (min_q : Std.U64) (qp : Std.U64) (seg : state_machine.Seg)
+  (p : Std.U64) :
+  Result Bool
+  := do
+  if prefill
+  then
+    let b ← alloc.vec.Vec.is_empty seg.pos
+    let last ←
+      if b
+      then ok 0#u64
+      else
+        do
+        let i := alloc.vec.Vec.len seg.pos
+        let i1 ← i - 1#usize
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U64)
+          seg.pos i1
+    match seg.kind with
+    | state_machine.SegKind.Tok => ok (p <= qp)
+    | state_machine.SegKind.Tile =>
+      if last < min_q
+      then ok true
+      else ok (p <= qp)
+    | state_machine.SegKind.Summ => ok (last <= qp)
+  else ok true
+
+/-- [lux_verified_core::state_machine::seg_monotonic_ok]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 680:0-685:1 -/
+def state_machine.seg_monotonic_ok
+  (seg : state_machine.Seg) : Result Bool := do
+  match seg.kind with
+  | state_machine.SegKind.Tok => ok true
+  | state_machine.SegKind.Tile =>
+    let s := alloc.vec.Vec.deref seg.pos
+    state_machine.is_non_decreasing s
+  | state_machine.SegKind.Summ =>
+    let s := alloc.vec.Vec.deref seg.pos
+    state_machine.is_non_decreasing s
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 700:8-705:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.causal_mask_loop0.body
+  (segs : Slice state_machine.Seg) (ok1 : Bool) (si : Std.Usize) :
+  Result (ControlFlow (Bool × Std.Usize) Bool)
+  := do
+  if ok1
+  then
+    let i := Slice.len segs
+    if si < i
+    then
+      let s ← Slice.index_usize segs si
+      let b ← state_machine.seg_monotonic_ok s
+      let ok2 ← if b
+                  then ok ok1
+                  else ok false
+      let si1 ← si + 1#usize
+      ok (cont (ok2, si1))
+    else ok (done ok1)
+  else ok (done ok1)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 700:8-705:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.causal_mask_loop0
+  (segs : Slice state_machine.Seg) (ok1 : Bool) (si : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun (ok2, si1) => state_machine.causal_mask_loop0.body segs ok2 si1)
+    (ok1, si)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop body 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 720:12-723:13
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.causal_mask_loop1_loop0_loop0.body
+  (prefill : Bool) (min_q : Std.U64) (qp : Std.U64) (seg : state_machine.Seg)
+  (row : alloc.vec.Vec Bool) (pi : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  let i := alloc.vec.Vec.len seg.pos
+  if pi < i
+  then
+    let i1 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U64)
+        seg.pos pi
+    let b ← state_machine.seg_visible prefill min_q qp seg i1
+    let row1 ← alloc.vec.Vec.push row b
+    let pi1 ← pi + 1#usize
+    ok (cont (row1, pi1))
+  else ok (done row)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 720:12-723:13
+    Visibility: public -/
+@[rust_loop]
+def state_machine.causal_mask_loop1_loop0_loop0
+  (prefill : Bool) (min_q : Std.U64) (qp : Std.U64) (row : alloc.vec.Vec Bool)
+  (seg : state_machine.Seg) (pi : Std.Usize) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (row1, pi1) => state_machine.causal_mask_loop1_loop0_loop0.body
+      prefill min_q qp seg row1 pi1)
+    (row, pi)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop body 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 717:8-725:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.causal_mask_loop1_loop0.body
+  (segs : Slice state_machine.Seg) (prefill : Bool) (min_q : Std.U64)
+  (qp : Std.U64) (row : alloc.vec.Vec Bool) (si : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  let i := Slice.len segs
+  if si < i
+  then
+    let seg ← Slice.index_usize segs si
+    let row1 ←
+      state_machine.causal_mask_loop1_loop0_loop0 prefill min_q qp row seg
+        0#usize
+    let si1 ← si + 1#usize
+    ok (cont (row1, si1))
+  else ok (done row)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 717:8-725:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.causal_mask_loop1_loop0
+  (segs : Slice state_machine.Seg) (prefill : Bool) (min_q : Std.U64)
+  (qp : Std.U64) (row : alloc.vec.Vec Bool) (si : Std.Usize) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (row1, si1) => state_machine.causal_mask_loop1_loop0.body segs prefill
+      min_q qp row1 si1)
+    (row, si)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 713:4-728:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.causal_mask_loop1.body
+  (q_pos : Slice Std.U64) (segs : Slice state_machine.Seg) (prefill : Bool)
+  (min_q : Std.U64) (out : alloc.vec.Vec (alloc.vec.Vec Bool)) (qi : Std.Usize)
+  :
+  Result (ControlFlow ((alloc.vec.Vec (alloc.vec.Vec Bool)) × Std.Usize)
+    (alloc.vec.Vec (alloc.vec.Vec Bool)))
+  := do
+  let i := Slice.len q_pos
+  if qi < i
+  then
+    let qp ← Slice.index_usize q_pos qi
+    let row ←
+      state_machine.causal_mask_loop1_loop0 segs prefill min_q qp
+        (alloc.vec.Vec.new Bool) 0#usize
+    let out1 ← alloc.vec.Vec.push out row
+    let qi1 ← qi + 1#usize
+    ok (cont (out1, qi1))
+  else ok (done out)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 713:4-728:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.causal_mask_loop1
+  (q_pos : Slice Std.U64) (segs : Slice state_machine.Seg) (prefill : Bool)
+  (min_q : Std.U64) (out : alloc.vec.Vec (alloc.vec.Vec Bool)) (qi : Std.Usize)
+  :
+  Result (alloc.vec.Vec (alloc.vec.Vec Bool))
+  := do
+  loop
+    (fun (out1, qi1) => state_machine.causal_mask_loop1.body q_pos segs prefill
+      min_q out1 qi1)
+    (out, qi)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop body 6:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 720:12-723:13
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.causal_mask_loop2_loop0_loop0.body
+  (prefill : Bool) (min_q : Std.U64) (qp : Std.U64) (seg : state_machine.Seg)
+  (row : alloc.vec.Vec Bool) (pi : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  let i := alloc.vec.Vec.len seg.pos
+  if pi < i
+  then
+    let i1 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U64)
+        seg.pos pi
+    let b ← state_machine.seg_visible prefill min_q qp seg i1
+    let row1 ← alloc.vec.Vec.push row b
+    let pi1 ← pi + 1#usize
+    ok (cont (row1, pi1))
+  else ok (done row)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop 6:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 720:12-723:13
+    Visibility: public -/
+@[rust_loop]
+def state_machine.causal_mask_loop2_loop0_loop0
+  (prefill : Bool) (min_q : Std.U64) (qp : Std.U64) (row : alloc.vec.Vec Bool)
+  (seg : state_machine.Seg) (pi : Std.Usize) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (row1, pi1) => state_machine.causal_mask_loop2_loop0_loop0.body
+      prefill min_q qp seg row1 pi1)
+    (row, pi)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop body 5:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 717:8-725:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.causal_mask_loop2_loop0.body
+  (segs : Slice state_machine.Seg) (prefill : Bool) (min_q : Std.U64)
+  (qp : Std.U64) (row : alloc.vec.Vec Bool) (si : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  let i := Slice.len segs
+  if si < i
+  then
+    let seg ← Slice.index_usize segs si
+    let row1 ←
+      state_machine.causal_mask_loop2_loop0_loop0 prefill min_q qp row seg
+        0#usize
+    let si1 ← si + 1#usize
+    ok (cont (row1, si1))
+  else ok (done row)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop 5:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 717:8-725:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.causal_mask_loop2_loop0
+  (segs : Slice state_machine.Seg) (prefill : Bool) (min_q : Std.U64)
+  (qp : Std.U64) (row : alloc.vec.Vec Bool) (si : Std.Usize) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (row1, si1) => state_machine.causal_mask_loop2_loop0.body segs prefill
+      min_q qp row1 si1)
+    (row, si)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop body 4:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 713:4-728:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.causal_mask_loop2.body
+  (q_pos : Slice Std.U64) (segs : Slice state_machine.Seg) (prefill : Bool)
+  (min_q : Std.U64) (out : alloc.vec.Vec (alloc.vec.Vec Bool)) (qi : Std.Usize)
+  :
+  Result (ControlFlow ((alloc.vec.Vec (alloc.vec.Vec Bool)) × Std.Usize)
+    (alloc.vec.Vec (alloc.vec.Vec Bool)))
+  := do
+  let i := Slice.len q_pos
+  if qi < i
+  then
+    let qp ← Slice.index_usize q_pos qi
+    let row ←
+      state_machine.causal_mask_loop2_loop0 segs prefill min_q qp
+        (alloc.vec.Vec.new Bool) 0#usize
+    let out1 ← alloc.vec.Vec.push out row
+    let qi1 ← qi + 1#usize
+    ok (cont (out1, qi1))
+  else ok (done out)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop 4:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 713:4-728:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.causal_mask_loop2
+  (q_pos : Slice Std.U64) (segs : Slice state_machine.Seg) (prefill : Bool)
+  (min_q : Std.U64) (out : alloc.vec.Vec (alloc.vec.Vec Bool)) (qi : Std.Usize)
+  :
+  Result (alloc.vec.Vec (alloc.vec.Vec Bool))
+  := do
+  loop
+    (fun (out1, qi1) => state_machine.causal_mask_loop2.body q_pos segs prefill
+      min_q out1 qi1)
+    (out, qi)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop body 9:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 720:12-723:13
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.causal_mask_loop3_loop0_loop0.body
+  (prefill : Bool) (min_q : Std.U64) (qp : Std.U64) (seg : state_machine.Seg)
+  (row : alloc.vec.Vec Bool) (pi : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  let i := alloc.vec.Vec.len seg.pos
+  if pi < i
+  then
+    let i1 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U64)
+        seg.pos pi
+    let b ← state_machine.seg_visible prefill min_q qp seg i1
+    let row1 ← alloc.vec.Vec.push row b
+    let pi1 ← pi + 1#usize
+    ok (cont (row1, pi1))
+  else ok (done row)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop 9:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 720:12-723:13
+    Visibility: public -/
+@[rust_loop]
+def state_machine.causal_mask_loop3_loop0_loop0
+  (prefill : Bool) (min_q : Std.U64) (qp : Std.U64) (row : alloc.vec.Vec Bool)
+  (seg : state_machine.Seg) (pi : Std.Usize) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (row1, pi1) => state_machine.causal_mask_loop3_loop0_loop0.body
+      prefill min_q qp seg row1 pi1)
+    (row, pi)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop body 8:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 717:8-725:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.causal_mask_loop3_loop0.body
+  (segs : Slice state_machine.Seg) (prefill : Bool) (min_q : Std.U64)
+  (qp : Std.U64) (row : alloc.vec.Vec Bool) (si : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  let i := Slice.len segs
+  if si < i
+  then
+    let seg ← Slice.index_usize segs si
+    let row1 ←
+      state_machine.causal_mask_loop3_loop0_loop0 prefill min_q qp row seg
+        0#usize
+    let si1 ← si + 1#usize
+    ok (cont (row1, si1))
+  else ok (done row)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop 8:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 717:8-725:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.causal_mask_loop3_loop0
+  (segs : Slice state_machine.Seg) (prefill : Bool) (min_q : Std.U64)
+  (qp : Std.U64) (row : alloc.vec.Vec Bool) (si : Std.Usize) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (row1, si1) => state_machine.causal_mask_loop3_loop0.body segs prefill
+      min_q qp row1 si1)
+    (row, si)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop body 7:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 713:4-728:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.causal_mask_loop3.body
+  (q_pos : Slice Std.U64) (segs : Slice state_machine.Seg) (prefill : Bool)
+  (min_q : Std.U64) (out : alloc.vec.Vec (alloc.vec.Vec Bool)) (qi : Std.Usize)
+  :
+  Result (ControlFlow ((alloc.vec.Vec (alloc.vec.Vec Bool)) × Std.Usize)
+    (alloc.vec.Vec (alloc.vec.Vec Bool)))
+  := do
+  let i := Slice.len q_pos
+  if qi < i
+  then
+    let qp ← Slice.index_usize q_pos qi
+    let row ←
+      state_machine.causal_mask_loop3_loop0 segs prefill min_q qp
+        (alloc.vec.Vec.new Bool) 0#usize
+    let out1 ← alloc.vec.Vec.push out row
+    let qi1 ← qi + 1#usize
+    ok (cont (out1, qi1))
+  else ok (done out)
+
+/-- [lux_verified_core::state_machine::causal_mask]: loop 7:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 713:4-728:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.causal_mask_loop3
+  (q_pos : Slice Std.U64) (segs : Slice state_machine.Seg) (prefill : Bool)
+  (min_q : Std.U64) (out : alloc.vec.Vec (alloc.vec.Vec Bool)) (qi : Std.Usize)
+  :
+  Result (alloc.vec.Vec (alloc.vec.Vec Bool))
+  := do
+  loop
+    (fun (out1, qi1) => state_machine.causal_mask_loop3.body q_pos segs prefill
+      min_q out1 qi1)
+    (out, qi)
+
+/-- [lux_verified_core::state_machine::causal_mask]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 690:0-730:1
+    Visibility: public -/
+def state_machine.causal_mask
+  (fixes : state_machine.Fixes) (causal : Bool) (q_pos : Slice Std.U64)
+  (segs : Slice state_machine.Seg) :
+  Result (core.result.Result (alloc.vec.Vec (alloc.vec.Vec Bool))
+    state_machine.RouteErr)
+  := do
+  let prefill ←
+    if causal
+    then let i := Slice.len q_pos
+         ok (i > 1#usize)
+    else ok false
+  if fixes.v09_non_monotonic_pos
+  then
+    if prefill
+    then
+      let ok1 ← state_machine.causal_mask_loop0 segs true 0#usize
+      if ok1
+      then
+        let min_q ← state_machine.list_min_u64 q_pos
+        let out ←
+          state_machine.causal_mask_loop1 q_pos segs prefill min_q
+            (alloc.vec.Vec.new (alloc.vec.Vec Bool)) 0#usize
+        ok (core.result.Result.Ok out)
+      else ok (core.result.Result.Err state_machine.RouteErr.NonMonotonic)
+    else
+      let min_q ← state_machine.list_min_u64 q_pos
+      let out ←
+        state_machine.causal_mask_loop2 q_pos segs prefill min_q
+          (alloc.vec.Vec.new (alloc.vec.Vec Bool)) 0#usize
+      ok (core.result.Result.Ok out)
+  else
+    let min_q ← state_machine.list_min_u64 q_pos
+    let out ←
+      state_machine.causal_mask_loop3 q_pos segs prefill min_q
+        (alloc.vec.Vec.new (alloc.vec.Vec Bool)) 0#usize
+    ok (core.result.Result.Ok out)
+
+/-- [lux_verified_core::state_machine::PsFlushState]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 737:0-742:1
+    Visibility: public -/
+structure state_machine.PsFlushState where
+  total : Std.U64
+  sink : Std.U64
+  blocks : Std.U64
+  tail : Std.U64
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::PsFlushState}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 735:9-735:14
+    Visibility: public -/
+def state_machine.PsFlushState.Insts.CoreCloneClone.clone
+  (self : state_machine.PsFlushState) : Result state_machine.PsFlushState := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::PsFlushState}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 735:9-735:14 -/
+@[reducible]
+def state_machine.PsFlushState.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.PsFlushState := {
+  clone := state_machine.PsFlushState.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::Copy for lux_verified_core::state_machine::PsFlushState}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 735:16-735:20 -/
+@[reducible]
+def state_machine.PsFlushState.Insts.CoreMarkerCopy : core.marker.Copy
+  state_machine.PsFlushState := {
+  cloneInst := state_machine.PsFlushState.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::PsFlushState> for lux_verified_core::state_machine::PsFlushState}::eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 735:22-735:31
+    Visibility: public -/
+def state_machine.PsFlushState.Insts.CoreCmpPartialEqPsFlushState.eq
+  (self : state_machine.PsFlushState) (other : state_machine.PsFlushState) :
+  Result Bool
+  := do
+  if self.total = other.total
+  then
+    if self.sink = other.sink
+    then
+      if self.blocks = other.blocks
+      then ok (self.tail = other.tail)
+      else ok false
+    else ok false
+  else ok false
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::PsFlushState> for lux_verified_core::state_machine::PsFlushState}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 735:22-735:31 -/
+@[reducible]
+impl_def state_machine.PsFlushState.Insts.CoreCmpPartialEqPsFlushState :
+  core.cmp.PartialEq state_machine.PsFlushState state_machine.PsFlushState := {
+  eq := state_machine.PsFlushState.Insts.CoreCmpPartialEqPsFlushState.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    state_machine.PsFlushState.Insts.CoreCmpPartialEqPsFlushState
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::StructuralPartialEq for lux_verified_core::state_machine::PsFlushState}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 735:22-735:31 -/
+@[reducible]
+def state_machine.PsFlushState.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq state_machine.PsFlushState := {
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::PsFlushState}::assert_fields_are_eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 735:33-735:35
+    Visibility: public -/
+def state_machine.PsFlushState.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : state_machine.PsFlushState) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::PsFlushState}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 735:33-735:35 -/
+@[reducible]
+def state_machine.PsFlushState.Insts.CoreCmpEq : core.cmp.Eq
+  state_machine.PsFlushState := {
+  partialEqInst :=
+    state_machine.PsFlushState.Insts.CoreCmpPartialEqPsFlushState
+  assert_fields_are_eq :=
+    state_machine.PsFlushState.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [lux_verified_core::state_machine::ps_flush_init]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 745:0-752:1
+    Visibility: public -/
+def state_machine.ps_flush_init : Result state_machine.PsFlushState := do
+  ok { total := 0#u64, sink := 0#u64, blocks := 0#u64, tail := 0#u64 }
+
+/-- [lux_verified_core::state_machine::ps_flush_append]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 757:0-815:1
+    Visibility: public -/
+def state_machine.ps_flush_append
+  (block_size : Std.U64) (sink_cap : Std.U64) (recent_window : Std.U64)
+  (s : state_machine.PsFlushState) (t : Std.U64) :
+  Result (Option state_machine.PsFlushState)
+  := do
+  if block_size = 0#u64
+  then ok none
+  else
+    if t = 0#u64
+    then ok (some s)
+    else
+      let o ← state_machine.add_u64 s.total t
+      match o with
+      | none => ok none
+      | some v =>
+        let sink_room ←
+          if sink_cap > s.sink
+          then sink_cap - s.sink
+          else ok 0#u64
+        let take ← if sink_room < t
+                     then ok sink_room
+                     else ok t
+        let o1 ← state_machine.add_u64 s.sink take
+        match o1 with
+        | none => ok none
+        | some v1 =>
+          let rem ← t - take
+          if rem = 0#u64
+          then ok (some { s with total := v, sink := v1 })
+          else
+            let o2 ← state_machine.add_u64 s.tail rem
+            match o2 with
+            | none => ok none
+            | some v2 =>
+              let avail ←
+                if v2 > recent_window
+                then v2 - recent_window
+                else ok 0#u64
+              let n_new ← avail / block_size
+              let o3 ← state_machine.add_u64 s.blocks n_new
+              match o3 with
+              | none => ok none
+              | some v3 =>
+                let flushed ← n_new * block_size
+                let tail_new ← v2 - flushed
+                ok (some
+                  { total := v, sink := v1, blocks := v3, tail := tail_new })
+
+/-- [lux_verified_core::state_machine::ps_parent_count]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 820:0-834:1
+    Visibility: public -/
+def state_machine.ps_parent_count
+  (num_blocks : Std.U64) (parent_group : Std.U64) :
+  Result (Option Std.U64)
+  := do
+  if parent_group = 0#u64
+  then ok none
+  else
+    let o ← state_machine.mul_u64 2#u64 parent_group
+    match o with
+    | none => ok none
+    | some min_blocks =>
+      if num_blocks >= min_blocks
+      then state_machine.ceil_div_u64 num_blocks parent_group
+      else ok (some 0#u64)
+
+/-- [lux_verified_core::state_machine::BgMode]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 839:0-843:1
+    Visibility: public -/
+@[discriminant isize]
+inductive state_machine.BgMode where
+| None : state_machine.BgMode
+| Jensen : state_machine.BgMode
+| Cumulant : state_machine.BgMode
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::BgMode}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 837:9-837:14
+    Visibility: public -/
+def state_machine.BgMode.Insts.CoreCloneClone.clone
+  (self : state_machine.BgMode) : Result state_machine.BgMode := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::BgMode}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 837:9-837:14 -/
+@[reducible]
+def state_machine.BgMode.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.BgMode := {
+  clone := state_machine.BgMode.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::Copy for lux_verified_core::state_machine::BgMode}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 837:16-837:20 -/
+@[reducible]
+def state_machine.BgMode.Insts.CoreMarkerCopy : core.marker.Copy
+  state_machine.BgMode := {
+  cloneInst := state_machine.BgMode.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::BgMode> for lux_verified_core::state_machine::BgMode}::eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 837:22-837:31
+    Visibility: public -/
+def state_machine.BgMode.Insts.CoreCmpPartialEqBgMode.eq
+  (self : state_machine.BgMode) (other : state_machine.BgMode) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::BgMode> for lux_verified_core::state_machine::BgMode}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 837:22-837:31 -/
+@[reducible]
+impl_def state_machine.BgMode.Insts.CoreCmpPartialEqBgMode : core.cmp.PartialEq
+  state_machine.BgMode state_machine.BgMode := {
+  eq := state_machine.BgMode.Insts.CoreCmpPartialEqBgMode.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    state_machine.BgMode.Insts.CoreCmpPartialEqBgMode
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::StructuralPartialEq for lux_verified_core::state_machine::BgMode}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 837:22-837:31 -/
+@[reducible]
+def state_machine.BgMode.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq state_machine.BgMode := {
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::BgMode}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 837:33-837:35 -/
+@[reducible]
+impl_def state_machine.BgMode.Insts.CoreCmpEq : core.cmp.Eq
+  state_machine.BgMode := {
+  partialEqInst := state_machine.BgMode.Insts.CoreCmpPartialEqBgMode
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    state_machine.BgMode.Insts.CoreCmpEq
+}
+
+/-- [lux_verified_core::state_machine::PsCfg]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 848:0-855:1
+    Visibility: public -/
+structure state_machine.PsCfg where
+  g : Std.Usize
+  beam : Std.Usize
+  hier_min : Std.Usize
+  use_hier : Bool
+  drop_raw : Bool
+  bg : state_machine.BgMode
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::PsCfg}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 846:9-846:14
+    Visibility: public -/
+def state_machine.PsCfg.Insts.CoreCloneClone.clone
+  (self : state_machine.PsCfg) : Result state_machine.PsCfg := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::PsCfg}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 846:9-846:14 -/
+@[reducible]
+def state_machine.PsCfg.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.PsCfg := {
+  clone := state_machine.PsCfg.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::Copy for lux_verified_core::state_machine::PsCfg}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 846:16-846:20 -/
+@[reducible]
+def state_machine.PsCfg.Insts.CoreMarkerCopy : core.marker.Copy
+  state_machine.PsCfg := {
+  cloneInst := state_machine.PsCfg.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::PsCfg> for lux_verified_core::state_machine::PsCfg}::eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 846:22-846:31
+    Visibility: public -/
+def state_machine.PsCfg.Insts.CoreCmpPartialEqPsCfg.eq
+  (self : state_machine.PsCfg) (other : state_machine.PsCfg) :
+  Result Bool
+  := do
+  if self.use_hier = other.use_hier
+  then
+    if self.drop_raw = other.drop_raw
+    then
+      if self.g = other.g
+      then
+        if self.beam = other.beam
+        then
+          if self.hier_min = other.hier_min
+          then
+            state_machine.BgMode.Insts.CoreCmpPartialEqBgMode.eq self.bg
+              other.bg
+          else ok false
+        else ok false
+      else ok false
+    else ok false
+  else ok false
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::PsCfg> for lux_verified_core::state_machine::PsCfg}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 846:22-846:31 -/
+@[reducible]
+impl_def state_machine.PsCfg.Insts.CoreCmpPartialEqPsCfg : core.cmp.PartialEq
+  state_machine.PsCfg state_machine.PsCfg := {
+  eq := state_machine.PsCfg.Insts.CoreCmpPartialEqPsCfg.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    state_machine.PsCfg.Insts.CoreCmpPartialEqPsCfg
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::StructuralPartialEq for lux_verified_core::state_machine::PsCfg}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 846:22-846:31 -/
+@[reducible]
+def state_machine.PsCfg.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq state_machine.PsCfg := {
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::PsCfg}::assert_fields_are_eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 846:33-846:35
+    Visibility: public -/
+def state_machine.PsCfg.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : state_machine.PsCfg) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::PsCfg}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 846:33-846:35 -/
+@[reducible]
+def state_machine.PsCfg.Insts.CoreCmpEq : core.cmp.Eq state_machine.PsCfg := {
+  partialEqInst := state_machine.PsCfg.Insts.CoreCmpPartialEqPsCfg
+  assert_fields_are_eq :=
+    state_machine.PsCfg.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [lux_verified_core::state_machine::ps_cfg_default]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 858:0-867:1
+    Visibility: public -/
+def state_machine.ps_cfg_default : Result state_machine.PsCfg := do
+  ok
+    {
+      g := 16#usize,
+      beam := 256#usize,
+      hier_min := 8192#usize,
+      use_hier := true,
+      drop_raw := false,
+      bg := state_machine.BgMode.Cumulant
+    }
+
+/-- [lux_verified_core::state_machine::ps_validate]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 870:0-887:1
+    Visibility: public -/
+def state_machine.ps_validate
+  (bg : Slice Std.U8) (drop_raw : Bool) (codec_bf16 : Bool) :
+  Result (core.result.Result state_machine.BgMode state_machine.RouteErr)
+  := do
+  let s ←
+    lift (Array.to_slice
+      (Array.make 4#usize [ 110#u8, 111#u8, 110#u8, 101#u8 ]))
+  let b ← state_machine.eq_bytes bg s
+  if b
+  then
+    if drop_raw
+    then
+      let b1 ←
+        state_machine.BgMode.Insts.CoreCmpPartialEqBgMode.eq
+          state_machine.BgMode.None state_machine.BgMode.None
+      if b1
+      then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+      else
+        if codec_bf16
+        then ok (core.result.Result.Ok state_machine.BgMode.None)
+        else ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+    else
+      if codec_bf16
+      then ok (core.result.Result.Ok state_machine.BgMode.None)
+      else ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+  else
+    let s1 ←
+      lift (Array.to_slice
+        (Array.make 6#usize [ 106#u8, 101#u8, 110#u8, 115#u8, 101#u8, 110#u8 ]))
+    let b1 ← state_machine.eq_bytes bg s1
+    if b1
+    then
+      if drop_raw
+      then
+        let b2 ←
+          state_machine.BgMode.Insts.CoreCmpPartialEqBgMode.eq
+            state_machine.BgMode.Jensen state_machine.BgMode.None
+        if b2
+        then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+        else
+          if codec_bf16
+          then ok (core.result.Result.Ok state_machine.BgMode.Jensen)
+          else ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+      else
+        if codec_bf16
+        then ok (core.result.Result.Ok state_machine.BgMode.Jensen)
+        else ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+    else
+      let s2 ←
+        lift (Array.to_slice
+          (Array.make 8#usize [
+            99#u8, 117#u8, 109#u8, 117#u8, 108#u8, 97#u8, 110#u8, 116#u8
+            ]))
+      let b2 ← state_machine.eq_bytes bg s2
+      if b2
+      then
+        if drop_raw
+        then
+          let b3 ←
+            state_machine.BgMode.Insts.CoreCmpPartialEqBgMode.eq
+              state_machine.BgMode.Cumulant state_machine.BgMode.None
+          if b3
+          then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+          else
+            if codec_bf16
+            then ok (core.result.Result.Ok state_machine.BgMode.Cumulant)
+            else ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+        else
+          if codec_bf16
+          then ok (core.result.Result.Ok state_machine.BgMode.Cumulant)
+          else ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+      else ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+
+/-- [lux_verified_core::state_machine::ps_route]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 920:8-923:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.ps_route_loop0.body
+  (nb : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  if i < nb
+  then
+    let all1 ← alloc.vec.Vec.push all i
+    let i1 ← i + 1#usize
+    ok (cont (all1, i1))
+  else ok (done all)
+
+/-- [lux_verified_core::state_machine::ps_route]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 920:8-923:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.ps_route_loop0
+  (nb : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (all1, i1) => state_machine.ps_route_loop0.body nb all1 i1)
+    (all, i)
+
+/-- [lux_verified_core::state_machine::ps_route]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 920:8-923:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.ps_route_loop1.body
+  (nb : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  if i < nb
+  then
+    let all1 ← alloc.vec.Vec.push all i
+    let i1 ← i + 1#usize
+    ok (cont (all1, i1))
+  else ok (done all)
+
+/-- [lux_verified_core::state_machine::ps_route]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 920:8-923:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.ps_route_loop1
+  (nb : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (all1, i1) => state_machine.ps_route_loop1.body nb all1 i1)
+    (all, i)
+
+/-- [lux_verified_core::state_machine::ps_route]: loop body 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 920:8-923:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.ps_route_loop2.body
+  (nb : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  if i < nb
+  then
+    let all1 ← alloc.vec.Vec.push all i
+    let i1 ← i + 1#usize
+    ok (cont (all1, i1))
+  else ok (done all)
+
+/-- [lux_verified_core::state_machine::ps_route]: loop 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 920:8-923:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.ps_route_loop2
+  (nb : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (all1, i1) => state_machine.ps_route_loop2.body nb all1 i1)
+    (all, i)
+
+/-- [lux_verified_core::state_machine::ps_route]: loop body 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 920:8-923:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.ps_route_loop3.body
+  (nb : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  if i < nb
+  then
+    let all1 ← alloc.vec.Vec.push all i
+    let i1 ← i + 1#usize
+    ok (cont (all1, i1))
+  else ok (done all)
+
+/-- [lux_verified_core::state_machine::ps_route]: loop 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 920:8-923:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.ps_route_loop3
+  (nb : Std.Usize) (all : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (all1, i1) => state_machine.ps_route_loop3.body nb all1 i1)
+    (all, i)
+
+/-- [lux_verified_core::state_machine::ps_route]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 890:0-952:1
+    Visibility: public -/
+def state_machine.ps_route
+  (fixes : state_machine.Fixes) (cfg : state_machine.PsCfg) (force_flat : Bool)
+  (nb : Std.Usize) (top_k : Std.I64) (parent_scores : Slice Std.I64)
+  (leaf_scores : Slice Std.I64) :
+  Result (core.result.Result (alloc.vec.Vec Std.Usize) state_machine.RouteErr)
+  := do
+  if fixes.v09_parent_beam_dup
+  then
+    if cfg.beam < 2#usize
+    then ok (core.result.Result.Err state_machine.RouteErr.ParentBeam)
+    else
+      if fixes.v09_top_k_invalid
+      then
+        if top_k < 0#i64
+        then ok (core.result.Result.Err state_machine.RouteErr.TopKInvalid)
+        else
+          if cfg.g = 0#usize
+          then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+          else
+            let i := Slice.len leaf_scores
+            if i < nb
+            then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+            else
+              let i1 ← lift (UScalar.cast .U64 nb)
+              let i2 ← lift (IScalar.hcast .U64 core.num.I64.MAX)
+              if i1 > i2
+              then ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+              else
+                let nb_i64 ← lift (UScalar.hcast .I64 nb)
+                let k_eff ← state_machine.min_i64 top_k nb_i64
+                if k_eff <= 0#i64
+                then ok (core.result.Result.Ok (alloc.vec.Vec.new Std.Usize))
+                else
+                  if k_eff >= nb_i64
+                  then
+                    let all ←
+                      state_machine.ps_route_loop0 nb (alloc.vec.Vec.new
+                        Std.Usize) 0#usize
+                    ok (core.result.Result.Ok all)
+                  else
+                    let k_u ← lift (IScalar.hcast .Usize k_eff)
+                    let o ← state_machine.mul_usize 2#usize cfg.g
+                    match o with
+                    | none =>
+                      ok (core.result.Result.Err
+                        state_machine.RouteErr.Overflow)
+                    | some v =>
+                      let i3 ← lift (UScalar.cast .U64 nb)
+                      let i4 ← lift (UScalar.cast .U64 cfg.g)
+                      let o1 ← state_machine.num_parents i3 i4
+                      match o1 with
+                      | none =>
+                        ok (core.result.Result.Err
+                          state_machine.RouteErr.Overflow)
+                      | some v1 =>
+                        let n_par ← lift (UScalar.cast .Usize v1)
+                        if cfg.use_hier
+                        then
+                          if force_flat
+                          then
+                            let s ←
+                              core.slice.index.Slice.index
+                                (core.slice.index.SliceIndexRangeToUsizeSlice
+                                Std.I64) leaf_scores { «end» := nb }
+                            let v2 ← state_machine.topk_desc_i64 s k_u
+                            ok (core.result.Result.Ok v2)
+                          else
+                            if cfg.hier_min < nb
+                            then
+                              if v <= nb
+                              then
+                                if cfg.beam < n_par
+                                then
+                                  let i5 := Slice.len parent_scores
+                                  if i5 < n_par
+                                  then
+                                    ok (core.result.Result.Err
+                                      state_machine.RouteErr.ValueError)
+                                  else
+                                    let i6 ← lift (UScalar.cast .U64 cfg.g)
+                                    let i7 ←
+                                      lift (UScalar.cast .U64 cfg.beam)
+                                    let i8 ← lift (UScalar.cast .U64 k_u)
+                                    let o2 ←
+                                      state_machine.n_par_sel i6 i7 v1 i8
+                                    match o2 with
+                                    | none =>
+                                      ok (core.result.Result.Err
+                                        state_machine.RouteErr.Overflow)
+                                    | some v2 =>
+                                      let n_sel ←
+                                        lift (UScalar.cast .Usize v2)
+                                      let s ←
+                                        core.slice.index.Slice.index
+                                          (core.slice.index.SliceIndexRangeToUsizeSlice
+                                          Std.I64) parent_scores
+                                          { «end» := n_par }
+                                      let pids ←
+                                        state_machine.topk_desc_i64 s n_sel
+                                      let s1 := alloc.vec.Vec.deref pids
+                                      let s2 ←
+                                        core.slice.index.Slice.index
+                                          (core.slice.index.SliceIndexRangeToUsizeSlice
+                                          Std.I64) leaf_scores
+                                          { «end» := nb }
+                                      let o3 ←
+                                        state_machine.stage1_expand nb 
+                                          cfg.g k_u s1 s2
+                                      match o3 with
+                                      | none =>
+                                        ok (core.result.Result.Err
+                                          state_machine.RouteErr.Overflow)
+                                      | some ids =>
+                                        ok (core.result.Result.Ok ids)
+                                else
+                                  let s ←
+                                    core.slice.index.Slice.index
+                                      (core.slice.index.SliceIndexRangeToUsizeSlice
+                                      Std.I64) leaf_scores { «end» := nb }
+                                  let v2 ← state_machine.topk_desc_i64 s k_u
+                                  ok (core.result.Result.Ok v2)
+                              else
+                                let s ←
+                                  core.slice.index.Slice.index
+                                    (core.slice.index.SliceIndexRangeToUsizeSlice
+                                    Std.I64) leaf_scores { «end» := nb }
+                                let v2 ← state_machine.topk_desc_i64 s k_u
+                                ok (core.result.Result.Ok v2)
+                            else
+                              let s ←
+                                core.slice.index.Slice.index
+                                  (core.slice.index.SliceIndexRangeToUsizeSlice
+                                  Std.I64) leaf_scores { «end» := nb }
+                              let v2 ← state_machine.topk_desc_i64 s k_u
+                              ok (core.result.Result.Ok v2)
+                        else
+                          let s ←
+                            core.slice.index.Slice.index
+                              (core.slice.index.SliceIndexRangeToUsizeSlice
+                              Std.I64) leaf_scores { «end» := nb }
+                          let v2 ← state_machine.topk_desc_i64 s k_u
+                          ok (core.result.Result.Ok v2)
+      else
+        if cfg.g = 0#usize
+        then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+        else
+          let i := Slice.len leaf_scores
+          if i < nb
+          then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+          else
+            let i1 ← lift (UScalar.cast .U64 nb)
+            let i2 ← lift (IScalar.hcast .U64 core.num.I64.MAX)
+            if i1 > i2
+            then ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+            else
+              let nb_i64 ← lift (UScalar.hcast .I64 nb)
+              let k_eff ← state_machine.min_i64 top_k nb_i64
+              if k_eff <= 0#i64
+              then ok (core.result.Result.Ok (alloc.vec.Vec.new Std.Usize))
+              else
+                if k_eff >= nb_i64
+                then
+                  let all ←
+                    state_machine.ps_route_loop1 nb (alloc.vec.Vec.new
+                      Std.Usize) 0#usize
+                  ok (core.result.Result.Ok all)
+                else
+                  let k_u ← lift (IScalar.hcast .Usize k_eff)
+                  let o ← state_machine.mul_usize 2#usize cfg.g
+                  match o with
+                  | none =>
+                    ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+                  | some v =>
+                    let i3 ← lift (UScalar.cast .U64 nb)
+                    let i4 ← lift (UScalar.cast .U64 cfg.g)
+                    let o1 ← state_machine.num_parents i3 i4
+                    match o1 with
+                    | none =>
+                      ok (core.result.Result.Err
+                        state_machine.RouteErr.Overflow)
+                    | some v1 =>
+                      let n_par ← lift (UScalar.cast .Usize v1)
+                      if cfg.use_hier
+                      then
+                        if force_flat
+                        then
+                          let s ←
+                            core.slice.index.Slice.index
+                              (core.slice.index.SliceIndexRangeToUsizeSlice
+                              Std.I64) leaf_scores { «end» := nb }
+                          let v2 ← state_machine.topk_desc_i64 s k_u
+                          ok (core.result.Result.Ok v2)
+                        else
+                          if cfg.hier_min < nb
+                          then
+                            if v <= nb
+                            then
+                              if cfg.beam < n_par
+                              then
+                                let i5 := Slice.len parent_scores
+                                if i5 < n_par
+                                then
+                                  ok (core.result.Result.Err
+                                    state_machine.RouteErr.ValueError)
+                                else
+                                  let i6 ← lift (UScalar.cast .U64 cfg.g)
+                                  let i7 ← lift (UScalar.cast .U64 cfg.beam)
+                                  let i8 ← lift (UScalar.cast .U64 k_u)
+                                  let o2 ←
+                                    state_machine.n_par_sel i6 i7 v1 i8
+                                  match o2 with
+                                  | none =>
+                                    ok (core.result.Result.Err
+                                      state_machine.RouteErr.Overflow)
+                                  | some v2 =>
+                                    let n_sel ← lift (UScalar.cast .Usize v2)
+                                    let s ←
+                                      core.slice.index.Slice.index
+                                        (core.slice.index.SliceIndexRangeToUsizeSlice
+                                        Std.I64) parent_scores
+                                        { «end» := n_par }
+                                    let pids ←
+                                      state_machine.topk_desc_i64 s n_sel
+                                    let s1 := alloc.vec.Vec.deref pids
+                                    let s2 ←
+                                      core.slice.index.Slice.index
+                                        (core.slice.index.SliceIndexRangeToUsizeSlice
+                                        Std.I64) leaf_scores { «end» := nb }
+                                    let o3 ←
+                                      state_machine.stage1_expand nb 
+                                        cfg.g k_u s1 s2
+                                    match o3 with
+                                    | none =>
+                                      ok (core.result.Result.Err
+                                        state_machine.RouteErr.Overflow)
+                                    | some ids =>
+                                      ok (core.result.Result.Ok ids)
+                              else
+                                let s ←
+                                  core.slice.index.Slice.index
+                                    (core.slice.index.SliceIndexRangeToUsizeSlice
+                                    Std.I64) leaf_scores { «end» := nb }
+                                let v2 ← state_machine.topk_desc_i64 s k_u
+                                ok (core.result.Result.Ok v2)
+                            else
+                              let s ←
+                                core.slice.index.Slice.index
+                                  (core.slice.index.SliceIndexRangeToUsizeSlice
+                                  Std.I64) leaf_scores { «end» := nb }
+                              let v2 ← state_machine.topk_desc_i64 s k_u
+                              ok (core.result.Result.Ok v2)
+                          else
+                            let s ←
+                              core.slice.index.Slice.index
+                                (core.slice.index.SliceIndexRangeToUsizeSlice
+                                Std.I64) leaf_scores { «end» := nb }
+                            let v2 ← state_machine.topk_desc_i64 s k_u
+                            ok (core.result.Result.Ok v2)
+                      else
+                        let s ←
+                          core.slice.index.Slice.index
+                            (core.slice.index.SliceIndexRangeToUsizeSlice
+                            Std.I64) leaf_scores { «end» := nb }
+                        let v2 ← state_machine.topk_desc_i64 s k_u
+                        ok (core.result.Result.Ok v2)
+  else
+    if fixes.v09_top_k_invalid
+    then
+      if top_k < 0#i64
+      then ok (core.result.Result.Err state_machine.RouteErr.TopKInvalid)
+      else
+        if cfg.g = 0#usize
+        then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+        else
+          let i := Slice.len leaf_scores
+          if i < nb
+          then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+          else
+            let i1 ← lift (UScalar.cast .U64 nb)
+            let i2 ← lift (IScalar.hcast .U64 core.num.I64.MAX)
+            if i1 > i2
+            then ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+            else
+              let nb_i64 ← lift (UScalar.hcast .I64 nb)
+              let k_eff ← state_machine.min_i64 top_k nb_i64
+              if k_eff <= 0#i64
+              then ok (core.result.Result.Ok (alloc.vec.Vec.new Std.Usize))
+              else
+                if k_eff >= nb_i64
+                then
+                  let all ←
+                    state_machine.ps_route_loop2 nb (alloc.vec.Vec.new
+                      Std.Usize) 0#usize
+                  ok (core.result.Result.Ok all)
+                else
+                  let k_u ← lift (IScalar.hcast .Usize k_eff)
+                  let o ← state_machine.mul_usize 2#usize cfg.g
+                  match o with
+                  | none =>
+                    ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+                  | some v =>
+                    let i3 ← lift (UScalar.cast .U64 nb)
+                    let i4 ← lift (UScalar.cast .U64 cfg.g)
+                    let o1 ← state_machine.num_parents i3 i4
+                    match o1 with
+                    | none =>
+                      ok (core.result.Result.Err
+                        state_machine.RouteErr.Overflow)
+                    | some v1 =>
+                      let n_par ← lift (UScalar.cast .Usize v1)
+                      if cfg.use_hier
+                      then
+                        if force_flat
+                        then
+                          let s ←
+                            core.slice.index.Slice.index
+                              (core.slice.index.SliceIndexRangeToUsizeSlice
+                              Std.I64) leaf_scores { «end» := nb }
+                          let v2 ← state_machine.topk_desc_i64 s k_u
+                          ok (core.result.Result.Ok v2)
+                        else
+                          if cfg.hier_min < nb
+                          then
+                            if v <= nb
+                            then
+                              if cfg.beam < n_par
+                              then
+                                let i5 := Slice.len parent_scores
+                                if i5 < n_par
+                                then
+                                  ok (core.result.Result.Err
+                                    state_machine.RouteErr.ValueError)
+                                else
+                                  let i6 ← lift (UScalar.cast .U64 cfg.g)
+                                  let i7 ← lift (UScalar.cast .U64 cfg.beam)
+                                  let i8 ← lift (UScalar.cast .U64 k_u)
+                                  let o2 ←
+                                    state_machine.n_par_sel i6 i7 v1 i8
+                                  match o2 with
+                                  | none =>
+                                    ok (core.result.Result.Err
+                                      state_machine.RouteErr.Overflow)
+                                  | some v2 =>
+                                    let n_sel ← lift (UScalar.cast .Usize v2)
+                                    let s ←
+                                      core.slice.index.Slice.index
+                                        (core.slice.index.SliceIndexRangeToUsizeSlice
+                                        Std.I64) parent_scores
+                                        { «end» := n_par }
+                                    let pids ←
+                                      state_machine.topk_desc_i64 s n_sel
+                                    let s1 := alloc.vec.Vec.deref pids
+                                    let s2 ←
+                                      core.slice.index.Slice.index
+                                        (core.slice.index.SliceIndexRangeToUsizeSlice
+                                        Std.I64) leaf_scores { «end» := nb }
+                                    let o3 ←
+                                      state_machine.stage1_expand nb 
+                                        cfg.g k_u s1 s2
+                                    match o3 with
+                                    | none =>
+                                      ok (core.result.Result.Err
+                                        state_machine.RouteErr.Overflow)
+                                    | some ids =>
+                                      ok (core.result.Result.Ok ids)
+                              else
+                                let s ←
+                                  core.slice.index.Slice.index
+                                    (core.slice.index.SliceIndexRangeToUsizeSlice
+                                    Std.I64) leaf_scores { «end» := nb }
+                                let v2 ← state_machine.topk_desc_i64 s k_u
+                                ok (core.result.Result.Ok v2)
+                            else
+                              let s ←
+                                core.slice.index.Slice.index
+                                  (core.slice.index.SliceIndexRangeToUsizeSlice
+                                  Std.I64) leaf_scores { «end» := nb }
+                              let v2 ← state_machine.topk_desc_i64 s k_u
+                              ok (core.result.Result.Ok v2)
+                          else
+                            let s ←
+                              core.slice.index.Slice.index
+                                (core.slice.index.SliceIndexRangeToUsizeSlice
+                                Std.I64) leaf_scores { «end» := nb }
+                            let v2 ← state_machine.topk_desc_i64 s k_u
+                            ok (core.result.Result.Ok v2)
+                      else
+                        let s ←
+                          core.slice.index.Slice.index
+                            (core.slice.index.SliceIndexRangeToUsizeSlice
+                            Std.I64) leaf_scores { «end» := nb }
+                        let v2 ← state_machine.topk_desc_i64 s k_u
+                        ok (core.result.Result.Ok v2)
+    else
+      if cfg.g = 0#usize
+      then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+      else
+        let i := Slice.len leaf_scores
+        if i < nb
+        then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+        else
+          let i1 ← lift (UScalar.cast .U64 nb)
+          let i2 ← lift (IScalar.hcast .U64 core.num.I64.MAX)
+          if i1 > i2
+          then ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+          else
+            let nb_i64 ← lift (UScalar.hcast .I64 nb)
+            let k_eff ← state_machine.min_i64 top_k nb_i64
+            if k_eff <= 0#i64
+            then ok (core.result.Result.Ok (alloc.vec.Vec.new Std.Usize))
+            else
+              if k_eff >= nb_i64
+              then
+                let all ←
+                  state_machine.ps_route_loop3 nb (alloc.vec.Vec.new Std.Usize)
+                    0#usize
+                ok (core.result.Result.Ok all)
+              else
+                let k_u ← lift (IScalar.hcast .Usize k_eff)
+                let o ← state_machine.mul_usize 2#usize cfg.g
+                match o with
+                | none =>
+                  ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+                | some v =>
+                  let i3 ← lift (UScalar.cast .U64 nb)
+                  let i4 ← lift (UScalar.cast .U64 cfg.g)
+                  let o1 ← state_machine.num_parents i3 i4
+                  match o1 with
+                  | none =>
+                    ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+                  | some v1 =>
+                    let n_par ← lift (UScalar.cast .Usize v1)
+                    if cfg.use_hier
+                    then
+                      if force_flat
+                      then
+                        let s ←
+                          core.slice.index.Slice.index
+                            (core.slice.index.SliceIndexRangeToUsizeSlice
+                            Std.I64) leaf_scores { «end» := nb }
+                        let v2 ← state_machine.topk_desc_i64 s k_u
+                        ok (core.result.Result.Ok v2)
+                      else
+                        if cfg.hier_min < nb
+                        then
+                          if v <= nb
+                          then
+                            if cfg.beam < n_par
+                            then
+                              let i5 := Slice.len parent_scores
+                              if i5 < n_par
+                              then
+                                ok (core.result.Result.Err
+                                  state_machine.RouteErr.ValueError)
+                              else
+                                let i6 ← lift (UScalar.cast .U64 cfg.g)
+                                let i7 ← lift (UScalar.cast .U64 cfg.beam)
+                                let i8 ← lift (UScalar.cast .U64 k_u)
+                                let o2 ← state_machine.n_par_sel i6 i7 v1 i8
+                                match o2 with
+                                | none =>
+                                  ok (core.result.Result.Err
+                                    state_machine.RouteErr.Overflow)
+                                | some v2 =>
+                                  let n_sel ← lift (UScalar.cast .Usize v2)
+                                  let s ←
+                                    core.slice.index.Slice.index
+                                      (core.slice.index.SliceIndexRangeToUsizeSlice
+                                      Std.I64) parent_scores
+                                      { «end» := n_par }
+                                  let pids ←
+                                    state_machine.topk_desc_i64 s n_sel
+                                  let s1 := alloc.vec.Vec.deref pids
+                                  let s2 ←
+                                    core.slice.index.Slice.index
+                                      (core.slice.index.SliceIndexRangeToUsizeSlice
+                                      Std.I64) leaf_scores { «end» := nb }
+                                  let o3 ←
+                                    state_machine.stage1_expand nb cfg.g k_u s1
+                                      s2
+                                  match o3 with
+                                  | none =>
+                                    ok (core.result.Result.Err
+                                      state_machine.RouteErr.Overflow)
+                                  | some ids => ok (core.result.Result.Ok ids)
+                            else
+                              let s ←
+                                core.slice.index.Slice.index
+                                  (core.slice.index.SliceIndexRangeToUsizeSlice
+                                  Std.I64) leaf_scores { «end» := nb }
+                              let v2 ← state_machine.topk_desc_i64 s k_u
+                              ok (core.result.Result.Ok v2)
+                          else
+                            let s ←
+                              core.slice.index.Slice.index
+                                (core.slice.index.SliceIndexRangeToUsizeSlice
+                                Std.I64) leaf_scores { «end» := nb }
+                            let v2 ← state_machine.topk_desc_i64 s k_u
+                            ok (core.result.Result.Ok v2)
+                        else
+                          let s ←
+                            core.slice.index.Slice.index
+                              (core.slice.index.SliceIndexRangeToUsizeSlice
+                              Std.I64) leaf_scores { «end» := nb }
+                          let v2 ← state_machine.topk_desc_i64 s k_u
+                          ok (core.result.Result.Ok v2)
+                    else
+                      let s ←
+                        core.slice.index.Slice.index
+                          (core.slice.index.SliceIndexRangeToUsizeSlice
+                          Std.I64) leaf_scores { «end» := nb }
+                      let v2 ← state_machine.topk_desc_i64 s k_u
+                      ok (core.result.Result.Ok v2)
+
+/-- [lux_verified_core::state_machine::PsBranch]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 957:0-961:1
+    Visibility: public -/
+@[discriminant isize]
+inductive state_machine.PsBranch where
+| PureMerged : state_machine.PsBranch
+| Sparse : alloc.vec.Vec Std.Usize → state_machine.PsBranch
+| Dense : state_machine.PsBranch
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::PsBranch}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 955:9-955:14
+    Visibility: public -/
+def state_machine.PsBranch.Insts.CoreCloneClone.clone
+  (self : state_machine.PsBranch) : Result state_machine.PsBranch := do
+  match self with
+  | state_machine.PsBranch.PureMerged => ok state_machine.PsBranch.PureMerged
+  | state_machine.PsBranch.Sparse __self_0 =>
+    let v ← alloc.vec.CloneVec.clone core.clone.CloneUsize __self_0
+    ok (state_machine.PsBranch.Sparse v)
+  | state_machine.PsBranch.Dense => ok state_machine.PsBranch.Dense
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::PsBranch}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 955:9-955:14 -/
+@[reducible]
+def state_machine.PsBranch.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.PsBranch := {
+  clone := state_machine.PsBranch.Insts.CoreCloneClone.clone
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::PsBranch> for lux_verified_core::state_machine::PsBranch}::eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 955:16-955:25
+    Visibility: public -/
+def state_machine.PsBranch.Insts.CoreCmpPartialEqPsBranch.eq
+  (self : state_machine.PsBranch) (other : state_machine.PsBranch) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  if self1 = other1
+  then
+    match self with
+    | state_machine.PsBranch.PureMerged => ok true
+    | state_machine.PsBranch.Sparse __self_0 =>
+      match other with
+      | state_machine.PsBranch.PureMerged => ok true
+      | state_machine.PsBranch.Sparse __arg1_0 =>
+        alloc.vec.partial_eq.PartialEqVec.eq core.cmp.PartialEqUsize __self_0
+          __arg1_0
+      | state_machine.PsBranch.Dense => ok true
+    | state_machine.PsBranch.Dense => ok true
+  else ok false
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::PsBranch> for lux_verified_core::state_machine::PsBranch}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 955:16-955:25 -/
+@[reducible]
+impl_def state_machine.PsBranch.Insts.CoreCmpPartialEqPsBranch :
+  core.cmp.PartialEq state_machine.PsBranch state_machine.PsBranch := {
+  eq := state_machine.PsBranch.Insts.CoreCmpPartialEqPsBranch.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    state_machine.PsBranch.Insts.CoreCmpPartialEqPsBranch
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::StructuralPartialEq for lux_verified_core::state_machine::PsBranch}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 955:16-955:25 -/
+@[reducible]
+def state_machine.PsBranch.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq state_machine.PsBranch := {
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::PsBranch}::assert_fields_are_eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 955:27-955:29
+    Visibility: public -/
+def state_machine.PsBranch.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : state_machine.PsBranch) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::PsBranch}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 955:27-955:29 -/
+@[reducible]
+def state_machine.PsBranch.Insts.CoreCmpEq : core.cmp.Eq state_machine.PsBranch
+  := {
+  partialEqInst := state_machine.PsBranch.Insts.CoreCmpPartialEqPsBranch
+  assert_fields_are_eq :=
+    state_machine.PsBranch.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [lux_verified_core::state_machine::ps_dispatch]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 964:0-1016:1
+    Visibility: public -/
+def state_machine.ps_dispatch
+  (fixes : state_machine.Fixes) (cfg : state_machine.PsCfg) (nb : Std.Usize)
+  (shape : state_machine.AttnShape) (top_k : Option Std.I64)
+  (parent_scores : Slice Std.I64) (leaf_scores : Slice Std.I64) :
+  Result (core.result.Result (Option state_machine.PsBranch)
+    state_machine.RouteErr)
+  := do
+  if shape.q_len = 0#usize
+  then ok (core.result.Result.Ok none)
+  else
+    if shape.hkv = 0#u64
+    then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+    else
+      let i ← shape.hq % shape.hkv
+      if i != 0#u64
+      then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+      else
+        if nb = 0#usize
+        then ok (core.result.Result.Ok (some state_machine.PsBranch.Dense))
+        else
+          let is_zero_k ←
+            match top_k with
+            | none => ok false
+            | some i1 => match i1 with
+                         | 0#iscalar => ok true
+                         | _ => ok false
+          if cfg.drop_raw
+          then
+            let b ←
+              state_machine.BgMode.Insts.CoreCmpPartialEqBgMode.eq cfg.bg
+                state_machine.BgMode.None
+            if b
+            then ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+            else
+              ok (core.result.Result.Ok (some
+                state_machine.PsBranch.PureMerged))
+          else
+            if is_zero_k
+            then
+              let b ←
+                state_machine.BgMode.Insts.CoreCmpPartialEqBgMode.eq 
+                  cfg.bg state_machine.BgMode.None
+              if b
+              then
+                ok (core.result.Result.Err state_machine.RouteErr.ValueError)
+              else
+                ok (core.result.Result.Ok (some
+                  state_machine.PsBranch.PureMerged))
+            else
+              match top_k with
+              | none =>
+                ok (core.result.Result.Ok (some state_machine.PsBranch.Dense))
+              | some k =>
+                let i1 ← lift (UScalar.cast .U64 nb)
+                let i2 ← lift (IScalar.hcast .U64 core.num.I64.MAX)
+                if i1 > i2
+                then
+                  ok (core.result.Result.Err state_machine.RouteErr.Overflow)
+                else
+                  let nb_i64 ← lift (UScalar.hcast .I64 nb)
+                  if k < nb_i64
+                  then
+                    let r ←
+                      state_machine.ps_route fixes cfg false nb k parent_scores
+                        leaf_scores
+                    match r with
+                    | core.result.Result.Ok sel =>
+                      if shape.rel_bias
+                      then
+                        if shape.bsz != 1#usize
+                        then
+                          ok (core.result.Result.Err
+                            state_machine.RouteErr.ValueError)
+                        else
+                          let b ← alloc.vec.Vec.is_empty sel
+                          if b
+                          then
+                            ok (core.result.Result.Err
+                              state_machine.RouteErr.IndexError)
+                          else
+                            ok (core.result.Result.Ok (some
+                              (state_machine.PsBranch.Sparse sel)))
+                      else
+                        let b ← alloc.vec.Vec.is_empty sel
+                        if b
+                        then
+                          ok (core.result.Result.Err
+                            state_machine.RouteErr.IndexError)
+                        else
+                          ok (core.result.Result.Ok (some
+                            (state_machine.PsBranch.Sparse sel)))
+                    | core.result.Result.Err e => ok (core.result.Result.Err e)
+                  else
+                    ok (core.result.Result.Ok (some
+                      state_machine.PsBranch.Dense))
+
+/-- [lux_verified_core::state_machine::LeafSrc]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1021:0-1024:1
+    Visibility: public -/
+@[discriminant isize]
+inductive state_machine.LeafSrc where
+| Raw : state_machine.LeafSrc
+| Summary : state_machine.LeafSrc
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::LeafSrc}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1019:9-1019:14
+    Visibility: public -/
+def state_machine.LeafSrc.Insts.CoreCloneClone.clone
+  (self : state_machine.LeafSrc) : Result state_machine.LeafSrc := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::LeafSrc}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1019:9-1019:14 -/
+@[reducible]
+def state_machine.LeafSrc.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.LeafSrc := {
+  clone := state_machine.LeafSrc.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::Copy for lux_verified_core::state_machine::LeafSrc}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1019:16-1019:20 -/
+@[reducible]
+def state_machine.LeafSrc.Insts.CoreMarkerCopy : core.marker.Copy
+  state_machine.LeafSrc := {
+  cloneInst := state_machine.LeafSrc.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::LeafSrc> for lux_verified_core::state_machine::LeafSrc}::eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1019:22-1019:31
+    Visibility: public -/
+def state_machine.LeafSrc.Insts.CoreCmpPartialEqLeafSrc.eq
+  (self : state_machine.LeafSrc) (other : state_machine.LeafSrc) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::LeafSrc> for lux_verified_core::state_machine::LeafSrc}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1019:22-1019:31 -/
+@[reducible]
+impl_def state_machine.LeafSrc.Insts.CoreCmpPartialEqLeafSrc :
+  core.cmp.PartialEq state_machine.LeafSrc state_machine.LeafSrc := {
+  eq := state_machine.LeafSrc.Insts.CoreCmpPartialEqLeafSrc.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    state_machine.LeafSrc.Insts.CoreCmpPartialEqLeafSrc
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::StructuralPartialEq for lux_verified_core::state_machine::LeafSrc}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1019:22-1019:31 -/
+@[reducible]
+def state_machine.LeafSrc.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq state_machine.LeafSrc := {
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::LeafSrc}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1019:33-1019:35 -/
+@[reducible]
+impl_def state_machine.LeafSrc.Insts.CoreCmpEq : core.cmp.Eq
+  state_machine.LeafSrc := {
+  partialEqInst := state_machine.LeafSrc.Insts.CoreCmpPartialEqLeafSrc
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    state_machine.LeafSrc.Insts.CoreCmpEq
+}
+
+/-- [lux_verified_core::state_machine::ps_contributions]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1032:12-1035:13
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.ps_contributions_loop0.body
+  (nb : Std.Usize) (out : alloc.vec.Vec (Std.Usize × state_machine.LeafSrc))
+  (b : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.Usize × state_machine.LeafSrc)) ×
+    Std.Usize) (alloc.vec.Vec (Std.Usize × state_machine.LeafSrc)))
+  := do
+  if b < nb
+  then
+    let out1 ← alloc.vec.Vec.push out (b, state_machine.LeafSrc.Summary)
+    let b1 ← b + 1#usize
+    ok (cont (out1, b1))
+  else ok (done out)
+
+/-- [lux_verified_core::state_machine::ps_contributions]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1032:12-1035:13
+    Visibility: public -/
+@[rust_loop]
+def state_machine.ps_contributions_loop0
+  (nb : Std.Usize) (out : alloc.vec.Vec (Std.Usize × state_machine.LeafSrc))
+  (b : Std.Usize) :
+  Result (alloc.vec.Vec (Std.Usize × state_machine.LeafSrc))
+  := do
+  loop
+    (fun (out1, b1) => state_machine.ps_contributions_loop0.body nb out1 b1)
+    (out, b)
+
+/-- [lux_verified_core::state_machine::ps_contributions]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1046:12-1049:13
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.ps_contributions_loop1.body
+  (sel : alloc.vec.Vec Std.Usize)
+  (out : alloc.vec.Vec (Std.Usize × state_machine.LeafSrc)) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.Usize × state_machine.LeafSrc)) ×
+    Std.Usize) (alloc.vec.Vec (Std.Usize × state_machine.LeafSrc)))
+  := do
+  let i1 := alloc.vec.Vec.len sel
+  if i < i1
+  then
+    let i2 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize) sel
+        i
+    let out1 ← alloc.vec.Vec.push out (i2, state_machine.LeafSrc.Raw)
+    let i3 ← i + 1#usize
+    ok (cont (out1, i3))
+  else ok (done out)
+
+/-- [lux_verified_core::state_machine::ps_contributions]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1046:12-1049:13
+    Visibility: public -/
+@[rust_loop]
+def state_machine.ps_contributions_loop1
+  (sel : alloc.vec.Vec Std.Usize)
+  (out : alloc.vec.Vec (Std.Usize × state_machine.LeafSrc)) (i : Std.Usize) :
+  Result (alloc.vec.Vec (Std.Usize × state_machine.LeafSrc))
+  := do
+  loop
+    (fun (out1, i1) => state_machine.ps_contributions_loop1.body sel out1 i1)
+    (out, i)
+
+/-- [lux_verified_core::state_machine::ps_contributions]: loop body 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1052:16-1057:17
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.ps_contributions_loop2.body
+  (sel : alloc.vec.Vec Std.Usize) (nb : Std.Usize)
+  (out : alloc.vec.Vec (Std.Usize × state_machine.LeafSrc)) (b : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.Usize × state_machine.LeafSrc)) ×
+    Std.Usize) (alloc.vec.Vec (Std.Usize × state_machine.LeafSrc)))
+  := do
+  if b < nb
+  then
+    let s := alloc.vec.Vec.deref sel
+    let b1 ← state_machine.contains_usize s b
+    let out1 ←
+      if b1
+      then ok out
+      else alloc.vec.Vec.push out (b, state_machine.LeafSrc.Summary)
+    let b2 ← b + 1#usize
+    ok (cont (out1, b2))
+  else ok (done out)
+
+/-- [lux_verified_core::state_machine::ps_contributions]: loop 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1052:16-1057:17
+    Visibility: public -/
+@[rust_loop]
+def state_machine.ps_contributions_loop2
+  (sel : alloc.vec.Vec Std.Usize) (nb : Std.Usize)
+  (out : alloc.vec.Vec (Std.Usize × state_machine.LeafSrc)) (b : Std.Usize) :
+  Result (alloc.vec.Vec (Std.Usize × state_machine.LeafSrc))
+  := do
+  loop
+    (fun (out1, b1) => state_machine.ps_contributions_loop2.body sel nb out1
+      b1)
+    (out, b)
+
+/-- [lux_verified_core::state_machine::ps_contributions]: loop body 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1039:12-1042:13
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.ps_contributions_loop3.body
+  (nb : Std.Usize) (out : alloc.vec.Vec (Std.Usize × state_machine.LeafSrc))
+  (b : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.Usize × state_machine.LeafSrc)) ×
+    Std.Usize) (alloc.vec.Vec (Std.Usize × state_machine.LeafSrc)))
+  := do
+  if b < nb
+  then
+    let out1 ← alloc.vec.Vec.push out (b, state_machine.LeafSrc.Raw)
+    let b1 ← b + 1#usize
+    ok (cont (out1, b1))
+  else ok (done out)
+
+/-- [lux_verified_core::state_machine::ps_contributions]: loop 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1039:12-1042:13
+    Visibility: public -/
+@[rust_loop]
+def state_machine.ps_contributions_loop3
+  (nb : Std.Usize) (out : alloc.vec.Vec (Std.Usize × state_machine.LeafSrc))
+  (b : Std.Usize) :
+  Result (alloc.vec.Vec (Std.Usize × state_machine.LeafSrc))
+  := do
+  loop
+    (fun (out1, b1) => state_machine.ps_contributions_loop3.body nb out1 b1)
+    (out, b)
+
+/-- [lux_verified_core::state_machine::ps_contributions]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1027:0-1062:1
+    Visibility: public -/
+def state_machine.ps_contributions
+  (br : state_machine.PsBranch) (bg : state_machine.BgMode) (nb : Std.Usize) :
+  Result (alloc.vec.Vec (Std.Usize × state_machine.LeafSrc))
+  := do
+  match br with
+  | state_machine.PsBranch.PureMerged =>
+    state_machine.ps_contributions_loop0 nb (alloc.vec.Vec.new (Std.Usize ×
+      state_machine.LeafSrc)) 0#usize
+  | state_machine.PsBranch.Sparse sel =>
+    let out ←
+      state_machine.ps_contributions_loop1 sel (alloc.vec.Vec.new (Std.Usize ×
+        state_machine.LeafSrc)) 0#usize
+    let b ←
+      core.cmp.PartialEq.ne.trait_default
+        state_machine.BgMode.Insts.CoreCmpPartialEqBgMode bg
+        state_machine.BgMode.None
+    if b
+    then state_machine.ps_contributions_loop2 sel nb out 0#usize
+    else ok out
+  | state_machine.PsBranch.Dense =>
+    state_machine.ps_contributions_loop3 nb (alloc.vec.Vec.new (Std.Usize ×
+      state_machine.LeafSrc)) 0#usize
+
+/-- [lux_verified_core::state_machine::ps_is_dual]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1065:0-1067:1
+    Visibility: public -/
+def state_machine.ps_is_dual
+  (dual : Bool) (block_size : Std.U64) : Result Bool := do
+  if dual
+  then ok (block_size >= 2#u64)
+  else ok false
+
+/-- [lux_verified_core::state_machine::ps_slots_per_block]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1070:0-1076:1
+    Visibility: public -/
+def state_machine.ps_slots_per_block
+  (dual : Bool) (block_size : Std.U64) : Result Std.U64 := do
+  let b ← state_machine.ps_is_dual dual block_size
+  if b
+  then ok 2#u64
+  else ok 1#u64
+
+/-- [lux_verified_core::state_machine::ps_bg_mass]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1079:0-1089:1
+    Visibility: public -/
+def state_machine.ps_bg_mass
+  (dual : Bool) (block_size : Std.U64) : Result Std.U64 := do
+  let b ← state_machine.ps_is_dual dual block_size
+  if b
+  then if block_size > 1#u64
+       then block_size - 1#u64
+       else ok 1#u64
+  else ok block_size
+
+/-- [lux_verified_core::state_machine::ps_peak_mass]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1092:0-1098:1
+    Visibility: public -/
+def state_machine.ps_peak_mass
+  (dual : Bool) (block_size : Std.U64) : Result Std.U64 := do
+  let b ← state_machine.ps_is_dual dual block_size
+  if b
+  then ok 1#u64
+  else ok 0#u64
+
+/-- [lux_verified_core::state_machine::ps_tile_blocks]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1101:0-1107:1
+    Visibility: public -/
+def state_machine.ps_tile_blocks
+  (block_size : Std.U64) : Result (Option Std.U64) := do
+  if block_size = 0#u64
+  then ok none
+  else
+    let i ← 4096#u64 / block_size
+    let i1 ← state_machine.max_u64 64#u64 i
+    ok (some i1)
+
+/-- [lux_verified_core::state_machine::MtpState]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1114:0-1118:1
+    Visibility: public -/
+structure state_machine.MtpState where
+  cap : Std.Usize
+  kv_len : Std.Usize
+  valid : alloc.vec.Vec Bool
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::MtpState}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1112:9-1112:14
+    Visibility: public -/
+def state_machine.MtpState.Insts.CoreCloneClone.clone
+  (self : state_machine.MtpState) : Result state_machine.MtpState := do
+  let i ← lift (core.clone.impls.CloneUsize.clone self.cap)
+  let i1 ← lift (core.clone.impls.CloneUsize.clone self.kv_len)
+  let v ← alloc.vec.CloneVec.clone core.clone.CloneBool self.valid
+  ok { cap := i, kv_len := i1, valid := v }
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::MtpState}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1112:9-1112:14 -/
+@[reducible]
+def state_machine.MtpState.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.MtpState := {
+  clone := state_machine.MtpState.Insts.CoreCloneClone.clone
+}
+
+/-- [lux_verified_core::state_machine::MtpErr]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1123:0-1127:1
+    Visibility: public -/
+@[discriminant isize]
+inductive state_machine.MtpErr where
+| ValueError : state_machine.MtpErr
+| ZeroK : state_machine.MtpErr
+| Overflow : state_machine.MtpErr
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::MtpErr}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1121:9-1121:14
+    Visibility: public -/
+def state_machine.MtpErr.Insts.CoreCloneClone.clone
+  (self : state_machine.MtpErr) : Result state_machine.MtpErr := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::MtpErr}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1121:9-1121:14 -/
+@[reducible]
+def state_machine.MtpErr.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.MtpErr := {
+  clone := state_machine.MtpErr.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::Copy for lux_verified_core::state_machine::MtpErr}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1121:16-1121:20 -/
+@[reducible]
+def state_machine.MtpErr.Insts.CoreMarkerCopy : core.marker.Copy
+  state_machine.MtpErr := {
+  cloneInst := state_machine.MtpErr.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::MtpErr> for lux_verified_core::state_machine::MtpErr}::eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1121:22-1121:31
+    Visibility: public -/
+def state_machine.MtpErr.Insts.CoreCmpPartialEqMtpErr.eq
+  (self : state_machine.MtpErr) (other : state_machine.MtpErr) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::MtpErr> for lux_verified_core::state_machine::MtpErr}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1121:22-1121:31 -/
+@[reducible]
+impl_def state_machine.MtpErr.Insts.CoreCmpPartialEqMtpErr : core.cmp.PartialEq
+  state_machine.MtpErr state_machine.MtpErr := {
+  eq := state_machine.MtpErr.Insts.CoreCmpPartialEqMtpErr.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    state_machine.MtpErr.Insts.CoreCmpPartialEqMtpErr
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::StructuralPartialEq for lux_verified_core::state_machine::MtpErr}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1121:22-1121:31 -/
+@[reducible]
+def state_machine.MtpErr.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq state_machine.MtpErr := {
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::MtpErr}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1121:33-1121:35 -/
+@[reducible]
+impl_def state_machine.MtpErr.Insts.CoreCmpEq : core.cmp.Eq
+  state_machine.MtpErr := {
+  partialEqInst := state_machine.MtpErr.Insts.CoreCmpPartialEqMtpErr
+  assert_fields_are_eq := core.cmp.Eq.assert_fields_are_eq.default
+    state_machine.MtpErr.Insts.CoreCmpEq
+}
+
+/-- [lux_verified_core::state_machine::mtp_set_range]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1132:4-1136:5 -/
+@[rust_loop_body]
+def state_machine.mtp_set_range_loop0.body
+  (cap : Std.Usize) (valid : Slice Bool) (out : alloc.vec.Vec Bool)
+  (c : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  if c < cap
+  then
+    let i := Slice.len valid
+    let cur ← if c < i
+                then Slice.index_usize valid c
+                else ok false
+    let out1 ← alloc.vec.Vec.push out cur
+    let c1 ← c + 1#usize
+    ok (cont (out1, c1))
+  else ok (done out)
+
+/-- [lux_verified_core::state_machine::mtp_set_range]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1132:4-1136:5 -/
+@[rust_loop]
+def state_machine.mtp_set_range_loop0
+  (cap : Std.Usize) (valid : Slice Bool) (out : alloc.vec.Vec Bool)
+  (c : Std.Usize) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (out1, c1) => state_machine.mtp_set_range_loop0.body cap valid out1
+      c1)
+    (out, c)
+
+/-- [lux_verified_core::state_machine::mtp_set_range]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1141:4-1146:5 -/
+@[rust_loop_body]
+def state_machine.mtp_set_range_loop1.body
+  (cap : Std.Usize) (start : Std.Usize) (count : Std.Usize) (value : Bool)
+  (out : alloc.vec.Vec Bool) (j : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  if j < count
+  then
+    let i ← start + j
+    let slot ← i % cap
+    let (_, index_mut_back) ←
+      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Bool) out
+        slot
+    let j1 ← j + 1#usize
+    let out1 := index_mut_back value
+    ok (cont (out1, j1))
+  else ok (done out)
+
+/-- [lux_verified_core::state_machine::mtp_set_range]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1141:4-1146:5 -/
+@[rust_loop]
+def state_machine.mtp_set_range_loop1
+  (cap : Std.Usize) (start : Std.Usize) (count : Std.Usize) (value : Bool)
+  (out : alloc.vec.Vec Bool) (j : Std.Usize) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (out1, j1) => state_machine.mtp_set_range_loop1.body cap start count
+      value out1 j1)
+    (out, j)
+
+/-- [lux_verified_core::state_machine::mtp_set_range]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1129:0-1148:1 -/
+def state_machine.mtp_set_range
+  (cap : Std.Usize) (valid : Slice Bool) (start : Std.Usize)
+  (count : Std.Usize) (value : Bool) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  let out ←
+    state_machine.mtp_set_range_loop0 cap valid (alloc.vec.Vec.new Bool)
+      0#usize
+  if cap = 0#usize
+  then ok out
+  else state_machine.mtp_set_range_loop1 cap start count value out 0#usize
+
+/-- [lux_verified_core::state_machine::mtp_reset]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1154:4-1157:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.mtp_reset_loop.body
+  (cap : Std.Usize) (valid : alloc.vec.Vec Bool) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  if i < cap
+  then
+    let valid1 ← alloc.vec.Vec.push valid false
+    let i1 ← i + 1#usize
+    ok (cont (valid1, i1))
+  else ok (done valid)
+
+/-- [lux_verified_core::state_machine::mtp_reset]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1154:4-1157:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.mtp_reset_loop
+  (cap : Std.Usize) (valid : alloc.vec.Vec Bool) (i : Std.Usize) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (valid1, i1) => state_machine.mtp_reset_loop.body cap valid1 i1)
+    (valid, i)
+
+/-- [lux_verified_core::state_machine::mtp_reset]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1151:0-1163:1
+    Visibility: public -/
+def state_machine.mtp_reset
+  (cap : Std.Usize) : Result state_machine.MtpState := do
+  let valid ←
+    state_machine.mtp_reset_loop cap (alloc.vec.Vec.new Bool) 0#usize
+  ok { cap, kv_len := 0#usize, valid }
+
+/-- [lux_verified_core::state_machine::mtp_ingest]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1167:0-1184:1
+    Visibility: public -/
+def state_machine.mtp_ingest
+  (st : state_machine.MtpState) (len : Std.Usize) :
+  Result (core.result.Result state_machine.MtpState state_machine.MtpErr)
+  := do
+  if len = 0#usize
+  then
+    let ms ← state_machine.MtpState.Insts.CoreCloneClone.clone st
+    ok (core.result.Result.Ok ms)
+  else
+    let o ← state_machine.add_usize st.kv_len len
+    match o with
+    | none => ok (core.result.Result.Err state_machine.MtpErr.Overflow)
+    | some v =>
+      if v > st.cap
+      then ok (core.result.Result.Err state_machine.MtpErr.ValueError)
+      else
+        let s := alloc.vec.Vec.deref st.valid
+        let next_valid ←
+          state_machine.mtp_set_range st.cap s st.kv_len len true
+        ok (core.result.Result.Ok { st with kv_len := v, valid := next_valid })
+
+/-- [lux_verified_core::state_machine::mtp_propose]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1189:0-1225:1
+    Visibility: public -/
+def state_machine.mtp_propose
+  (fixes : state_machine.Fixes) (st : state_machine.MtpState) (k : Std.Usize)
+  (commit_step0 : Bool) :
+  Result (core.result.Result state_machine.MtpState state_machine.MtpErr)
+  := do
+  if fixes.v09_mtp_zero_commit
+  then
+    if k = 0#usize
+    then ok (core.result.Result.Err state_machine.MtpErr.ZeroK)
+    else
+      let o ← state_machine.add_usize st.kv_len k
+      match o with
+      | none => ok (core.result.Result.Err state_machine.MtpErr.Overflow)
+      | some v =>
+        if v > st.cap
+        then ok (core.result.Result.Err state_machine.MtpErr.ValueError)
+        else
+          let start ← if commit_step0
+                        then ok 1#usize
+                        else ok 0#usize
+          let s := alloc.vec.Vec.deref st.valid
+          let v1 ← state_machine.mtp_set_range st.cap s st.kv_len k true
+          let v2 ←
+            if start < k
+            then
+              do
+              let s1 := alloc.vec.Vec.deref v1
+              let i ← st.kv_len + start
+              let i1 ← k - start
+              state_machine.mtp_set_range st.cap s1 i i1 false
+            else ok v1
+          if commit_step0
+          then
+            let o1 ← state_machine.add_usize st.kv_len 1#usize
+            match o1 with
+            | none => ok (core.result.Result.Err state_machine.MtpErr.Overflow)
+            | some v3 =>
+              ok (core.result.Result.Ok { st with kv_len := v3, valid := v2 })
+          else ok (core.result.Result.Ok { st with valid := v2 })
+  else
+    let o ← state_machine.add_usize st.kv_len k
+    match o with
+    | none => ok (core.result.Result.Err state_machine.MtpErr.Overflow)
+    | some v =>
+      if v > st.cap
+      then ok (core.result.Result.Err state_machine.MtpErr.ValueError)
+      else
+        let start ← if commit_step0
+                      then ok 1#usize
+                      else ok 0#usize
+        let s := alloc.vec.Vec.deref st.valid
+        let v1 ← state_machine.mtp_set_range st.cap s st.kv_len k true
+        let v2 ←
+          if start < k
+          then
+            do
+            let s1 := alloc.vec.Vec.deref v1
+            let i ← st.kv_len + start
+            let i1 ← k - start
+            state_machine.mtp_set_range st.cap s1 i i1 false
+          else ok v1
+        if commit_step0
+        then
+          let o1 ← state_machine.add_usize st.kv_len 1#usize
+          match o1 with
+          | none => ok (core.result.Result.Err state_machine.MtpErr.Overflow)
+          | some v3 =>
+            ok (core.result.Result.Ok { st with kv_len := v3, valid := v2 })
+        else ok (core.result.Result.Ok { st with valid := v2 })
+
+/-- [lux_verified_core::state_machine::mtp_check_inv]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1234:4-1241:1
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.mtp_check_inv_loop.body
+  (i : Std.Usize) (i1 : Std.Usize) (v : alloc.vec.Vec Bool) (c : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  if c < i
+  then
+    let b ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) v c
+    if b != (c < i1)
+    then ok (done false)
+    else let c1 ← c + 1#usize
+         ok (cont c1)
+  else ok (done true)
+
+/-- [lux_verified_core::state_machine::mtp_check_inv]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1234:4-1241:1
+    Visibility: public -/
+@[rust_loop]
+def state_machine.mtp_check_inv_loop
+  (i : Std.Usize) (i1 : Std.Usize) (v : alloc.vec.Vec Bool) (c : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun c1 => state_machine.mtp_check_inv_loop.body i i1 v c1)
+    c
+
+/-- [lux_verified_core::state_machine::mtp_check_inv]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1229:0-1241:1
+    Visibility: public -/
+def state_machine.mtp_check_inv
+  (st : state_machine.MtpState) : Result Bool := do
+  if st.kv_len > st.cap
+  then ok false
+  else
+    let i := alloc.vec.Vec.len st.valid
+    if i != st.cap
+    then ok false
+    else state_machine.mtp_check_inv_loop st.cap st.kv_len st.valid 0#usize
+
+/-- [lux_verified_core::state_machine::mtp_ingest_visible]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1244:0-1256:1
+    Visibility: public -/
+def state_machine.mtp_ingest_visible
+  (st : state_machine.MtpState) (len : Std.Usize) (row : Std.Usize)
+  (col : Std.Usize) :
+  Result (Option Bool)
+  := do
+  let o ← state_machine.add_usize st.kv_len len
+  match o with
+  | none => ok none
+  | some v =>
+    if v > st.cap
+    then ok none
+    else
+      if row >= len
+      then ok none
+      else
+        if st.cap = 0#usize
+        then ok none
+        else
+          let s := alloc.vec.Vec.deref st.valid
+          let after ← state_machine.mtp_set_range st.cap s st.kv_len len true
+          let i := alloc.vec.Vec.len after
+          let col_ok ←
+            if col < i
+            then
+              alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool)
+                after col
+            else ok false
+          let i1 ← st.kv_len + row
+          let slot_i ← i1 % st.cap
+          if col_ok
+          then
+            if len <= 1#usize
+            then ok (some true)
+            else ok (some (col <= slot_i))
+          else ok (some false)
+
+/-- [lux_verified_core::state_machine::mtp_step_visible]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1259:0-1273:1
+    Visibility: public -/
+def state_machine.mtp_step_visible
+  (st : state_machine.MtpState) (step : Std.Usize) (col : Std.Usize) :
+  Result (Option Bool)
+  := do
+  let o ← state_machine.add_usize step 1#usize
+  match o with
+  | none => ok none
+  | some v =>
+    let o1 ← state_machine.add_usize st.kv_len v
+    match o1 with
+    | none => ok none
+    | some v1 =>
+      if v1 > st.cap
+      then ok none
+      else
+        let s := alloc.vec.Vec.deref st.valid
+        let after ← state_machine.mtp_set_range st.cap s st.kv_len v true
+        let i := alloc.vec.Vec.len after
+        if col < i
+        then
+          let b ←
+            alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool)
+              after col
+          ok (some b)
+        else ok (some false)
+
+/-- [lux_verified_core::state_machine::argmax_first]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1285:4-1291:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.argmax_first_loop.body
+  (row : Slice Std.I64) (best_idx : Std.Usize) (best_val : Std.I64)
+  (i : Std.Usize) :
+  Result (ControlFlow (Std.Usize × Std.I64 × Std.Usize) Std.Usize)
+  := do
+  let i1 := Slice.len row
+  if i < i1
+  then
+    let i2 ← Slice.index_usize row i
+    let (best_idx1, best_val1) ←
+      if i2 > best_val
+      then ok (i, i2)
+      else ok (best_idx, best_val)
+    let i3 ← i + 1#usize
+    ok (cont (best_idx1, best_val1, i3))
+  else ok (done best_idx)
+
+/-- [lux_verified_core::state_machine::argmax_first]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1285:4-1291:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.argmax_first_loop
+  (row : Slice Std.I64) (best_idx : Std.Usize) (best_val : Std.I64)
+  (i : Std.Usize) :
+  Result Std.Usize
+  := do
+  loop
+    (fun (best_idx1, best_val1, i1) => state_machine.argmax_first_loop.body row
+      best_idx1 best_val1 i1)
+    (best_idx, best_val, i)
+
+/-- [lux_verified_core::state_machine::argmax_first]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1278:0-1293:1
+    Visibility: public -/
+def state_machine.argmax_first (row : Slice Std.I64) : Result Std.Usize := do
+  let b ← core.slice.Slice.is_empty row
+  if b
+  then ok 0#usize
+  else
+    let best_val ← Slice.index_usize row 0#usize
+    state_machine.argmax_first_loop row 0#usize best_val 1#usize
+
+/-- [lux_verified_core::state_machine::verify_greedy]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1304:4-1314:1
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.verify_greedy_loop.body
+  (draft : Slice Std.U32) (preds : Slice Std.U32)
+  (emitted : alloc.vec.Vec Std.U32) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U32) × Std.Usize) ((alloc.vec.Vec
+    Std.U32) × Std.Usize))
+  := do
+  let i1 := Slice.len draft
+  if i < i1
+  then
+    let p ← Slice.index_usize preds i
+    let emitted1 ← alloc.vec.Vec.push emitted p
+    let i2 ← Slice.index_usize draft i
+    if p != i2
+    then ok (done (emitted1, i))
+    else let i3 ← i + 1#usize
+         ok (cont (emitted1, i3))
+  else
+    let i2 := Slice.len draft
+    let i3 ← Slice.index_usize preds i2
+    let emitted1 ← alloc.vec.Vec.push emitted i3
+    let i4 := Slice.len draft
+    ok (done (emitted1, i4))
+
+/-- [lux_verified_core::state_machine::verify_greedy]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1304:4-1314:1
+    Visibility: public -/
+@[rust_loop]
+def state_machine.verify_greedy_loop
+  (draft : Slice Std.U32) (preds : Slice Std.U32)
+  (emitted : alloc.vec.Vec Std.U32) (i : Std.Usize) :
+  Result ((alloc.vec.Vec Std.U32) × Std.Usize)
+  := do
+  loop
+    (fun (emitted1, i1) => state_machine.verify_greedy_loop.body draft preds
+      emitted1 i1)
+    (emitted, i)
+
+/-- [lux_verified_core::state_machine::verify_greedy]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1298:0-1314:1
+    Visibility: public -/
+def state_machine.verify_greedy
+  (draft : Slice Std.U32) (preds : Slice Std.U32) :
+  Result (Option ((alloc.vec.Vec Std.U32) × Std.Usize))
+  := do
+  let i := Slice.len preds
+  let i1 := Slice.len draft
+  if i <= i1
+  then ok none
+  else
+    let (v, i2) ←
+      state_machine.verify_greedy_loop draft preds (alloc.vec.Vec.new Std.U32)
+        0#usize
+    ok (some (v, i2))
+
+/-- [lux_verified_core::state_machine::cut_eos]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1320:4-1330:1
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.cut_eos_loop.body
+  (tokens : Slice Std.U32) (eos : Option Std.U32) (out : alloc.vec.Vec Std.U32)
+  (i : Std.Usize) :
+  Result (ControlFlow ((Option Std.U32) × (alloc.vec.Vec Std.U32) ×
+    Std.Usize) (alloc.vec.Vec Std.U32))
+  := do
+  let i1 := Slice.len tokens
+  if i < i1
+  then
+    let tok ← Slice.index_usize tokens i
+    let out1 ← alloc.vec.Vec.push out tok
+    match eos with
+    | none => let i2 ← i + 1#usize
+              ok (cont (none, out1, i2))
+    | some e =>
+      if tok = e
+      then ok (done out1)
+      else let i2 ← i + 1#usize
+           ok (cont (eos, out1, i2))
+  else ok (done out)
+
+/-- [lux_verified_core::state_machine::cut_eos]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1320:4-1330:1
+    Visibility: public -/
+@[rust_loop]
+def state_machine.cut_eos_loop
+  (eos : Option Std.U32) (tokens : Slice Std.U32) (out : alloc.vec.Vec Std.U32)
+  (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U32)
+  := do
+  loop
+    (fun (eos1, out1, i1) => state_machine.cut_eos_loop.body tokens eos1 out1
+      i1)
+    (eos, out, i)
+
+/-- [lux_verified_core::state_machine::cut_eos]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1317:0-1330:1
+    Visibility: public -/
+@[reducible]
+def state_machine.cut_eos
+  (eos : Option Std.U32) (tokens : Slice Std.U32) :
+  Result (alloc.vec.Vec Std.U32)
+  := do
+  state_machine.cut_eos_loop eos tokens (alloc.vec.Vec.new Std.U32) 0#usize
+
+/-- [lux_verified_core::state_machine::accept_greedy]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1335:0-1353:1
+    Visibility: public -/
+def state_machine.accept_greedy
+  (fixes : state_machine.Fixes) (eos : Option Std.U32) (draft : Slice Std.U32)
+  (preds : Slice Std.U32) :
+  Result (Option ((alloc.vec.Vec Std.U32) × Std.Usize))
+  := do
+  let o ← state_machine.verify_greedy draft preds
+  match o with
+  | none => ok none
+  | some p =>
+    let (emitted, _) := p
+    if fixes.eos_in_accepted
+    then
+      let s := alloc.vec.Vec.deref emitted
+      let cut ← state_machine.cut_eos eos s
+      let b ← alloc.vec.Vec.is_empty cut
+      if b
+      then ok (some (cut, 0#usize))
+      else
+        let i := alloc.vec.Vec.len cut
+        let acc ← i - 1#usize
+        ok (some (cut, acc))
+    else ok o
+
+/-- [lux_verified_core::state_machine::PldConfig]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1358:0-1362:1
+    Visibility: public -/
+structure state_machine.PldConfig where
+  max_ngram : Std.Usize
+  min_ngram : Std.Usize
+  draft_k : Std.Usize
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::PldConfig}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1356:9-1356:14
+    Visibility: public -/
+def state_machine.PldConfig.Insts.CoreCloneClone.clone
+  (self : state_machine.PldConfig) : Result state_machine.PldConfig := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::PldConfig}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1356:9-1356:14 -/
+@[reducible]
+def state_machine.PldConfig.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.PldConfig := {
+  clone := state_machine.PldConfig.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::Copy for lux_verified_core::state_machine::PldConfig}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1356:16-1356:20 -/
+@[reducible]
+def state_machine.PldConfig.Insts.CoreMarkerCopy : core.marker.Copy
+  state_machine.PldConfig := {
+  cloneInst := state_machine.PldConfig.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::PldConfig> for lux_verified_core::state_machine::PldConfig}::eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1356:22-1356:31
+    Visibility: public -/
+def state_machine.PldConfig.Insts.CoreCmpPartialEqPldConfig.eq
+  (self : state_machine.PldConfig) (other : state_machine.PldConfig) :
+  Result Bool
+  := do
+  if self.max_ngram = other.max_ngram
+  then
+    if self.min_ngram = other.min_ngram
+    then ok (self.draft_k = other.draft_k)
+    else ok false
+  else ok false
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::PldConfig> for lux_verified_core::state_machine::PldConfig}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1356:22-1356:31 -/
+@[reducible]
+impl_def state_machine.PldConfig.Insts.CoreCmpPartialEqPldConfig :
+  core.cmp.PartialEq state_machine.PldConfig state_machine.PldConfig := {
+  eq := state_machine.PldConfig.Insts.CoreCmpPartialEqPldConfig.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    state_machine.PldConfig.Insts.CoreCmpPartialEqPldConfig
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::StructuralPartialEq for lux_verified_core::state_machine::PldConfig}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1356:22-1356:31 -/
+@[reducible]
+def state_machine.PldConfig.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq state_machine.PldConfig := {
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::PldConfig}::assert_fields_are_eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1356:33-1356:35
+    Visibility: public -/
+def state_machine.PldConfig.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : state_machine.PldConfig) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::PldConfig}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1356:33-1356:35 -/
+@[reducible]
+def state_machine.PldConfig.Insts.CoreCmpEq : core.cmp.Eq
+  state_machine.PldConfig := {
+  partialEqInst := state_machine.PldConfig.Insts.CoreCmpPartialEqPldConfig
+  assert_fields_are_eq :=
+    state_machine.PldConfig.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [lux_verified_core::state_machine::pld_config_from_args]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1365:0-1377:1
+    Visibility: public -/
+def state_machine.pld_config_from_args
+  (max_ngram : Std.I64) (min_ngram : Std.I64) (draft_k : Std.I64) :
+  Result (Option state_machine.PldConfig)
+  := do
+  let mx ← state_machine.max_i64 1#i64 max_ngram
+  let i ← state_machine.min_i64 min_ngram mx
+  let mn ← state_machine.max_i64 1#i64 i
+  let dk ← state_machine.max_i64 1#i64 draft_k
+  let i1 ← lift (IScalar.hcast .U64 mx)
+  let i2 ← lift (UScalar.cast .U64 core.num.U32.MAX)
+  if i1 > i2
+  then ok none
+  else
+    let i3 ← lift (IScalar.hcast .U64 dk)
+    let i4 ← lift (UScalar.cast .U64 core.num.U32.MAX)
+    if i3 > i4
+    then ok none
+    else
+      let i5 ← lift (IScalar.hcast .Usize mx)
+      let i6 ← lift (IScalar.hcast .Usize mn)
+      let i7 ← lift (IScalar.hcast .Usize dk)
+      ok (some { max_ngram := i5, min_ngram := i6, draft_k := i7 })
+
+/-- [lux_verified_core::state_machine::slice_eq_u32]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1381:4-1388:1 -/
+@[rust_loop_body]
+def state_machine.slice_eq_u32_loop.body
+  (a : Slice Std.U32) (a_off : Std.Usize) (b : Slice Std.U32)
+  (b_off : Std.Usize) (len : Std.Usize) (k : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  if k < len
+  then
+    let i ← a_off + k
+    let i1 ← Slice.index_usize a i
+    let i2 ← b_off + k
+    let i3 ← Slice.index_usize b i2
+    if i1 != i3
+    then ok (done false)
+    else let k1 ← k + 1#usize
+         ok (cont k1)
+  else ok (done true)
+
+/-- [lux_verified_core::state_machine::slice_eq_u32]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1381:4-1388:1 -/
+@[rust_loop]
+def state_machine.slice_eq_u32_loop
+  (a : Slice Std.U32) (a_off : Std.Usize) (b : Slice Std.U32)
+  (b_off : Std.Usize) (len : Std.Usize) (k : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun k1 => state_machine.slice_eq_u32_loop.body a a_off b b_off len k1)
+    k
+
+/-- [lux_verified_core::state_machine::slice_eq_u32]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1379:0-1388:1 -/
+@[reducible]
+def state_machine.slice_eq_u32
+  (a : Slice Std.U32) (a_off : Std.Usize) (b : Slice Std.U32)
+  (b_off : Std.Usize) (len : Std.Usize) :
+  Result Bool
+  := do
+  state_machine.slice_eq_u32_loop a a_off b b_off len 0#usize
+
+/-- [lux_verified_core::state_machine::prompt_lookup_propose]: loop body 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1433:20-1436:21
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.prompt_lookup_propose_loop0_loop0_loop0.body
+  (corpus : Slice Std.U32) (cont_start : Std.Usize) (take : Std.Usize)
+  (out_draft : alloc.vec.Vec Std.U32) (c : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U32) × Std.Usize) (alloc.vec.Vec
+    Std.U32))
+  := do
+  if c < take
+  then
+    let i ← cont_start + c
+    let i1 ← Slice.index_usize corpus i
+    let out_draft1 ← alloc.vec.Vec.push out_draft i1
+    let c1 ← c + 1#usize
+    ok (cont (out_draft1, c1))
+  else ok (done out_draft)
+
+/-- [lux_verified_core::state_machine::prompt_lookup_propose]: loop 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1433:20-1436:21
+    Visibility: public -/
+@[rust_loop]
+def state_machine.prompt_lookup_propose_loop0_loop0_loop0
+  (corpus : Slice Std.U32) (out_draft : alloc.vec.Vec Std.U32)
+  (cont_start : Std.Usize) (take : Std.Usize) (c : Std.Usize) :
+  Result (alloc.vec.Vec Std.U32)
+  := do
+  loop
+    (fun (out_draft1, c1) =>
+      state_machine.prompt_lookup_propose_loop0_loop0_loop0.body corpus
+      cont_start take out_draft1 c1)
+    (out_draft, c)
+
+/-- [lux_verified_core::state_machine::prompt_lookup_propose]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1425:8-1442:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.prompt_lookup_propose_loop0_loop0.body
+  (corpus : Slice Std.U32) (recent : Slice Std.U32) (want : Std.Usize)
+  (n : Std.Usize) (recent_off : Std.Usize) (num_starts : Std.Usize)
+  (done1 : Bool) (out_draft : alloc.vec.Vec Std.U32) (out_n : Std.Usize)
+  (t : Std.Usize) :
+  Result (ControlFlow (Bool × (alloc.vec.Vec Std.U32) × Std.Usize ×
+    Std.Usize) (Bool × (alloc.vec.Vec Std.U32) × Std.Usize))
+  := do
+  if done1
+  then ok (done (done1, out_draft, out_n))
+  else
+    if t < num_starts
+    then
+      let i ← num_starts - 1#usize
+      let i1 ← i - t
+      let b ← state_machine.slice_eq_u32 corpus i1 recent recent_off n
+      if b
+      then
+        let cont_start ← i1 + n
+        let i2 := Slice.len corpus
+        let avail ← i2 - cont_start
+        if avail > 0#usize
+        then
+          let take ← state_machine.min_usize want avail
+          let out_draft1 ←
+            state_machine.prompt_lookup_propose_loop0_loop0_loop0 corpus
+              out_draft cont_start take 0#usize
+          let t1 ← t + 1#usize
+          ok (cont (true, out_draft1, n, t1))
+        else let t1 ← t + 1#usize
+             ok (cont (done1, out_draft, out_n, t1))
+      else let t1 ← t + 1#usize
+           ok (cont (done1, out_draft, out_n, t1))
+    else ok (done (done1, out_draft, out_n))
+
+/-- [lux_verified_core::state_machine::prompt_lookup_propose]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1425:8-1442:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.prompt_lookup_propose_loop0_loop0
+  (corpus : Slice Std.U32) (recent : Slice Std.U32) (want : Std.Usize)
+  (n : Std.Usize) (done1 : Bool) (out_draft : alloc.vec.Vec Std.U32)
+  (out_n : Std.Usize) (recent_off : Std.Usize) (num_starts : Std.Usize)
+  (t : Std.Usize) :
+  Result (Bool × (alloc.vec.Vec Std.U32) × Std.Usize)
+  := do
+  loop
+    (fun (done2, out_draft1, out_n1, t1) =>
+      state_machine.prompt_lookup_propose_loop0_loop0.body corpus recent want n
+      recent_off num_starts done2 out_draft1 out_n1 t1)
+    (done1, out_draft, out_n, t)
+
+/-- [lux_verified_core::state_machine::prompt_lookup_propose]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1421:4-1450:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.prompt_lookup_propose_loop0.body
+  (i : Std.Usize) (corpus : Slice Std.U32) (recent : Slice Std.U32)
+  (want : Std.Usize) (n : Std.Usize) (done1 : Bool)
+  (out_draft : alloc.vec.Vec Std.U32) (out_n : Std.Usize) :
+  Result (ControlFlow (Std.Usize × Bool × (alloc.vec.Vec Std.U32) ×
+    Std.Usize) ((alloc.vec.Vec Std.U32) × Std.Usize))
+  := do
+  if done1
+  then ok (done (out_draft, out_n))
+  else
+    if n >= i
+    then
+      let i1 := Slice.len recent
+      let recent_off ← i1 - n
+      let i2 := Slice.len corpus
+      let num_starts ← i2 - n
+      let (done2, out_draft1, out_n1) ←
+        state_machine.prompt_lookup_propose_loop0_loop0 corpus recent want n
+          done1 out_draft out_n recent_off num_starts 0#usize
+      if done2
+      then ok (cont (n, done2, out_draft1, out_n1))
+      else
+        if n = i
+        then ok (cont (n, true, out_draft1, out_n1))
+        else let n1 ← n - 1#usize
+             ok (cont (n1, done2, out_draft1, out_n1))
+    else ok (done (out_draft, out_n))
+
+/-- [lux_verified_core::state_machine::prompt_lookup_propose]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1421:4-1450:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.prompt_lookup_propose_loop0
+  (i : Std.Usize) (corpus : Slice Std.U32) (recent : Slice Std.U32)
+  (want : Std.Usize) (n : Std.Usize) (done1 : Bool)
+  (out_draft : alloc.vec.Vec Std.U32) (out_n : Std.Usize) :
+  Result ((alloc.vec.Vec Std.U32) × Std.Usize)
+  := do
+  loop
+    (fun (n1, done2, out_draft1, out_n1) =>
+      state_machine.prompt_lookup_propose_loop0.body i corpus recent want n1
+      done2 out_draft1 out_n1)
+    (n, done1, out_draft, out_n)
+
+/-- [lux_verified_core::state_machine::prompt_lookup_propose]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1393:0-1452:1
+    Visibility: public -/
+def state_machine.prompt_lookup_propose
+  (cfg : state_machine.PldConfig) (corpus : Slice Std.U32)
+  (recent : Slice Std.U32) (k_override : Option Std.I64) :
+  Result ((alloc.vec.Vec Std.U32) × Std.Usize)
+  := do
+  let (cfg1, want) ←
+    match k_override with
+    | none => ok (cfg, cfg.draft_k)
+    | some k =>
+      do
+      let clamped ← state_machine.max_i64 1#i64 k
+      let i ← lift (IScalar.hcast .U64 clamped)
+      let i1 ← lift (UScalar.cast .U64 core.num.U32.MAX)
+      let i2 ←
+        if i > i1
+        then ok (UScalar.cast .Usize core.num.U32.MAX)
+        else ok (IScalar.hcast .Usize clamped)
+      ok (cfg, i2)
+  let b ← core.slice.Slice.is_empty recent
+  if b
+  then ok (alloc.vec.Vec.new Std.U32, 0#usize)
+  else
+    let i := Slice.len corpus
+    if i < 2#usize
+    then ok (alloc.vec.Vec.new Std.U32, 0#usize)
+    else
+      if want = 0#usize
+      then ok (alloc.vec.Vec.new Std.U32, 0#usize)
+      else
+        let i1 := Slice.len recent
+        let i2 := Slice.len corpus
+        let i3 ← i2 - 1#usize
+        let i4 ← state_machine.min_usize i1 i3
+        let max_n ← state_machine.min_usize cfg1.max_ngram i4
+        if max_n < cfg1.min_ngram
+        then ok (alloc.vec.Vec.new Std.U32, 0#usize)
+        else
+          state_machine.prompt_lookup_propose_loop0 cfg1.min_ngram corpus
+            recent want max_n false (alloc.vec.Vec.new Std.U32) 0#usize
+
+/-- [lux_verified_core::state_machine::gqa_fold]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1458:0-1471:1
+    Visibility: public -/
+def state_machine.gqa_fold
+  (g : Std.U64) (l : Std.U64) (h : Std.U64) (i : Std.U64) :
+  Result (Option (Std.U64 × Std.U64))
+  := do
+  if g = 0#u64
+  then ok none
+  else
+    let kv ← h / g
+    let rem ← h % g
+    let o ← state_machine.mul_u64 rem l
+    match o with
+    | none => ok none
+    | some base =>
+      let o1 ← state_machine.add_u64 base i
+      match o1 with
+      | none => ok none
+      | some r => ok (some (kv, r))
+
+/-- [lux_verified_core::state_machine::gqa_unfold]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1475:0-1488:1
+    Visibility: public -/
+def state_machine.gqa_unfold
+  (g : Std.U64) (l : Std.U64) (kv : Std.U64) (r : Std.U64) :
+  Result (Option (Std.U64 × Std.U64))
+  := do
+  if l = 0#u64
+  then ok none
+  else
+    let head_off ← r / l
+    let tok_i ← r % l
+    let o ← state_machine.mul_u64 kv g
+    match o with
+    | none => ok none
+    | some base =>
+      let o1 ← state_machine.add_u64 base head_off
+      match o1 with
+      | none => ok none
+      | some h => ok (some (h, tok_i))
+
+/-- [lux_verified_core::state_machine::gqa_verify_visible]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1492:0-1509:1
+    Visibility: public -/
+def state_machine.gqa_verify_visible
+  (bias_ok : Slice Bool) (slot : Slice Std.U64) (l : Std.Usize) (i : Std.Usize)
+  (c : Std.Usize) :
+  Result (Option Bool)
+  := do
+  let i1 := Slice.len bias_ok
+  if c >= i1
+  then ok none
+  else
+    if l <= 1#usize
+    then let b ← Slice.index_usize bias_ok c
+         ok (some b)
+    else
+      let i2 := Slice.len slot
+      if i >= i2
+      then ok none
+      else
+        let b ← Slice.index_usize bias_ok c
+        if b
+        then
+          let i3 ← lift (UScalar.cast .U64 c)
+          let i4 ← Slice.index_usize slot i
+          ok (some (i3 <= i4))
+        else ok (some false)
+
+/-- [lux_verified_core::state_machine::GreedyTierAlloc]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1516:0-1520:1
+    Visibility: public -/
+structure state_machine.GreedyTierAlloc where
+  tiers : alloc.vec.Vec Std.U8
+  total_cost : Std.U64
+  total_util : Std.U64
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::GreedyTierAlloc}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1514:9-1514:14
+    Visibility: public -/
+def state_machine.GreedyTierAlloc.Insts.CoreCloneClone.clone
+  (self : state_machine.GreedyTierAlloc) :
+  Result state_machine.GreedyTierAlloc
+  := do
+  let v ← alloc.vec.CloneVec.clone core.clone.CloneU8 self.tiers
+  let i ← lift (core.clone.impls.CloneU64.clone self.total_cost)
+  let i1 ← lift (core.clone.impls.CloneU64.clone self.total_util)
+  ok { tiers := v, total_cost := i, total_util := i1 }
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::GreedyTierAlloc}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1514:9-1514:14 -/
+@[reducible]
+def state_machine.GreedyTierAlloc.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.GreedyTierAlloc := {
+  clone := state_machine.GreedyTierAlloc.Insts.CoreCloneClone.clone
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::GreedyTierAlloc> for lux_verified_core::state_machine::GreedyTierAlloc}::eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1514:16-1514:25
+    Visibility: public -/
+def state_machine.GreedyTierAlloc.Insts.CoreCmpPartialEqGreedyTierAlloc.eq
+  (self : state_machine.GreedyTierAlloc)
+  (other : state_machine.GreedyTierAlloc) :
+  Result Bool
+  := do
+  if self.total_cost = other.total_cost
+  then
+    if self.total_util = other.total_util
+    then
+      alloc.vec.partial_eq.PartialEqVec.eq core.cmp.PartialEqU8 self.tiers
+        other.tiers
+    else ok false
+  else ok false
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::GreedyTierAlloc> for lux_verified_core::state_machine::GreedyTierAlloc}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1514:16-1514:25 -/
+@[reducible]
+impl_def state_machine.GreedyTierAlloc.Insts.CoreCmpPartialEqGreedyTierAlloc :
+  core.cmp.PartialEq state_machine.GreedyTierAlloc
+  state_machine.GreedyTierAlloc := {
+  eq := state_machine.GreedyTierAlloc.Insts.CoreCmpPartialEqGreedyTierAlloc.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    state_machine.GreedyTierAlloc.Insts.CoreCmpPartialEqGreedyTierAlloc
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::StructuralPartialEq for lux_verified_core::state_machine::GreedyTierAlloc}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1514:16-1514:25 -/
+@[reducible]
+def state_machine.GreedyTierAlloc.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq state_machine.GreedyTierAlloc := {
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::GreedyTierAlloc}::assert_fields_are_eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1514:27-1514:29
+    Visibility: public -/
+def state_machine.GreedyTierAlloc.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : state_machine.GreedyTierAlloc) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::GreedyTierAlloc}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1514:27-1514:29 -/
+@[reducible]
+def state_machine.GreedyTierAlloc.Insts.CoreCmpEq : core.cmp.Eq
+  state_machine.GreedyTierAlloc := {
+  partialEqInst :=
+    state_machine.GreedyTierAlloc.Insts.CoreCmpPartialEqGreedyTierAlloc
+  assert_fields_are_eq :=
+    state_machine.GreedyTierAlloc.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [lux_verified_core::state_machine::gwf_ratio_gt]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1522:0-1532:1 -/
+def state_machine.gwf_ratio_gt
+  (num_a : Std.U64) (den_a : Std.U64) (num_b : Std.U64) (den_b : Std.U64) :
+  Result (Option Bool)
+  := do
+  let o ← state_machine.mul_u64 num_a den_b
+  match o with
+  | none => ok none
+  | some v =>
+    let o1 ← state_machine.mul_u64 num_b den_a
+    match o1 with
+    | none => ok none
+    | some v1 => ok (some (v > v1))
+
+/-- [lux_verified_core::state_machine::gwf_pick_best]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1537:4-1543:5 -/
+@[rust_loop_body]
+def state_machine.gwf_pick_best_loop0.body
+  (used : Slice Bool) (first : Std.Usize) (found_first : Bool) :
+  Result (ControlFlow (Std.Usize × Bool) (Std.Usize × Bool))
+  := do
+  if found_first
+  then ok (done (first, found_first))
+  else
+    let i := Slice.len used
+    if first < i
+    then
+      let b ← Slice.index_usize used first
+      if b
+      then let first1 ← first + 1#usize
+           ok (cont (first1, found_first))
+      else ok (cont (first, true))
+    else ok (done (first, found_first))
+
+/-- [lux_verified_core::state_machine::gwf_pick_best]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1537:4-1543:5 -/
+@[rust_loop]
+def state_machine.gwf_pick_best_loop0
+  (used : Slice Bool) (first : Std.Usize) (found_first : Bool) :
+  Result (Std.Usize × Bool)
+  := do
+  loop
+    (fun (first1, found_first1) => state_machine.gwf_pick_best_loop0.body used
+      first1 found_first1)
+    (first, found_first)
+
+/-- [lux_verified_core::state_machine::gwf_pick_best]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1550:4-1562:5 -/
+@[rust_loop_body]
+def state_machine.gwf_pick_best_loop1.body
+  (cand_num : Slice Std.U64) (cand_den : Slice Std.U64) (used : Slice Bool)
+  (best : Std.Usize) (ok1 : Bool) (q : Std.Usize) :
+  Result (ControlFlow (Std.Usize × Bool × Std.Usize) (Std.Usize × Bool))
+  := do
+  if ok1
+  then
+    let i := Slice.len used
+    if q < i
+    then
+      let b ← Slice.index_usize used q
+      let (best1, ok2) ←
+        if b
+        then ok (best, ok1)
+        else
+          do
+          let i1 ← Slice.index_usize cand_num q
+          let i2 ← Slice.index_usize cand_den q
+          let i3 ← Slice.index_usize cand_num best
+          let i4 ← Slice.index_usize cand_den best
+          let o ← state_machine.gwf_ratio_gt i1 i2 i3 i4
+          match o with
+          | none => ok (best, false)
+          | some gt => let i5 ← if gt
+                                  then ok q
+                                  else ok best
+                       ok (i5, ok1)
+      let q1 ← q + 1#usize
+      ok (cont (best1, ok2, q1))
+    else ok (done (best, ok1))
+  else ok (done (best, ok1))
+
+/-- [lux_verified_core::state_machine::gwf_pick_best]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1550:4-1562:5 -/
+@[rust_loop]
+def state_machine.gwf_pick_best_loop1
+  (cand_num : Slice Std.U64) (cand_den : Slice Std.U64) (used : Slice Bool)
+  (best : Std.Usize) (ok1 : Bool) (q : Std.Usize) :
+  Result (Std.Usize × Bool)
+  := do
+  loop
+    (fun (best1, ok2, q1) => state_machine.gwf_pick_best_loop1.body cand_num
+      cand_den used best1 ok2 q1)
+    (best, ok1, q)
+
+/-- [lux_verified_core::state_machine::gwf_pick_best]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1534:0-1568:1 -/
+def state_machine.gwf_pick_best
+  (cand_num : Slice Std.U64) (cand_den : Slice Std.U64) (used : Slice Bool) :
+  Result (Option (Option Std.Usize))
+  := do
+  let (first, found_first) ←
+    state_machine.gwf_pick_best_loop0 used 0#usize false
+  if found_first
+  then
+    let q ← first + 1#usize
+    let (best, ok1) ←
+      state_machine.gwf_pick_best_loop1 cand_num cand_den used first true q
+    if ok1
+    then ok (some (some best))
+    else ok none
+  else ok (some none)
+
+/-- [lux_verified_core::state_machine::gwf_run_greedy]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1579:4-1582:5 -/
+@[rust_loop_body]
+def state_machine.gwf_run_greedy_loop0.body
+  (n : Std.Usize) (tiers : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U8) × Std.Usize) (alloc.vec.Vec
+    Std.U8))
+  := do
+  if i < n
+  then
+    let tiers1 ← alloc.vec.Vec.push tiers 3#u8
+    let i1 ← i + 1#usize
+    ok (cont (tiers1, i1))
+  else ok (done tiers)
+
+/-- [lux_verified_core::state_machine::gwf_run_greedy]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1579:4-1582:5 -/
+@[rust_loop]
+def state_machine.gwf_run_greedy_loop0
+  (n : Std.Usize) (tiers : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  loop
+    (fun (tiers1, i1) => state_machine.gwf_run_greedy_loop0.body n tiers1 i1)
+    (tiers, i)
+
+/-- [lux_verified_core::state_machine::gwf_run_greedy]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1592:4-1603:5 -/
+@[rust_loop_body]
+def state_machine.gwf_run_greedy_loop1.body
+  (scores : Slice Std.U64) (dc : Array Std.U64 3#usize)
+  (dg : Array Std.U64 3#usize) (n : Std.Usize) (total_cands : Std.Usize)
+  (cand_num : alloc.vec.Vec Std.U64) (cand_den : alloc.vec.Vec Std.U64)
+  (ok1 : Bool) (p : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U64) × (alloc.vec.Vec Std.U64) ×
+    Bool × Std.Usize) ((alloc.vec.Vec Std.U64) × (alloc.vec.Vec Std.U64) ×
+    Bool))
+  := do
+  if ok1
+  then
+    if p < total_cands
+    then
+      let step ← p / n
+      let idx ← p % n
+      let i ← Slice.index_usize scores idx
+      let i1 ← Array.index_usize dg step
+      let o ← state_machine.mul_u64 i i1
+      let (cand_num1, cand_den1, ok2) ←
+        match o with
+        | none => ok (cand_num, cand_den, false)
+        | some num =>
+          do
+          let cand_num2 ← alloc.vec.Vec.push cand_num num
+          let i2 ← Array.index_usize dc step
+          let cand_den2 ← alloc.vec.Vec.push cand_den i2
+          ok (cand_num2, cand_den2, ok1)
+      let p1 ← p + 1#usize
+      ok (cont (cand_num1, cand_den1, ok2, p1))
+    else ok (done (cand_num, cand_den, ok1))
+  else ok (done (cand_num, cand_den, ok1))
+
+/-- [lux_verified_core::state_machine::gwf_run_greedy]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1592:4-1603:5 -/
+@[rust_loop]
+def state_machine.gwf_run_greedy_loop1
+  (scores : Slice Std.U64) (dc : Array Std.U64 3#usize)
+  (dg : Array Std.U64 3#usize) (n : Std.Usize) (total_cands : Std.Usize)
+  (cand_num : alloc.vec.Vec Std.U64) (cand_den : alloc.vec.Vec Std.U64)
+  (ok1 : Bool) (p : Std.Usize) :
+  Result ((alloc.vec.Vec Std.U64) × (alloc.vec.Vec Std.U64) × Bool)
+  := do
+  loop
+    (fun (cand_num1, cand_den1, ok2, p1) =>
+      state_machine.gwf_run_greedy_loop1.body scores dc dg n total_cands
+      cand_num1 cand_den1 ok2 p1)
+    (cand_num, cand_den, ok1, p)
+
+/-- [lux_verified_core::state_machine::gwf_run_greedy]: loop body 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1610:4-1613:5 -/
+@[rust_loop_body]
+def state_machine.gwf_run_greedy_loop2.body
+  (total_cands : Std.Usize) (used : alloc.vec.Vec Bool) (u : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  if u < total_cands
+  then
+    let used1 ← alloc.vec.Vec.push used false
+    let u1 ← u + 1#usize
+    ok (cont (used1, u1))
+  else ok (done used)
+
+/-- [lux_verified_core::state_machine::gwf_run_greedy]: loop 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1610:4-1613:5 -/
+@[rust_loop]
+def state_machine.gwf_run_greedy_loop2
+  (total_cands : Std.Usize) (used : alloc.vec.Vec Bool) (u : Std.Usize) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (used1, u1) => state_machine.gwf_run_greedy_loop2.body total_cands
+      used1 u1)
+    (used, u)
+
+/-- [lux_verified_core::state_machine::gwf_run_greedy]: loop body 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1617:4-1633:5 -/
+@[rust_loop_body]
+def state_machine.gwf_run_greedy_loop3.body
+  (dc : Array Std.U64 3#usize) (n : Std.Usize) (total_cands : Std.Usize)
+  (cand_num : alloc.vec.Vec Std.U64) (cand_den : alloc.vec.Vec Std.U64)
+  (tiers : alloc.vec.Vec Std.U8) (ok1 : Bool) (used : alloc.vec.Vec Bool)
+  (rem_budget : Std.U64) (done1 : Bool) (round : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U8) × Bool × (alloc.vec.Vec Bool)
+    × Std.U64 × Bool × Std.Usize) ((alloc.vec.Vec Std.U8) × Bool))
+  := do
+  if ok1
+  then
+    if done1
+    then ok (done (tiers, ok1))
+    else
+      if round < total_cands
+      then
+        let s := alloc.vec.Vec.deref cand_num
+        let s1 := alloc.vec.Vec.deref cand_den
+        let s2 := alloc.vec.Vec.deref used
+        let o ← state_machine.gwf_pick_best s s1 s2
+        let (tiers1, ok2, used1, rem_budget1, done2) ←
+          match o with
+          | none => ok (tiers, false, used, rem_budget, done1)
+          | some o1 =>
+            do
+            let (v, v1, i, b) ←
+              match o1 with
+              | none => ok (tiers, used, rem_budget, true)
+              | some b1 =>
+                do
+                let (_, index_mut_back) ←
+                  alloc.vec.Vec.index_mut
+                    (core.slice.index.SliceIndexUsizeSlice Bool) used b1
+                let step ← b1 / n
+                let idx ← b1 % n
+                let delta_c ← Array.index_usize dc step
+                let (v2, v3, i1) ←
+                  if delta_c <= rem_budget
+                  then
+                    do
+                    let i2 ← 2#usize - step
+                    let (_, index_mut_back1) ←
+                      alloc.vec.Vec.index_mut
+                        (core.slice.index.SliceIndexUsizeSlice Std.U8) tiers
+                        idx
+                    let i3 ← lift (UScalar.cast .U8 i2)
+                    let rem_budget2 ← rem_budget - delta_c
+                    let tiers2 := index_mut_back1 i3
+                    let used2 := index_mut_back true
+                    ok (tiers2, used2, rem_budget2)
+                  else
+                    let used2 := index_mut_back true
+                    ok (tiers, used2, rem_budget)
+                ok (v2, v3, i1, done1)
+            ok (v, ok1, v1, i, b)
+        let round1 ← round + 1#usize
+        ok (cont (tiers1, ok2, used1, rem_budget1, done2, round1))
+      else ok (done (tiers, ok1))
+  else ok (done (tiers, ok1))
+
+/-- [lux_verified_core::state_machine::gwf_run_greedy]: loop 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1617:4-1633:5 -/
+@[rust_loop]
+def state_machine.gwf_run_greedy_loop3
+  (dc : Array Std.U64 3#usize) (n : Std.Usize) (tiers : alloc.vec.Vec Std.U8)
+  (total_cands : Std.Usize) (cand_num : alloc.vec.Vec Std.U64)
+  (cand_den : alloc.vec.Vec Std.U64) (ok1 : Bool) (used : alloc.vec.Vec Bool)
+  (rem_budget : Std.U64) (done1 : Bool) (round : Std.Usize) :
+  Result ((alloc.vec.Vec Std.U8) × Bool)
+  := do
+  loop
+    (fun (tiers1, ok2, used1, rem_budget1, done2, round1) =>
+      state_machine.gwf_run_greedy_loop3.body dc n total_cands cand_num
+      cand_den tiers1 ok2 used1 rem_budget1 done2 round1)
+    (tiers, ok1, used, rem_budget, done1, round)
+
+/-- [lux_verified_core::state_machine::gwf_run_greedy]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1570:0-1639:1 -/
+def state_machine.gwf_run_greedy
+  (scores : Slice Std.U64) (rem_init : Std.U64) (dc : Array Std.U64 3#usize)
+  (dg : Array Std.U64 3#usize) :
+  Result (Option (alloc.vec.Vec Std.U8))
+  := do
+  let n := Slice.len scores
+  let tiers ←
+    state_machine.gwf_run_greedy_loop0 n (alloc.vec.Vec.new Std.U8) 0#usize
+  let o ← state_machine.mul_usize 3#usize n
+  match o with
+  | none => ok none
+  | some v =>
+    let (cand_num, cand_den, ok1) ←
+      state_machine.gwf_run_greedy_loop1 scores dc dg n v (alloc.vec.Vec.new
+        Std.U64) (alloc.vec.Vec.new Std.U64) true 0#usize
+    if ok1
+    then
+      let used ←
+        state_machine.gwf_run_greedy_loop2 v (alloc.vec.Vec.new Bool) 0#usize
+      let (tiers1, ok2) ←
+        state_machine.gwf_run_greedy_loop3 dc n tiers v cand_num cand_den ok1
+          used rem_init false 0#usize
+      if ok2
+      then ok (some tiers1)
+      else ok none
+    else ok none
+
+/-- [lux_verified_core::state_machine::gwf_sum_totals]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1651:4-1667:5 -/
+@[rust_loop_body]
+def state_machine.gwf_sum_totals_loop.body
+  (scores : Slice Std.U64) (tiers : Slice Std.U8)
+  (costs : Array Std.U64 4#usize) (utils : Array Std.U64 4#usize)
+  (total_cost : Std.U64) (total_util : Std.U64) (ok1 : Bool) (i : Std.Usize) :
+  Result (ControlFlow (Std.U64 × Std.U64 × Bool × Std.Usize) (Std.U64 ×
+    Std.U64 × Bool))
+  := do
+  if ok1
+  then
+    let i1 := Slice.len scores
+    if i < i1
+    then
+      let i2 ← Slice.index_usize tiers i
+      let t ← lift (UScalar.cast .Usize i2)
+      let i3 ← Array.index_usize costs t
+      let o ← state_machine.add_u64 total_cost i3
+      let (total_cost1, total_util1, ok2) ←
+        match o with
+        | none => ok (total_cost, total_util, false)
+        | some c_next =>
+          do
+          let i4 ← Slice.index_usize scores i
+          let i5 ← Array.index_usize utils t
+          let o1 ← state_machine.mul_u64 i4 i5
+          match o1 with
+          | none => ok (total_cost, total_util, false)
+          | some u_term =>
+            let o2 ← state_machine.add_u64 total_util u_term
+            match o2 with
+            | none => ok (total_cost, total_util, false)
+            | some u_next => ok (c_next, u_next, ok1)
+      let i4 ← i + 1#usize
+      ok (cont (total_cost1, total_util1, ok2, i4))
+    else ok (done (total_cost, total_util, ok1))
+  else ok (done (total_cost, total_util, ok1))
+
+/-- [lux_verified_core::state_machine::gwf_sum_totals]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1651:4-1667:5 -/
+@[rust_loop]
+def state_machine.gwf_sum_totals_loop
+  (scores : Slice Std.U64) (tiers : Slice Std.U8)
+  (costs : Array Std.U64 4#usize) (utils : Array Std.U64 4#usize)
+  (total_cost : Std.U64) (total_util : Std.U64) (ok1 : Bool) (i : Std.Usize) :
+  Result (Std.U64 × Std.U64 × Bool)
+  := do
+  loop
+    (fun (total_cost1, total_util1, ok2, i1) =>
+      state_machine.gwf_sum_totals_loop.body scores tiers costs utils
+      total_cost1 total_util1 ok2 i1)
+    (total_cost, total_util, ok1, i)
+
+/-- [lux_verified_core::state_machine::gwf_sum_totals]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1641:0-1673:1 -/
+def state_machine.gwf_sum_totals
+  (scores : Slice Std.U64) (tiers : Slice Std.U8)
+  (costs : Array Std.U64 4#usize) (utils : Array Std.U64 4#usize) :
+  Result (Option (Std.U64 × Std.U64))
+  := do
+  let (total_cost, total_util, ok1) ←
+    state_machine.gwf_sum_totals_loop scores tiers costs utils 0#u64 0#u64 true
+      0#usize
+  if ok1
+  then ok (some (total_cost, total_util))
+  else ok none
+
+/-- [lux_verified_core::state_machine::greedy_water_filling]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1750:8-1753:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.greedy_water_filling_loop0.body
+  (n : Std.Usize) (t_vec : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U8) × Std.Usize) (alloc.vec.Vec
+    Std.U8))
+  := do
+  if i < n
+  then
+    let t_vec1 ← alloc.vec.Vec.push t_vec 3#u8
+    let i1 ← i + 1#usize
+    ok (cont (t_vec1, i1))
+  else ok (done t_vec)
+
+/-- [lux_verified_core::state_machine::greedy_water_filling]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1750:8-1753:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.greedy_water_filling_loop0
+  (n : Std.Usize) (t_vec : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  loop
+    (fun (t_vec1, i1) => state_machine.greedy_water_filling_loop0.body n t_vec1
+      i1)
+    (t_vec, i)
+
+/-- [lux_verified_core::state_machine::greedy_water_filling]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1758:8-1761:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.greedy_water_filling_loop1.body
+  (n : Std.Usize) (t_vec : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U8) × Std.Usize) (alloc.vec.Vec
+    Std.U8))
+  := do
+  if i < n
+  then
+    let t_vec1 ← alloc.vec.Vec.push t_vec 0#u8
+    let i1 ← i + 1#usize
+    ok (cont (t_vec1, i1))
+  else ok (done t_vec)
+
+/-- [lux_verified_core::state_machine::greedy_water_filling]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1758:8-1761:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.greedy_water_filling_loop1
+  (n : Std.Usize) (t_vec : alloc.vec.Vec Std.U8) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.U8)
+  := do
+  loop
+    (fun (t_vec1, i1) => state_machine.greedy_water_filling_loop1.body n t_vec1
+      i1)
+    (t_vec, i)
+
+/-- [lux_verified_core::state_machine::greedy_water_filling]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1681:0-1780:1
+    Visibility: public -/
+def state_machine.greedy_water_filling
+  (scores : Slice Std.U64) (budget : Std.U64) (costs : Array Std.U64 4#usize)
+  (utils : Array Std.U64 4#usize) (beta_zero : Bool) :
+  Result (Option state_machine.GreedyTierAlloc)
+  := do
+  let i ← Array.index_usize costs 1#usize
+  let i1 ← Array.index_usize costs 0#usize
+  if i < i1
+  then
+    let i2 ← Array.index_usize costs 2#usize
+    if i2 < i
+    then
+      let i3 ← Array.index_usize costs 3#usize
+      if i3 < i2
+      then
+        if i3 > 0#u64
+        then
+          let i4 ← Array.index_usize utils 1#usize
+          let i5 ← Array.index_usize utils 0#usize
+          if i4 < i5
+          then
+            let i6 ← Array.index_usize utils 2#usize
+            if i6 < i4
+            then
+              let i7 ← Array.index_usize utils 3#usize
+              if i7 < i6
+              then
+                let i8 ← i2 - i3
+                let i9 ← i - i2
+                let i10 ← i1 - i
+                let i11 ← i6 - i7
+                let i12 ← i4 - i6
+                let i13 ← i5 - i4
+                let i14 ←
+                  Array.index_usize (Array.make 3#usize [ i11, i12, i13 ])
+                    0#usize
+                let i15 ←
+                  Array.index_usize (Array.make 3#usize [ i8, i9, i10 ])
+                    1#usize
+                let o ← state_machine.mul_u64 i14 i15
+                match o with
+                | none => ok none
+                | some v =>
+                  let i16 ←
+                    Array.index_usize (Array.make 3#usize [ i11, i12, i13 ])
+                      1#usize
+                  let i17 ←
+                    Array.index_usize (Array.make 3#usize [ i8, i9, i10 ])
+                      0#usize
+                  let o1 ← state_machine.mul_u64 i16 i17
+                  match o1 with
+                  | none => ok none
+                  | some v1 =>
+                    let i18 ←
+                      Array.index_usize (Array.make 3#usize [ i8, i9, i10 ])
+                        2#usize
+                    let o2 ← state_machine.mul_u64 i16 i18
+                    match o2 with
+                    | none => ok none
+                    | some v2 =>
+                      let i19 ←
+                        Array.index_usize
+                          (Array.make 3#usize [ i11, i12, i13 ]) 2#usize
+                      let o3 ← state_machine.mul_u64 i19 i15
+                      match o3 with
+                      | none => ok none
+                      | some v3 =>
+                        if v > v1
+                        then
+                          if v2 > v3
+                          then
+                            let n := Slice.len scores
+                            if n = 0#usize
+                            then
+                              ok (some
+                                {
+                                  tiers := (alloc.vec.Vec.new Std.U8),
+                                  total_cost := 0#u64,
+                                  total_util := 0#u64
+                                })
+                            else
+                              let n_u64 ← lift (UScalar.cast .U64 n)
+                              let o4 ← state_machine.mul_u64 n_u64 i3
+                              match o4 with
+                              | none => ok none
+                              | some v4 =>
+                                let o5 ← state_machine.mul_u64 n_u64 i1
+                                match o5 with
+                                | none => ok none
+                                | some v5 =>
+                                  if budget <= v4
+                                  then
+                                    let tiers ←
+                                      state_machine.greedy_water_filling_loop0
+                                        n (alloc.vec.Vec.new Std.U8) 0#usize
+                                    let s := alloc.vec.Vec.deref tiers
+                                    let o6 ←
+                                      state_machine.gwf_sum_totals scores s
+                                        costs utils
+                                    match o6 with
+                                    | none => ok none
+                                    | some v6 =>
+                                      let (total_cost, total_util) := v6
+                                      ok (some
+                                        { tiers, total_cost, total_util })
+                                  else
+                                    if budget >= v5
+                                    then
+                                      if beta_zero
+                                      then
+                                        let tiers ←
+                                          state_machine.greedy_water_filling_loop1
+                                            n (alloc.vec.Vec.new Std.U8)
+                                            0#usize
+                                        let s := alloc.vec.Vec.deref tiers
+                                        let o6 ←
+                                          state_machine.gwf_sum_totals scores s
+                                            costs utils
+                                        match o6 with
+                                        | none => ok none
+                                        | some v6 =>
+                                          let (total_cost, total_util) := v6
+                                          ok (some
+                                            { tiers, total_cost, total_util })
+                                      else
+                                        let i20 ← budget - v4
+                                        let o6 ←
+                                          state_machine.gwf_run_greedy scores
+                                            i20
+                                            (Array.make 3#usize [
+                                              i8, i9, i10
+                                              ])
+                                            (Array.make 3#usize [
+                                              i11, i12, i13
+                                              ])
+                                        match o6 with
+                                        | none => ok none
+                                        | some v6 =>
+                                          let s := alloc.vec.Vec.deref v6
+                                          let o7 ←
+                                            state_machine.gwf_sum_totals scores
+                                              s costs utils
+                                          match o7 with
+                                          | none => ok none
+                                          | some v7 =>
+                                            let (total_cost, total_util) := v7
+                                            ok (some
+                                              {
+                                                tiers := v6,
+                                                total_cost,
+                                                total_util
+                                              })
+                                    else
+                                      let i20 ← budget - v4
+                                      let o6 ←
+                                        state_machine.gwf_run_greedy scores i20
+                                          (Array.make 3#usize [ i8, i9, i10 ])
+                                          (Array.make 3#usize [
+                                            i11, i12, i13
+                                            ])
+                                      match o6 with
+                                      | none => ok none
+                                      | some v6 =>
+                                        let s := alloc.vec.Vec.deref v6
+                                        let o7 ←
+                                          state_machine.gwf_sum_totals scores s
+                                            costs utils
+                                        match o7 with
+                                        | none => ok none
+                                        | some v7 =>
+                                          let (total_cost, total_util) := v7
+                                          ok (some
+                                            {
+                                              tiers := v6,
+                                              total_cost,
+                                              total_util
+                                            })
+                          else ok none
+                        else ok none
+              else ok none
+            else ok none
+          else ok none
+        else ok none
+      else ok none
+    else ok none
+  else ok none
+
+/-- [lux_verified_core::state_machine::DqCfg]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1786:0-1797:1
+    Visibility: public -/
+structure state_machine.DqCfg where
+  k : Std.I64
+  recent_start : Option Std.I64
+  delta : Std.I64
+  l1_num : Std.I64
+  l1o_num : Std.I64
+  l2_num : Std.I64
+  l3_num : Std.I64
+  lam_den : Std.I64
+  min_score : Std.I64
+  max_cores : Option Std.I64
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::DqCfg}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1784:9-1784:14
+    Visibility: public -/
+def state_machine.DqCfg.Insts.CoreCloneClone.clone
+  (self : state_machine.DqCfg) : Result state_machine.DqCfg := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::DqCfg}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1784:9-1784:14 -/
+@[reducible]
+def state_machine.DqCfg.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.DqCfg := {
+  clone := state_machine.DqCfg.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::Copy for lux_verified_core::state_machine::DqCfg}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1784:16-1784:20 -/
+@[reducible]
+def state_machine.DqCfg.Insts.CoreMarkerCopy : core.marker.Copy
+  state_machine.DqCfg := {
+  cloneInst := state_machine.DqCfg.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::state_machine::dq_cfg_default]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1801:0-1814:1
+    Visibility: public -/
+def state_machine.dq_cfg_default
+  (k : Std.I64) : Result state_machine.DqCfg := do
+  ok
+    {
+      k,
+      recent_start := none,
+      delta := 4#i64,
+      l1_num := 40#i64,
+      l1o_num := 16#i64,
+      l2_num := 10#i64,
+      l3_num := 5#i64,
+      lam_den := 200#i64,
+      min_score := 0#i64,
+      max_cores := none
+    }
+
+/-- [lux_verified_core::state_machine::dq_limit]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1817:0-1833:1
+    Visibility: public -/
+def state_machine.dq_limit
+  (n : Std.Usize) (recent_start : Option Std.I64) : Result Std.Usize := do
+  match recent_start with
+  | none => ok n
+  | some r =>
+    if r <= 0#i64
+    then ok 0#usize
+    else
+      let ru ← lift (IScalar.hcast .U64 r)
+      let i ← lift (UScalar.cast .U64 n)
+      if ru >= i
+      then ok n
+      else ok (UScalar.cast .Usize ru)
+
+/-- [lux_verified_core::state_machine::dq_core_cap]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1836:0-1847:1
+    Visibility: public -/
+def state_machine.dq_core_cap
+  (k : Std.I64) (max_cores : Option Std.I64) : Result Std.I64 := do
+  match max_cores with
+  | none =>
+    if k >= 12#i64
+    then
+      let i ← k / 3#i64
+      let i1 ← state_machine.min_i64 8#i64 i
+      state_machine.max_i64 4#i64 i1
+    else let i ← k / 2#i64
+         state_machine.max_i64 4#i64 i
+  | some m => ok m
+
+/-- [lux_verified_core::state_machine::nms_cores]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1857:4-1862:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.nms_cores_loop0.body
+  (scores : Slice Std.I64) (i : Std.I64) (limit : Std.Usize)
+  (cands : alloc.vec.Vec Std.Usize) (i1 : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  if i1 < limit
+  then
+    let i2 ← Slice.index_usize scores i1
+    let cands1 ← if i2 > i
+                   then alloc.vec.Vec.push cands i1
+                   else ok cands
+    let i3 ← i1 + 1#usize
+    ok (cont (cands1, i3))
+  else ok (done cands)
+
+/-- [lux_verified_core::state_machine::nms_cores]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1857:4-1862:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.nms_cores_loop0
+  (scores : Slice Std.I64) (i : Std.I64) (limit : Std.Usize)
+  (cands : alloc.vec.Vec Std.Usize) (i1 : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (cands1, i2) => state_machine.nms_cores_loop0.body scores i limit
+      cands1 i2)
+    (cands, i1)
+
+/-- [lux_verified_core::state_machine::nms_cores]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1867:4-1870:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.nms_cores_loop1.body
+  (cands : alloc.vec.Vec Std.Usize) (used : alloc.vec.Vec Bool) (u : Std.Usize)
+  :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  let i := alloc.vec.Vec.len cands
+  if u < i
+  then
+    let used1 ← alloc.vec.Vec.push used false
+    let u1 ← u + 1#usize
+    ok (cont (used1, u1))
+  else ok (done used)
+
+/-- [lux_verified_core::state_machine::nms_cores]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1867:4-1870:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.nms_cores_loop1
+  (cands : alloc.vec.Vec Std.Usize) (used : alloc.vec.Vec Bool) (u : Std.Usize)
+  :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (used1, u1) => state_machine.nms_cores_loop1.body cands used1 u1)
+    (used, u)
+
+/-- [lux_verified_core::state_machine::nms_cores]: loop body 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1876:8-1888:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.nms_cores_loop2_loop0.body
+  (scores : Slice Std.I64) (cands : alloc.vec.Vec Std.Usize)
+  (used : alloc.vec.Vec Bool) (best : Option Std.Usize) (j : Std.Usize) :
+  Result (ControlFlow ((Option Std.Usize) × Std.Usize) (Option Std.Usize))
+  := do
+  let i := alloc.vec.Vec.len cands
+  if j < i
+  then
+    let b ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) used j
+    let best1 ←
+      if b
+      then ok best
+      else
+        do
+        let i1 ←
+          match best with
+          | none => ok j
+          | some b1 =>
+            do
+            let i2 ←
+              alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+                Std.Usize) cands j
+            let i3 ← Slice.index_usize scores i2
+            let i4 ←
+              alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+                Std.Usize) cands b1
+            let i5 ← Slice.index_usize scores i4
+            if i3 > i5
+            then ok j
+            else ok b1
+        ok (some i1)
+    let j1 ← j + 1#usize
+    ok (cont (best1, j1))
+  else ok (done best)
+
+/-- [lux_verified_core::state_machine::nms_cores]: loop 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1876:8-1888:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.nms_cores_loop2_loop0
+  (scores : Slice Std.I64) (cands : alloc.vec.Vec Std.Usize)
+  (used : alloc.vec.Vec Bool) (best : Option Std.Usize) (j : Std.Usize) :
+  Result (Option Std.Usize)
+  := do
+  loop
+    (fun (best1, j1) => state_machine.nms_cores_loop2_loop0.body scores cands
+      used best1 j1)
+    (best, j)
+
+/-- [lux_verified_core::state_machine::nms_cores]: loop body 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1873:4-1897:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.nms_cores_loop2.body
+  (scores : Slice Std.I64) (cands : alloc.vec.Vec Std.Usize)
+  (used : alloc.vec.Vec Bool) (ordered : alloc.vec.Vec Std.Usize)
+  (r : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × (alloc.vec.Vec Std.Usize) ×
+    Std.Usize) (alloc.vec.Vec Std.Usize))
+  := do
+  let i := alloc.vec.Vec.len cands
+  if r < i
+  then
+    let best ←
+      state_machine.nms_cores_loop2_loop0 scores cands used none 0#usize
+    match best with
+    | none => ok (done ordered)
+    | some b =>
+      let (_, index_mut_back) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Bool)
+          used b
+      let i1 ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+          cands b
+      let ordered1 ← alloc.vec.Vec.push ordered i1
+      let r1 ← r + 1#usize
+      let used1 := index_mut_back true
+      ok (cont (used1, ordered1, r1))
+  else ok (done ordered)
+
+/-- [lux_verified_core::state_machine::nms_cores]: loop 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1873:4-1897:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.nms_cores_loop2
+  (scores : Slice Std.I64) (cands : alloc.vec.Vec Std.Usize)
+  (used : alloc.vec.Vec Bool) (ordered : alloc.vec.Vec Std.Usize)
+  (r : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (used1, ordered1, r1) => state_machine.nms_cores_loop2.body scores
+      cands used1 ordered1 r1)
+    (used, ordered, r)
+
+/-- [lux_verified_core::state_machine::nms_cores]: loop body 5:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1906:8-1913:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.nms_cores_loop3_loop0.body
+  (i : Std.I64) (cores : alloc.vec.Vec Std.Usize) (b : Std.Usize)
+  (ci : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  let i1 := alloc.vec.Vec.len cores
+  if ci < i1
+  then
+    let i2 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+        cores ci
+    let i3 ← state_machine.abs_diff_usize b i2
+    let dist ← lift (UScalar.cast .U64 i3)
+    if i > 0#i64
+    then
+      let i4 ← lift (IScalar.hcast .U64 i)
+      if dist < i4
+      then ok (done false)
+      else let ci1 ← ci + 1#usize
+           ok (cont ci1)
+    else let ci1 ← ci + 1#usize
+         ok (cont ci1)
+  else ok (done true)
+
+/-- [lux_verified_core::state_machine::nms_cores]: loop 5:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1906:8-1913:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.nms_cores_loop3_loop0
+  (i : Std.I64) (cores : alloc.vec.Vec Std.Usize) (b : Std.Usize)
+  (ci : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun ci1 => state_machine.nms_cores_loop3_loop0.body i cores b ci1)
+    ci
+
+/-- [lux_verified_core::state_machine::nms_cores]: loop body 4:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1902:4-1921:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.nms_cores_loop3.body
+  (i : Std.I64) (cap : Std.I64) (ordered : alloc.vec.Vec Std.Usize)
+  (cores : alloc.vec.Vec Std.Usize) (oi : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  let i1 := alloc.vec.Vec.len ordered
+  if oi < i1
+  then
+    let b ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+        ordered oi
+    let far_enough ← state_machine.nms_cores_loop3_loop0 i cores b 0#usize
+    if far_enough
+    then
+      let cores1 ← alloc.vec.Vec.push cores b
+      let i2 := alloc.vec.Vec.len cores1
+      let i3 ← lift (UScalar.hcast .I64 i2)
+      if i3 >= cap
+      then ok (done cores1)
+      else let oi1 ← oi + 1#usize
+           ok (cont (cores1, oi1))
+    else let oi1 ← oi + 1#usize
+         ok (cont (cores, oi1))
+  else ok (done cores)
+
+/-- [lux_verified_core::state_machine::nms_cores]: loop 4:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1902:4-1921:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.nms_cores_loop3
+  (i : Std.I64) (cap : Std.I64) (ordered : alloc.vec.Vec Std.Usize)
+  (cores : alloc.vec.Vec Std.Usize) (oi : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (cores1, oi1) => state_machine.nms_cores_loop3.body i cap ordered
+      cores1 oi1)
+    (cores, oi)
+
+/-- [lux_verified_core::state_machine::nms_cores]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1850:0-1923:1
+    Visibility: public -/
+def state_machine.nms_cores
+  (scores : Slice Std.I64) (cfg : state_machine.DqCfg) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  let i := Slice.len scores
+  let limit ← state_machine.dq_limit i cfg.recent_start
+  let cap ← state_machine.dq_core_cap cfg.k cfg.max_cores
+  let cands ←
+    state_machine.nms_cores_loop0 scores cfg.min_score limit (alloc.vec.Vec.new
+      Std.Usize) 0#usize
+  let used ←
+    state_machine.nms_cores_loop1 cands (alloc.vec.Vec.new Bool) 0#usize
+  let ordered ←
+    state_machine.nms_cores_loop2 scores cands used (alloc.vec.Vec.new
+      Std.Usize) 0#usize
+  state_machine.nms_cores_loop3 cfg.delta cap ordered (alloc.vec.Vec.new
+    Std.Usize) 0#usize
+
+/-- [lux_verified_core::state_machine::DqProp]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1927:0-1931:1 -/
+structure state_machine.DqProp where
+  priority : Std.I64
+  ring : Std.U8
+  bid : Std.Usize
+
+/-- [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::DqProp}::clone]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1925:9-1925:14
+    Visibility: public -/
+def state_machine.DqProp.Insts.CoreCloneClone.clone
+  (self : state_machine.DqProp) : Result state_machine.DqProp := do
+  ok self
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::clone::Clone for lux_verified_core::state_machine::DqProp}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1925:9-1925:14 -/
+@[reducible]
+def state_machine.DqProp.Insts.CoreCloneClone : core.clone.Clone
+  state_machine.DqProp := {
+  clone := state_machine.DqProp.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::Copy for lux_verified_core::state_machine::DqProp}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1925:16-1925:20 -/
+@[reducible]
+def state_machine.DqProp.Insts.CoreMarkerCopy : core.marker.Copy
+  state_machine.DqProp := {
+  cloneInst := state_machine.DqProp.Insts.CoreCloneClone
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::DqProp> for lux_verified_core::state_machine::DqProp}::eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1925:22-1925:31
+    Visibility: public -/
+def state_machine.DqProp.Insts.CoreCmpPartialEqDqProp.eq
+  (self : state_machine.DqProp) (other : state_machine.DqProp) :
+  Result Bool
+  := do
+  if self.priority = other.priority
+  then if self.ring = other.ring
+       then ok (self.bid = other.bid)
+       else ok false
+  else ok false
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::PartialEq<lux_verified_core::state_machine::DqProp> for lux_verified_core::state_machine::DqProp}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1925:22-1925:31 -/
+@[reducible]
+impl_def state_machine.DqProp.Insts.CoreCmpPartialEqDqProp : core.cmp.PartialEq
+  state_machine.DqProp state_machine.DqProp := {
+  eq := state_machine.DqProp.Insts.CoreCmpPartialEqDqProp.eq
+  ne := core.cmp.PartialEq.ne.trait_default
+    state_machine.DqProp.Insts.CoreCmpPartialEqDqProp
+}
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::marker::StructuralPartialEq for lux_verified_core::state_machine::DqProp}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1925:22-1925:31 -/
+@[reducible]
+def state_machine.DqProp.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq state_machine.DqProp := {
+}
+
+/-- [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::DqProp}::assert_fields_are_eq]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1925:33-1925:35
+    Visibility: public -/
+def state_machine.DqProp.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : state_machine.DqProp) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [lux_verified_core::state_machine::{impl core::cmp::Eq for lux_verified_core::state_machine::DqProp}]
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1925:33-1925:35 -/
+@[reducible]
+def state_machine.DqProp.Insts.CoreCmpEq : core.cmp.Eq state_machine.DqProp
+  := {
+  partialEqInst := state_machine.DqProp.Insts.CoreCmpPartialEqDqProp
+  assert_fields_are_eq :=
+    state_machine.DqProp.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
+/-- [lux_verified_core::state_machine::dq_prop_lt]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1933:0-1937:1 -/
+def state_machine.dq_prop_lt
+  (a : state_machine.DqProp) (b : state_machine.DqProp) : Result Bool := do
+  if a.priority > b.priority
+  then ok true
+  else
+    if a.priority = b.priority
+    then
+      if a.ring < b.ring
+      then ok true
+      else if a.ring = b.ring
+           then ok (a.bid < b.bid)
+           else ok false
+    else ok false
+
+/-- [lux_verified_core::state_machine::dq_push_opt]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1939:0-1947:1 -/
+def state_machine.dq_push_opt
+  (props : alloc.vec.Vec state_machine.DqProp) (limit : Std.Usize)
+  (priority : Std.I64) (ring : Std.U8) (bid_i : Std.I64) :
+  Result (alloc.vec.Vec state_machine.DqProp)
+  := do
+  if bid_i >= 0#i64
+  then
+    let i ← lift (IScalar.hcast .U64 bid_i)
+    let i1 ← lift (UScalar.cast .U64 limit)
+    if i < i1
+    then
+      let i2 ← lift (IScalar.hcast .Usize bid_i)
+      alloc.vec.Vec.push props ({ priority, ring, bid := i2 } :
+        state_machine.DqProp)
+    else ok props
+  else ok props
+
+/-- [lux_verified_core::state_machine::dq_push_core_props]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 1949:0-2025:1 -/
+def state_machine.dq_push_core_props
+  (props : alloc.vec.Vec state_machine.DqProp) (scores : Slice Std.I64)
+  (cfg : state_machine.DqCfg) (limit : Std.Usize) (c : Std.Usize) :
+  Result (Bool × (alloc.vec.Vec state_machine.DqProp))
+  := do
+  let u ← Slice.index_usize scores c
+  let o ← state_machine.mul_i64 u cfg.lam_den
+  match o with
+  | none => ok (false, props)
+  | some v =>
+    let o1 ← state_machine.mul_i64 u cfg.l1_num
+    match o1 with
+    | none => ok (false, props)
+    | some v1 =>
+      let o2 ← state_machine.mul_i64 u cfg.l1o_num
+      match o2 with
+      | none => ok (false, props)
+      | some v2 =>
+        let o3 ← state_machine.mul_i64 u cfg.l2_num
+        match o3 with
+        | none => ok (false, props)
+        | some v3 =>
+          let o4 ← state_machine.mul_i64 u cfg.l3_num
+          match o4 with
+          | none => ok (false, props)
+          | some v4 =>
+            let i ← lift (UScalar.cast .U64 c)
+            let i1 ← lift (IScalar.hcast .U64 core.num.I64.MAX)
+            if i > i1
+            then ok (false, props)
+            else
+              let c_i64 ← lift (UScalar.hcast .I64 c)
+              let props1 ←
+                alloc.vec.Vec.push props
+                  ({ priority := v, ring := 0#u8, bid := c } :
+                  state_machine.DqProp)
+              let left_score ←
+                if c > 0#usize
+                then do
+                     let i2 ← c - 1#usize
+                     Slice.index_usize scores i2
+                else ok (-1)#i64
+              let i2 ← c + 1#usize
+              let right_score ←
+                if i2 < limit
+                then Slice.index_usize scores i2
+                else ok (-1)#i64
+              let o5 ← state_machine.sub_i64 c_i64 1#i64
+              match o5 with
+              | none => ok (false, props1)
+              | some v5 =>
+                let o6 ← state_machine.add_i64 c_i64 1#i64
+                match o6 with
+                | none => ok (false, props1)
+                | some v6 =>
+                  let props2 ←
+                    if left_score <= right_score
+                    then
+                      do
+                      let props3 ←
+                        state_machine.dq_push_opt props1 limit v1 1#u8 v6
+                      state_machine.dq_push_opt props3 limit v2 1#u8 v5
+                    else
+                      do
+                      let props3 ←
+                        state_machine.dq_push_opt props1 limit v1 1#u8 v5
+                      state_machine.dq_push_opt props3 limit v2 1#u8 v6
+                  let o7 ← state_machine.sub_i64 c_i64 2#i64
+                  match o7 with
+                  | none => ok (false, props2)
+                  | some v7 =>
+                    let o8 ← state_machine.add_i64 c_i64 2#i64
+                    match o8 with
+                    | none => ok (false, props2)
+                    | some v8 =>
+                      let o9 ← state_machine.sub_i64 c_i64 3#i64
+                      match o9 with
+                      | none => ok (false, props2)
+                      | some v9 =>
+                        let o10 ← state_machine.add_i64 c_i64 3#i64
+                        match o10 with
+                        | none => ok (false, props2)
+                        | some v10 =>
+                          let props3 ←
+                            state_machine.dq_push_opt props2 limit v3 2#u8 v7
+                          let props4 ←
+                            state_machine.dq_push_opt props3 limit v3 2#u8 v8
+                          let props5 ←
+                            state_machine.dq_push_opt props4 limit v4 3#u8 v9
+                          let props6 ←
+                            state_machine.dq_push_opt props5 limit v4 3#u8 v10
+                          ok (true, props6)
+
+/-- [lux_verified_core::state_machine::dispersed_quota]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2042:4-2047:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.dispersed_quota_loop0.body
+  (scores : Slice Std.I64) (i : Std.I64) (o : Option Std.I64) (i1 : Std.I64)
+  (i2 : Std.I64) (i3 : Std.I64) (i4 : Std.I64) (i5 : Std.I64) (i6 : Std.I64)
+  (i7 : Std.I64) (o1 : Option Std.I64) (limit : Std.Usize)
+  (cores : alloc.vec.Vec Std.Usize)
+  (props : alloc.vec.Vec state_machine.DqProp) (ok1 : Bool) (ci : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec state_machine.DqProp) × Bool ×
+    Std.Usize) ((alloc.vec.Vec state_machine.DqProp) × Bool))
+  := do
+  if ok1
+  then
+    let i8 := alloc.vec.Vec.len cores
+    if ci < i8
+    then
+      let i9 ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+          cores ci
+      let (b, props1) ←
+        state_machine.dq_push_core_props props scores
+          {
+            k := i,
+            recent_start := o,
+            delta := i1,
+            l1_num := i2,
+            l1o_num := i3,
+            l2_num := i4,
+            l3_num := i5,
+            lam_den := i6,
+            min_score := i7,
+            max_cores := o1
+          } limit i9
+      let ok2 ← if b
+                  then ok ok1
+                  else ok false
+      let ci1 ← ci + 1#usize
+      ok (cont (props1, ok2, ci1))
+    else ok (done (props, ok1))
+  else ok (done (props, ok1))
+
+/-- [lux_verified_core::state_machine::dispersed_quota]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2042:4-2047:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.dispersed_quota_loop0
+  (scores : Slice Std.I64) (i : Std.I64) (o : Option Std.I64) (i1 : Std.I64)
+  (i2 : Std.I64) (i3 : Std.I64) (i4 : Std.I64) (i5 : Std.I64) (i6 : Std.I64)
+  (i7 : Std.I64) (o1 : Option Std.I64) (limit : Std.Usize)
+  (cores : alloc.vec.Vec Std.Usize)
+  (props : alloc.vec.Vec state_machine.DqProp) (ok1 : Bool) (ci : Std.Usize) :
+  Result ((alloc.vec.Vec state_machine.DqProp) × Bool)
+  := do
+  loop
+    (fun (props1, ok2, ci1) => state_machine.dispersed_quota_loop0.body scores
+      i o i1 i2 i3 i4 i5 i6 i7 o1 limit cores props1 ok2 ci1)
+    (props, ok1, ci)
+
+/-- [lux_verified_core::state_machine::dispersed_quota]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2055:4-2058:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.dispersed_quota_loop1.body
+  (props : alloc.vec.Vec state_machine.DqProp) (used : alloc.vec.Vec Bool)
+  (u : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × Std.Usize) (alloc.vec.Vec Bool))
+  := do
+  let i := alloc.vec.Vec.len props
+  if u < i
+  then
+    let used1 ← alloc.vec.Vec.push used false
+    let u1 ← u + 1#usize
+    ok (cont (used1, u1))
+  else ok (done used)
+
+/-- [lux_verified_core::state_machine::dispersed_quota]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2055:4-2058:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.dispersed_quota_loop1
+  (props : alloc.vec.Vec state_machine.DqProp) (used : alloc.vec.Vec Bool)
+  (u : Std.Usize) :
+  Result (alloc.vec.Vec Bool)
+  := do
+  loop
+    (fun (used1, u1) => state_machine.dispersed_quota_loop1.body props used1
+      u1)
+    (used, u)
+
+/-- [lux_verified_core::state_machine::dispersed_quota]: loop body 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2065:8-2077:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.dispersed_quota_loop2_loop0.body
+  (props : alloc.vec.Vec state_machine.DqProp) (used : alloc.vec.Vec Bool)
+  (best : Option Std.Usize) (j : Std.Usize) :
+  Result (ControlFlow ((Option Std.Usize) × Std.Usize) (Option Std.Usize))
+  := do
+  let i := alloc.vec.Vec.len props
+  if j < i
+  then
+    let b ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Bool) used j
+    let best1 ←
+      if b
+      then ok best
+      else
+        do
+        let i1 ←
+          match best with
+          | none => ok j
+          | some b1 =>
+            do
+            let dp ←
+              alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+                state_machine.DqProp) props j
+            let dp1 ←
+              alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+                state_machine.DqProp) props b1
+            let b2 ← state_machine.dq_prop_lt dp dp1
+            if b2
+            then ok j
+            else ok b1
+        ok (some i1)
+    let j1 ← j + 1#usize
+    ok (cont (best1, j1))
+  else ok (done best)
+
+/-- [lux_verified_core::state_machine::dispersed_quota]: loop 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2065:8-2077:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.dispersed_quota_loop2_loop0
+  (props : alloc.vec.Vec state_machine.DqProp) (used : alloc.vec.Vec Bool)
+  (best : Option Std.Usize) (j : Std.Usize) :
+  Result (Option Std.Usize)
+  := do
+  loop
+    (fun (best1, j1) => state_machine.dispersed_quota_loop2_loop0.body props
+      used best1 j1)
+    (best, j)
+
+/-- [lux_verified_core::state_machine::dispersed_quota]: loop body 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2062:4-2089:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.dispersed_quota_loop2.body
+  (i : Std.I64) (props : alloc.vec.Vec state_machine.DqProp)
+  (used : alloc.vec.Vec Bool) (sel : alloc.vec.Vec Std.Usize) (done1 : Bool)
+  (round : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Bool) × (alloc.vec.Vec Std.Usize) ×
+    Bool × Std.Usize) (alloc.vec.Vec Std.Usize))
+  := do
+  if done1
+  then ok (done sel)
+  else
+    let i1 := alloc.vec.Vec.len props
+    if round < i1
+    then
+      let i2 := alloc.vec.Vec.len sel
+      let i3 ← lift (UScalar.hcast .I64 i2)
+      if i3 < i
+      then
+        let best ←
+          state_machine.dispersed_quota_loop2_loop0 props used none 0#usize
+        let (used1, sel1, done2) ←
+          match best with
+          | none => ok (used, sel, true)
+          | some b =>
+            do
+            let (_, index_mut_back) ←
+              alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+                Bool) used b
+            let dp ←
+              alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+                state_machine.DqProp) props b
+            let s := alloc.vec.Vec.deref sel
+            let b1 ← state_machine.contains_usize s dp.bid
+            let (v, v1) ←
+              if b1
+              then let used2 := index_mut_back true
+                   ok (used2, sel)
+              else
+                do
+                let sel2 ← alloc.vec.Vec.push sel dp.bid
+                let used2 := index_mut_back true
+                ok (used2, sel2)
+            ok (v, v1, done1)
+        let round1 ← round + 1#usize
+        ok (cont (used1, sel1, done2, round1))
+      else ok (done sel)
+    else ok (done sel)
+
+/-- [lux_verified_core::state_machine::dispersed_quota]: loop 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2062:4-2089:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.dispersed_quota_loop2
+  (i : Std.I64) (props : alloc.vec.Vec state_machine.DqProp)
+  (used : alloc.vec.Vec Bool) (sel : alloc.vec.Vec Std.Usize) (done1 : Bool)
+  (round : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (used1, sel1, done2, round1) =>
+      state_machine.dispersed_quota_loop2.body i props used1 sel1 done2 round1)
+    (used, sel, done1, round)
+
+/-- [lux_verified_core::state_machine::dispersed_quota]: loop body 5:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2095:8-2100:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.dispersed_quota_loop3_loop0.body
+  (sel : alloc.vec.Vec Std.Usize) (j : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  if j > 0#usize
+  then
+    let i ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize) sel
+        j
+    let i1 ← j - 1#usize
+    let i2 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize) sel
+        i1
+    if i < i2
+    then
+      let tmp ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+          sel i1
+      let (_, index_mut_back) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+          Std.Usize) sel i1
+      let sel1 := index_mut_back i
+      let (_, index_mut_back1) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+          Std.Usize) sel1 j
+      let sel2 := index_mut_back1 tmp
+      ok (cont (sel2, i1))
+    else ok (done sel)
+  else ok (done sel)
+
+/-- [lux_verified_core::state_machine::dispersed_quota]: loop 5:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2095:8-2100:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.dispersed_quota_loop3_loop0
+  (sel : alloc.vec.Vec Std.Usize) (j : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (sel1, j1) => state_machine.dispersed_quota_loop3_loop0.body sel1 j1)
+    (sel, j)
+
+/-- [lux_verified_core::state_machine::dispersed_quota]: loop body 4:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2093:4-2102:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.dispersed_quota_loop3.body
+  (sel : alloc.vec.Vec Std.Usize) (s_i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  let i := alloc.vec.Vec.len sel
+  if s_i < i
+  then
+    let sel1 ← state_machine.dispersed_quota_loop3_loop0 sel s_i
+    let s_i1 ← s_i + 1#usize
+    ok (cont (sel1, s_i1))
+  else ok (done sel)
+
+/-- [lux_verified_core::state_machine::dispersed_quota]: loop 4:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2093:4-2102:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.dispersed_quota_loop3
+  (sel : alloc.vec.Vec Std.Usize) (s_i : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (sel1, s_i1) => state_machine.dispersed_quota_loop3.body sel1 s_i1)
+    (sel, s_i)
+
+/-- [lux_verified_core::state_machine::dispersed_quota]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2030:0-2104:1
+    Visibility: public -/
+def state_machine.dispersed_quota
+  (scores : Slice Std.I64) (cfg : state_machine.DqCfg) :
+  Result (Option (alloc.vec.Vec Std.Usize))
+  := do
+  if cfg.lam_den <= 0#i64
+  then ok none
+  else
+    let i := Slice.len scores
+    let limit ← state_machine.dq_limit i cfg.recent_start
+    if limit = 0#usize
+    then ok (some (alloc.vec.Vec.new Std.Usize))
+    else
+      if cfg.k <= 0#i64
+      then ok (some (alloc.vec.Vec.new Std.Usize))
+      else
+        let cores ← state_machine.nms_cores scores cfg
+        let (props, ok1) ←
+          state_machine.dispersed_quota_loop0 scores cfg.k cfg.recent_start
+            cfg.delta cfg.l1_num cfg.l1o_num cfg.l2_num cfg.l3_num cfg.lam_den
+            cfg.min_score cfg.max_cores limit cores (alloc.vec.Vec.new
+            state_machine.DqProp) true 0#usize
+        if ok1
+        then
+          let used ←
+            state_machine.dispersed_quota_loop1 props (alloc.vec.Vec.new Bool)
+              0#usize
+          let sel ←
+            state_machine.dispersed_quota_loop2 cfg.k props used
+              (alloc.vec.Vec.new Std.Usize) false 0#usize
+          let sel1 ← state_machine.dispersed_quota_loop3 sel 1#usize
+          ok (some sel1)
+        else ok none
+
+/-- [lux_verified_core::state_machine::group_contiguous_block_spans]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2122:8-2127:9
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.group_contiguous_block_spans_loop0_loop0.body
+  (sorted : alloc.vec.Vec Std.Usize) (j : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  if j > 0#usize
+  then
+    let i ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+        sorted j
+    let i1 ← j - 1#usize
+    let i2 ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+        sorted i1
+    if i < i2
+    then
+      let tmp ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+          sorted i1
+      let (_, index_mut_back) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+          Std.Usize) sorted i1
+      let sorted1 := index_mut_back i
+      let (_, index_mut_back1) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+          Std.Usize) sorted1 j
+      let sorted2 := index_mut_back1 tmp
+      ok (cont (sorted2, i1))
+    else ok (done sorted)
+  else ok (done sorted)
+
+/-- [lux_verified_core::state_machine::group_contiguous_block_spans]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2122:8-2127:9
+    Visibility: public -/
+@[rust_loop]
+def state_machine.group_contiguous_block_spans_loop0_loop0
+  (sorted : alloc.vec.Vec Std.Usize) (j : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (sorted1, j1) =>
+      state_machine.group_contiguous_block_spans_loop0_loop0.body sorted1 j1)
+    (sorted, j)
+
+/-- [lux_verified_core::state_machine::group_contiguous_block_spans]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2119:4-2129:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.group_contiguous_block_spans_loop0.body
+  (bids : Slice Std.Usize) (sorted : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  let i1 := Slice.len bids
+  if i < i1
+  then
+    let i2 ← Slice.index_usize bids i
+    let sorted1 ← alloc.vec.Vec.push sorted i2
+    let i3 := alloc.vec.Vec.len sorted1
+    let j ← i3 - 1#usize
+    let sorted2 ←
+      state_machine.group_contiguous_block_spans_loop0_loop0 sorted1 j
+    let i4 ← i + 1#usize
+    ok (cont (sorted2, i4))
+  else ok (done sorted)
+
+/-- [lux_verified_core::state_machine::group_contiguous_block_spans]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2119:4-2129:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.group_contiguous_block_spans_loop0
+  (bids : Slice Std.Usize) (sorted : alloc.vec.Vec Std.Usize) (i : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (sorted1, i1) => state_machine.group_contiguous_block_spans_loop0.body
+      bids sorted1 i1)
+    (sorted, i)
+
+/-- [lux_verified_core::state_machine::group_contiguous_block_spans]: loop body 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2132:4-2137:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.group_contiguous_block_spans_loop1.body
+  (sorted : alloc.vec.Vec Std.Usize) (uniq : alloc.vec.Vec Std.Usize)
+  (k : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec Std.Usize) × Std.Usize) (alloc.vec.Vec
+    Std.Usize))
+  := do
+  let i := alloc.vec.Vec.len sorted
+  if k < i
+  then
+    let b ← alloc.vec.Vec.is_empty uniq
+    let uniq1 ←
+      if b
+      then
+        do
+        let i1 ←
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+            sorted k
+        alloc.vec.Vec.push uniq i1
+      else
+        do
+        let i1 := alloc.vec.Vec.len uniq
+        let i2 ← i1 - 1#usize
+        let i3 ←
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+            uniq i2
+        let i4 ←
+          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+            sorted k
+        if i3 != i4
+        then alloc.vec.Vec.push uniq i4
+        else ok uniq
+    let k1 ← k + 1#usize
+    ok (cont (uniq1, k1))
+  else ok (done uniq)
+
+/-- [lux_verified_core::state_machine::group_contiguous_block_spans]: loop 2:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2132:4-2137:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.group_contiguous_block_spans_loop1
+  (sorted : alloc.vec.Vec Std.Usize) (uniq : alloc.vec.Vec Std.Usize)
+  (k : Std.Usize) :
+  Result (alloc.vec.Vec Std.Usize)
+  := do
+  loop
+    (fun (uniq1, k1) => state_machine.group_contiguous_block_spans_loop1.body
+      sorted uniq1 k1)
+    (uniq, k)
+
+/-- [lux_verified_core::state_machine::group_contiguous_block_spans]: loop body 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2145:4-2172:1
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.group_contiguous_block_spans_loop2.body
+  (uniq : alloc.vec.Vec Std.Usize) (gap_lim : Std.U64) (span_lim : Std.U64)
+  (spans : alloc.vec.Vec (Std.Usize × Std.Usize)) (cur_start : Std.Usize)
+  (cur_end : Std.Usize) (idx : Std.Usize) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.Usize × Std.Usize)) × Std.Usize ×
+    Std.Usize × Std.Usize) (Option (alloc.vec.Vec (Std.Usize × Std.Usize))))
+  := do
+  let i := alloc.vec.Vec.len uniq
+  if idx < i
+  then
+    let b ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+        uniq idx
+    let i1 ← b - cur_end
+    let i2 ← i1 - 1#usize
+    let gap ← lift (UScalar.cast .U64 i2)
+    let i3 ← b - cur_start
+    let i4 ← lift (UScalar.cast .U64 i3)
+    let o ← state_machine.add_u64 i4 1#u64
+    match o with
+    | none => ok (done none)
+    | some v =>
+      if gap = 0#u64
+      then let idx1 ← idx + 1#usize
+           ok (cont (spans, cur_start, b, idx1))
+      else
+        if gap <= gap_lim
+        then
+          if v <= span_lim
+          then let idx1 ← idx + 1#usize
+               ok (cont (spans, cur_start, b, idx1))
+          else
+            let o1 ← state_machine.add_usize cur_end 1#usize
+            match o1 with
+            | none => ok (done none)
+            | some v1 =>
+              let spans1 ← alloc.vec.Vec.push spans (cur_start, v1)
+              let idx1 ← idx + 1#usize
+              ok (cont (spans1, b, b, idx1))
+        else
+          let o1 ← state_machine.add_usize cur_end 1#usize
+          match o1 with
+          | none => ok (done none)
+          | some v1 =>
+            let spans1 ← alloc.vec.Vec.push spans (cur_start, v1)
+            let idx1 ← idx + 1#usize
+            ok (cont (spans1, b, b, idx1))
+  else
+    let o ← state_machine.add_usize cur_end 1#usize
+    match o with
+    | none => ok (done none)
+    | some v =>
+      let spans1 ← alloc.vec.Vec.push spans (cur_start, v)
+      ok (done (some spans1))
+
+/-- [lux_verified_core::state_machine::group_contiguous_block_spans]: loop 3:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2145:4-2172:1
+    Visibility: public -/
+@[rust_loop]
+def state_machine.group_contiguous_block_spans_loop2
+  (uniq : alloc.vec.Vec Std.Usize) (gap_lim : Std.U64) (span_lim : Std.U64)
+  (spans : alloc.vec.Vec (Std.Usize × Std.Usize)) (cur_start : Std.Usize)
+  (cur_end : Std.Usize) (idx : Std.Usize) :
+  Result (Option (alloc.vec.Vec (Std.Usize × Std.Usize)))
+  := do
+  loop
+    (fun (spans1, cur_start1, cur_end1, idx1) =>
+      state_machine.group_contiguous_block_spans_loop2.body uniq gap_lim
+      span_lim spans1 cur_start1 cur_end1 idx1)
+    (spans, cur_start, cur_end, idx)
+
+/-- [lux_verified_core::state_machine::group_contiguous_block_spans]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2108:0-2172:1
+    Visibility: public -/
+def state_machine.group_contiguous_block_spans
+  (bids : Slice Std.Usize) (bridge : Std.I64) (max_span : Std.I64) :
+  Result (Option (alloc.vec.Vec (Std.Usize × Std.Usize)))
+  := do
+  let b ← core.slice.Slice.is_empty bids
+  if b
+  then ok (some (alloc.vec.Vec.new (Std.Usize × Std.Usize)))
+  else
+    let sorted ←
+      state_machine.group_contiguous_block_spans_loop0 bids (alloc.vec.Vec.new
+        Std.Usize) 0#usize
+    let uniq ←
+      state_machine.group_contiguous_block_spans_loop1 sorted
+        (alloc.vec.Vec.new Std.Usize) 0#usize
+    let i ← state_machine.max_i64 0#i64 bridge
+    let gap_lim ← lift (IScalar.hcast .U64 i)
+    let i1 ← state_machine.max_i64 1#i64 max_span
+    let span_lim ← lift (IScalar.hcast .U64 i1)
+    let cur_start ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.Usize)
+        uniq 0#usize
+    state_machine.group_contiguous_block_spans_loop2 uniq gap_lim span_lim
+      (alloc.vec.Vec.new (Std.Usize × Std.Usize)) cur_start cur_start 1#usize
+
+/-- [lux_verified_core::state_machine::elastic_refresh_budget]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2204:4-2217:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.elastic_refresh_budget_loop0.body
+  (scores : Slice Std.I64) (top : Option Std.I64) (i : Std.Usize) :
+  Result (ControlFlow ((Option Std.I64) × Std.Usize) (Option Std.I64))
+  := do
+  let i1 := Slice.len scores
+  if i < i1
+  then
+    let x ← Slice.index_usize scores i
+    let top1 ←
+      if x > 0#i64
+      then
+        do
+        let i2 ←
+          match top with
+          | none => ok x
+          | some t => if x > t
+                      then ok x
+                      else ok t
+        ok (some i2)
+      else ok top
+    let i2 ← i + 1#usize
+    ok (cont (top1, i2))
+  else ok (done top)
+
+/-- [lux_verified_core::state_machine::elastic_refresh_budget]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2204:4-2217:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.elastic_refresh_budget_loop0
+  (scores : Slice Std.I64) (top : Option Std.I64) (i : Std.Usize) :
+  Result (Option Std.I64)
+  := do
+  loop
+    (fun (top1, i1) => state_machine.elastic_refresh_budget_loop0.body scores
+      top1 i1)
+    (top, i)
+
+/-- [lux_verified_core::state_machine::elastic_refresh_budget]: loop body 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2228:12-2244:13
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.elastic_refresh_budget_loop1.body
+  (scores : Slice Std.I64) (tau_den : Std.I64) (rhs : Std.I64)
+  (n_above : Std.I64) (ok1 : Bool) (j : Std.Usize) :
+  Result (ControlFlow (Std.I64 × Bool × Std.Usize) (Std.I64 × Bool))
+  := do
+  if ok1
+  then
+    let i := Slice.len scores
+    if j < i
+    then
+      let r ← Slice.index_usize scores j
+      let (n_above1, ok2) ←
+        if r > 0#i64
+        then
+          do
+          let o ← state_machine.mul_i64 r tau_den
+          match o with
+          | none => ok (n_above, false)
+          | some lhs =>
+            if lhs >= rhs
+            then
+              let o1 ← state_machine.add_i64 n_above 1#i64
+              match o1 with
+              | none => ok (n_above, false)
+              | some v => ok (v, ok1)
+            else ok (n_above, ok1)
+        else ok (n_above, ok1)
+      let j1 ← j + 1#usize
+      ok (cont (n_above1, ok2, j1))
+    else ok (done (n_above, ok1))
+  else ok (done (n_above, ok1))
+
+/-- [lux_verified_core::state_machine::elastic_refresh_budget]: loop 1:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2228:12-2244:13
+    Visibility: public -/
+@[rust_loop]
+def state_machine.elastic_refresh_budget_loop1
+  (scores : Slice Std.I64) (tau_den : Std.I64) (rhs : Std.I64)
+  (n_above : Std.I64) (ok1 : Bool) (j : Std.Usize) :
+  Result (Std.I64 × Bool)
+  := do
+  loop
+    (fun (n_above1, ok2, j1) => state_machine.elastic_refresh_budget_loop1.body
+      scores tau_den rhs n_above1 ok2 j1)
+    (n_above, ok1, j)
+
+/-- [lux_verified_core::state_machine::elastic_refresh_budget]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2176:0-2255:1
+    Visibility: public -/
+def state_machine.elastic_refresh_budget
+  (fixes : state_machine.Fixes) (scores : Slice Std.I64) (s_max : Std.I64)
+  (n_cold : Std.I64) (recent_w : Std.I64) (block_c : Std.I64) (mcq : Bool) :
+  Result (Option Std.I64)
+  := do
+  let o ← state_machine.sub_i64 s_max n_cold
+  match o with
+  | none => ok none
+  | some v =>
+    let o1 ← state_machine.sub_i64 v recent_w
+    match o1 with
+    | none => ok none
+    | some v1 =>
+      let s_free ←
+        if fixes.budget_floor
+        then state_machine.max_i64 0#i64 v1
+        else state_machine.max_i64 256#i64 v1
+      let m_up ← if mcq
+                   then ok 2560#i64
+                   else ok 1408#i64
+      let tau_num ← if mcq
+                      then ok 12#i64
+                      else ok 1#i64
+      let tau_den ← if mcq
+                      then ok 100#i64
+                      else ok 4#i64
+      let top ←
+        state_machine.elastic_refresh_budget_loop0 scores none 0#usize
+      match top with
+      | none => let i ← state_machine.min_i64 s_free m_up
+                ok (some i)
+      | some r1 =>
+        let o2 ← state_machine.mul_i64 tau_num r1
+        match o2 with
+        | none => ok none
+        | some v2 =>
+          let (n_above, ok1) ←
+            state_machine.elastic_refresh_budget_loop1 scores tau_den v2 0#i64
+              true 0#usize
+          if ok1
+          then
+            let o3 ← state_machine.mul_i64 n_above block_c
+            match o3 with
+            | none => ok none
+            | some v3 =>
+              let i ← state_machine.max_i64 512#i64 v3
+              let i1 ← state_machine.min_i64 m_up i
+              let i2 ← state_machine.min_i64 s_free i1
+              ok (some i2)
+          else ok none
+
+/-- [lux_verified_core::state_machine::engram_block_windows]: loop body 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2276:4-2302:5
+    Visibility: public -/
+@[rust_loop_body]
+def state_machine.engram_block_windows_loop.body
+  (total : Std.U64) (sink : Std.U64) (block_size : Std.U64) (overlap : Std.U64)
+  (n_blocks : Std.U64) (out : alloc.vec.Vec (Std.U64 × Std.U64)) (ok1 : Bool)
+  (b : Std.U64) :
+  Result (ControlFlow ((alloc.vec.Vec (Std.U64 × Std.U64)) × Bool × Std.U64)
+    ((alloc.vec.Vec (Std.U64 × Std.U64)) × Bool))
+  := do
+  if ok1
+  then
+    if b < n_blocks
+    then
+      let o ← state_machine.mul_u64 b block_size
+      let (out1, ok2) ←
+        match o with
+        | none => ok (out, false)
+        | some off =>
+          do
+          let o1 ← state_machine.add_u64 sink off
+          match o1 with
+          | none => ok (out, false)
+          | some start_raw =>
+            let lo_sub ←
+              if start_raw > overlap
+              then start_raw - overlap
+              else ok 0#u64
+            let lo ← state_machine.max_u64 sink lo_sub
+            let o2 ← state_machine.add_u64 start_raw block_size
+            match o2 with
+            | none => ok (out, false)
+            | some end_raw =>
+              let o3 ← state_machine.add_u64 end_raw overlap
+              match o3 with
+              | none => ok (out, false)
+              | some hi_add =>
+                let hi ← state_machine.min_u64 total hi_add
+                let out2 ← alloc.vec.Vec.push out (lo, hi)
+                ok (out2, ok1)
+      let b1 ← b + 1#u64
+      ok (cont (out1, ok2, b1))
+    else ok (done (out, ok1))
+  else ok (done (out, ok1))
+
+/-- [lux_verified_core::state_machine::engram_block_windows]: loop 0:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2276:4-2302:5
+    Visibility: public -/
+@[rust_loop]
+def state_machine.engram_block_windows_loop
+  (total : Std.U64) (sink : Std.U64) (block_size : Std.U64) (overlap : Std.U64)
+  (n_blocks : Std.U64) (out : alloc.vec.Vec (Std.U64 × Std.U64)) (ok1 : Bool)
+  (b : Std.U64) :
+  Result ((alloc.vec.Vec (Std.U64 × Std.U64)) × Bool)
+  := do
+  loop
+    (fun (out1, ok2, b1) => state_machine.engram_block_windows_loop.body total
+      sink block_size overlap n_blocks out1 ok2 b1)
+    (out, ok1, b)
+
+/-- [lux_verified_core::state_machine::engram_block_windows]:
+    Source: 'crates/lux-verified-core/src/state_machine.rs', lines 2259:0-2308:1
+    Visibility: public -/
+def state_machine.engram_block_windows
+  (total : Std.U64) (sink : Std.U64) (block_size : Std.U64) (overlap : Std.U64)
+  :
+  Result (Option (alloc.vec.Vec (Std.U64 × Std.U64)))
+  := do
+  if block_size = 0#u64
+  then ok none
+  else
+    let post ← if total > sink
+                 then total - sink
+                 else ok 0#u64
+    let n_blocks ← post / block_size
+    let i ← lift (UScalar.cast .U64 core.num.U32.MAX)
+    if n_blocks > i
+    then ok none
+    else
+      let (out, ok1) ←
+        state_machine.engram_block_windows_loop total sink block_size overlap
+          n_blocks (alloc.vec.Vec.new (Std.U64 × Std.U64)) true 0#u64
+      if ok1
+      then ok (some out)
+      else ok none
 
 end Lux.Rust

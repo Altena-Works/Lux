@@ -1,0 +1,12 @@
+[package]
+name = "lux-calibrate"
+version = "1.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+lux-verified-core = { path = "../lux-verified-core" }
+lux-math = { path = "../lux-math" }
+lux-kv = { path = "../lux-kv" }
+lux-giant = { path = "../lux-giant" }
+lux-model = { path = "../lux-model" }

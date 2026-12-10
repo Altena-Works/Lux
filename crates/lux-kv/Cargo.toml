@@ -1,0 +1,9 @@
+[package]
+name = "lux-kv"
+version = "1.0.0"
+edition.workspace = true
+publish = false
+
+[dependencies]
+lux-verified-core = { path = "../lux-verified-core" }
+lux-math = { path = "../lux-math" }

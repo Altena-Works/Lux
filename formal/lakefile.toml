@@ -33,3 +33,11 @@ name = "Photon"
 [[lean_lib]]
 name = "Lux"
 globs = ["Lux.+"]
+
+[[lean_exe]]
+name = "gen-vectors"
+root = "tools.GenVectorsMain"
+
+[[lean_exe]]
+name = "lux-oracle"
+root = "tools.OracleMain"

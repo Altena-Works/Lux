@@ -21,8 +21,8 @@ import tempfile
 from pathlib import Path
 
 LUX_FORMAL = Path(__file__).resolve().parents[1]
+PHOTON_R = LUX_FORMAL.parent / "photon-r"
 RS_SRC = Path("crates/lux-verified-core/src")
-PHOTON_R = LUX_FORMAL.parent if (LUX_FORMAL.parent / RS_SRC).is_dir() else LUX_FORMAL.parent / "photon-r"
 LEAN_DIR = Path("Lux/Rust")
 MANIFEST = LEAN_DIR / "MANIFEST.sha256"
 

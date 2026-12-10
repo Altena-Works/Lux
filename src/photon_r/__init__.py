@@ -1,6 +1,6 @@
 """PHOTON-R: Mathematically audited hierarchical Transformer retrofit & long-context engine."""
 
-__version__ = "0.9.1"
+__version__ = "1.0.0"
 
 from photon_r.retrofit.config import (
     EngineBudget,

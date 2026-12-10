@@ -16,7 +16,7 @@
 
 | 項目 | 値 | 根拠 |
 |---|---|---|
-| Lean | v4.36.0 | 計画のピン。mathlib-scout が <local-home>/pnp/pequalnp-proofs/lean の lake-manifest で確認 (ML-ENV) |
+| Lean | v4.36.0 | 計画のピン。mathlib-scout が C:/Users/nisim/pnp/pequalnp-proofs/lean の lake-manifest で確認 (ML-ENV) |
 | Mathlib | rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842 | 同上 |
 | Aeneas（将来） | main 0a8562fa5bf989a4ecfd7d89af51f6b70509142b (2026-12-07) | backends/lean の lean-toolchain = v4.36.0、mathlib = fc4f59e…。計画のピンと完全一致 (TOOL-AENEAS-PIN、一次資料をサーベイが取得) |
 | Charon（将来） | charon-pin 3f69bd9f4c823f77943875ae377a43b7e2c3117a、Rust nightly-2026-11-25 | TOOL-AENEAS-PIN |
@@ -24,7 +24,7 @@
 ### 0.2 行番号の基準
 
 - 行番号は D:/works/photon-r の作業ツリー（2026-12-08 時点）を指す。git status では 21 ファイルが未コミットの変更を含む。
-- 主要 Python 34 ファイルの SHA-256 を次に保存した: <local-home>/AppData/Local/Temp/claude/s/070095882397/scratchpad/formal-understand/synthesis/source-manifest.sha256
+- 主要 Python 34 ファイルの SHA-256 を次に保存した: C:/Users/nisim/AppData/Local/Temp/claude/s/070095882397/scratchpad/formal-understand/synthesis/source-manifest.sha256
 - 監査報告の行番号は修正前の木を指す箇所がある。例えば §3.5 の「gate が saved_comp_bias に反映されない」(ragged_kv.py:1145-1150) は、現行の木では修正済み。LX-RKV-GATE-1 と TEST-V08-15 がそう読んでいる。
 - 本マップでは次の4箇所を自分で読み、サーベイの行番号と一致することを確かめた:
   - core/byte_engram.py:72-73, 78-104, 215, 787-796
@@ -90,7 +90,7 @@ lean_exe «lux-oracle»  where root := `Lux.Contract.Oracle
 ```
 
 - lean-toolchain は `leanprover/lean4:v4.36.0` とする。
-- mathlib の build cache は <local-home>/pnp/pequalnp-proofs/lean の lake-manifest を写して再利用できる。これはサーベイ ML-ENV の観察で、実際に試してはいない。
+- mathlib の build cache は C:/Users/nisim/pnp/pequalnp-proofs/lean の lake-manifest を写して再利用できる。これはサーベイ ML-ENV の観察で、実際に試してはいない。
 
 ### 1.2 設計規約
 

@@ -1,3 +1,8 @@
-e93e727de98afd90bc4acc90e582e8ed79f42859c1cb1104c43ff6fbd9a513b7  lux-formal/Lux/Rust/LuxVerifiedCore.lean
+d0ac721cde844a0ce979e172342afd5c704aa339c139d5469349683d5e00a043  lux-formal/Lux/Rust/LuxVerifiedCore.lean
+fb80c37b1c5fb06b5f815a2846953ad9e4f811f36caefc4812dd4ac61635935c  photon-r/crates/lux-verified-core/src/descriptor.rs
+2db9de202a5e6d4d39e3c1c826e6e194c86c597ffd4eb660d0c86f46320b7cb8  photon-r/crates/lux-verified-core/src/engram_core.rs
 80b5889298242b0d4ec24fac4e502ea13b55871053f53229687cb5d1fb4ee660  photon-r/crates/lux-verified-core/src/hier.rs
-a865e928c72849045ac4ad7ad7d2beaf23e56eb2d944e04af98a5c6a85d466b5  photon-r/crates/lux-verified-core/src/lib.rs
+e7ce46d3f2365aac863d308e3aa3bccd9a86b2db7e62ae9a22c7d25e8bf764d5  photon-r/crates/lux-verified-core/src/lib.rs
+b93245714a57944fc3f9ef5fc39611a35b61e958ce561f001fbfb874c1af8eb9  photon-r/crates/lux-verified-core/src/quant_pack.rs
+98458827038a5601210ccf8e77a53ca27db6e16aa8585c8bccbbc81755484996  photon-r/crates/lux-verified-core/src/schedule.rs
+9f4d626f58ba1cc10f8b78cc9830693ba4ce1d1fe2403cbe42f9697ce3e8cc01  photon-r/crates/lux-verified-core/src/state_machine.rs

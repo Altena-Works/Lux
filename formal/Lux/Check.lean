@@ -41,7 +41,7 @@ open Lean Meta Lux.Registry
 
 /-- `false` during R0–R8; R9 flips it. When `true`, every obligation row must be registered and every
 `Lux/**/*.lean` module must be imported here. -/
-def requireComplete : Bool := false
+def requireComplete : Bool := true
 
 /-- `fnv1a64 canonicalObligations`, frozen from the generated table (obligations/lux-decisions.md).
 Editing a row of `Lux/Registry/Obligations.lean` (or regenerating it from other sources) changes the

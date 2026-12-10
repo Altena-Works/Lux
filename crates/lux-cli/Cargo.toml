@@ -1,0 +1,17 @@
+[package]
+name = "lux-cli"
+version = "1.0.0"
+edition = "2021"
+publish = false
+description = "Pure-Rust CLI binary (lux) for Lux v1.0 with strict CPU default and --confirm-gpu safety guard"
+
+[[bin]]
+name = "lux"
+path = "src/main.rs"
+
+[dependencies]
+lux-verified-core = { path = "../lux-verified-core" }
+lux-math = { path = "../lux-math" }
+lux-kv = { path = "../lux-kv" }
+lux-giant = { path = "../lux-giant" }
+lux-model = { path = "../lux-model" }
